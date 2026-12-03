@@ -6,10 +6,9 @@
 * Posts tagged with security
 
 - [[file:ebpf-disabled-for-users.html][Why eBPF for users is disabled in some distributions]]
+- [[file:emacs-org-babel-analysis.html][Using Emacs org-babel for kernel vulnerability analysis]]
 - [[file:mirai-delete-yourself.html][How Mirai malware deletes itself from disk]]
-- [[file:reverse-engineering-teenage-engineering.html][Downloading Teenage Engineering EP-133 firmware]]
 - [[file:signed-kernel-modules.html][Signed Linux kernel modules and Secure Boot]]
-- [[file:toshiba-toughpad-fz-g1-3.html][Linux on the Panasonic Toughpad FZ-G1 mk3]]
 - [[file:tpm-pcr07.html][Using TPM PCR 7 on Red Hat Enterprise Linux]]
 - [[file:trickbot-persistence.html][How Trickbot malware persists with cron on Linux]]
 - [[file:watchdog-in-rust.html][Mirai's watchdog trick, rewritten in Rust]]

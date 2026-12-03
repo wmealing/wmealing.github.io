@@ -3,7 +3,7 @@
 "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
-<!-- 2026-12-04 Fri 02:26 -->
+<!-- 2026-12-04 Fri 02:34 -->
 <meta http-equiv="Content-Type" content="text/html;charset=utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>A simple wxErlang GUI example</title>
@@ -54,6 +54,10 @@
                     <a href="tooling-openscad.html"><span class="navbar-tag">OpenSCAD</span></a>
                 </div>
             </div>
+
+            <div class="navbar-section">
+                <a href="personal.html"><span class="navbar-heading">Personal</span></a>
+            </div>
         </div>
 
         <div class="navbar-utility">
@@ -78,19 +82,19 @@ The app we’ll build looks like this:
 </p>
 
 
-<div id="orgd940f9c" class="figure">
+<div id="org801764a" class="figure">
 <p><img src="./images/screenshot-simple-application-1.png" alt="simple-gui-app image" title="Action!" align="centre" />
 </p>
 <p><span class="figure-number">Figure 1: </span>Screenshot from application.</p>
 </div>
 <div id="outline-container-ID-BB3ADB3E-3990-4E03-BFAE-38D0A8EB7664" class="outline-2">
 <h2 id="ID-BB3ADB3E-3990-4E03-BFAE-38D0A8EB7664">Creating a new applications.</h2>
-<div class="outline-text-2" id="text-org29e20b8">
+<div class="outline-text-2" id="text-orgcba1a8f">
 <p>
 Let’s create a new application using rebar3, I like rebar and it seems to do things that I expect.  Issue the command:
 </p>
 
-<pre class="example" id="org9af8538">
+<pre class="example" id="org4cd088a">
 $ rebar3 new app name="wx_simple"
 ===&gt; Writing wx_simple/src/wx_simple_app.erl
 ===&gt; Writing wx_simple/src/wx_simple_sup.erl
@@ -108,7 +112,7 @@ is to draw a window. Now that the  "App" is created along with a simple supervis
 </div>
 <div id="outline-container-ID-ACBB4FDA-38C2-408A-B0DF-EE86B9ABA988" class="outline-3">
 <h3 id="ID-ACBB4FDA-38C2-408A-B0DF-EE86B9ABA988">Basics: Drawing a window.</h3>
-<div class="outline-text-3" id="text-orgac866ab">
+<div class="outline-text-3" id="text-org038f9c0">
 <p>
 I like my apps to fit "nicely" into the OTP style behavior, so lets make a new
 file called wx_server.erl in wx_simple/src directory.
@@ -223,7 +227,7 @@ the close button (exactly how depends on which operating system you are running)
 </div>
 <div id="outline-container-ID-B85F11F6-37BF-4065-A6B6-166289324226" class="outline-3">
 <h3 id="ID-B85F11F6-37BF-4065-A6B6-166289324226">Adding a button (wxButton)</h3>
-<div class="outline-text-3" id="text-orgd7f92e7">
+<div class="outline-text-3" id="text-org5e5273e">
 <p>
 Our next step is to add a button, because everyone loves buttons.
 </p>
@@ -267,7 +271,7 @@ This button has a label and size tuples in the Options list.
 </div>
 <div id="outline-container-ID-96DED21B-8851-4BE9-85D4-D5F3B238C063" class="outline-3">
 <h3 id="ID-96DED21B-8851-4BE9-85D4-D5F3B238C063">Adding editable text label ( wxTextCtrl )</h3>
-<div class="outline-text-3" id="text-org80fcc2e">
+<div class="outline-text-3" id="text-org3f6b1c9">
 <p>
 We’ll add text to our frame using a wxTextCtrl. As per <a href="https://www.erlang.org/doc/man/wxtextctrl">the docs:</a>
 </p>
@@ -312,7 +316,7 @@ effectively disable its use.
 </div>
 <div id="outline-container-ID-5CB5CE86-9F3B-4173-AAFB-6FDC0BC6B23B" class="outline-3">
 <h3 id="ID-5CB5CE86-9F3B-4173-AAFB-6FDC0BC6B23B">Improvement.</h3>
-<div class="outline-text-3" id="text-org389fbe3">
+<div class="outline-text-3" id="text-org9516155">
 <p>
 Not being happy with just laying out buttons, lets take it up a notch.  We're going to
 use a "sizer", specifically the wxBoxSizer, which is a container ainer that organizes child widgets into a single row
@@ -409,7 +413,7 @@ I don't always "whoop", but when I do, there it is.
 </div>
 <div id="outline-container-ID-0A74BE83-3912-4FFA-89DF-5A2BC4767219" class="outline-2">
 <h2 id="ID-0A74BE83-3912-4FFA-89DF-5A2BC4767219">Resources:</h2>
-<div class="outline-text-2" id="text-org01209af">
+<div class="outline-text-2" id="text-org0abd3f2">
 <ul class="org-ul">
 <li>Idea blatently taken from <a href="https://hidnasio.github.io//elixir/wxerlang/2022/06/29/advance-wx-erlang-hello-world.html">Hello world in elixir.</a></li>
 <li><a href="https://www.erlang.org/doc/man/wx.html">wx erlang man/docs</a></li>

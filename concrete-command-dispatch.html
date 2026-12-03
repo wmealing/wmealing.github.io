@@ -3,7 +3,7 @@
 "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
-<!-- 2026-12-04 Fri 02:24 -->
+<!-- 2026-12-04 Fri 02:32 -->
 <meta http-equiv="Content-Type" content="text/html;charset=utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Reporting client actions to the server in Erlang — Concrete 007</title>
@@ -54,6 +54,10 @@
                     <a href="tooling-openscad.html"><span class="navbar-tag">OpenSCAD</span></a>
                 </div>
             </div>
+
+            <div class="navbar-section">
+                <a href="personal.html"><span class="navbar-heading">Personal</span></a>
+            </div>
         </div>
 
         <div class="navbar-utility">
@@ -63,7 +67,7 @@
 </nav>
 <div id="outline-container-ID-A3D9E1F2-6B4C-4A88-9D3E-1F5C7B2A0E41" class="outline-2">
 <h2 id="ID-A3D9E1F2-6B4C-4A88-9D3E-1F5C7B2A0E41">Summary:</h2>
-<div class="outline-text-2" id="text-org77d64f8">
+<div class="outline-text-2" id="text-orgc7d0ad3">
 <p>
 <a href="./concrete-counter.html">Concrete 002</a>'s counter runs entirely client-side. The <code>+</code> button never talks to the server at all. This post covers the next step: keep the click instant, but also tell the server what just happened, still written entirely in Erlang — no hand-written JavaScript, no separate API endpoint to wire up by hand. This needs a current <code>concrete</code> checkout; if it's been a while since you pulled, update it first.
 </p>
@@ -71,7 +75,7 @@
 </div>
 <div id="outline-container-ID-B4E0F203-7C5D-4B99-AE4F-2A6D8C3B1F52" class="outline-2">
 <h2 id="ID-B4E0F203-7C5D-4B99-AE4F-2A6D8C3B1F52">The Pattern</h2>
-<div class="outline-text-2" id="text-orgfb82774">
+<div class="outline-text-2" id="text-org1663b9a">
 <p>
 <code>action/3</code> is compiled to JavaScript and runs in the browser. <code>command/3</code> is different: <code>concrete_command_handler</code> runs it for real, server-side, on the real BEAM, in response to a <code>POST</code> to <code>/concrete/command</code> (<code>concrete_ws_handler</code> reaches it the same way over a WebSocket). Wiring one to the other from inside a compiled action needs <code>?js:call</code> to reach <code>Client.dispatchCommand</code>, the same function a declarative <code>concrete-command</code> button attribute would call, but with real arguments instead of an always-empty params map:
 </p>
@@ -102,7 +106,7 @@ Click <code>+</code>, and <code>command/3</code> runs on the server with <code>P
 </div>
 <div id="outline-container-ID-C5F1A314-8D6E-4CAA-BF50-3B7E9D4C2063" class="outline-2">
 <h2 id="ID-C5F1A314-8D6E-4CAA-BF50-3B7E9D4C2063">Multiple Commands, and Binary Params</h2>
-<div class="outline-text-2" id="text-org7d409cb">
+<div class="outline-text-2" id="text-org3dfc193">
 <p>
 <code>command/3</code> dispatches the same way <code>action/3</code> does: one clause per command name, matched on the first argument. A page usually needs more than one:
 </p>
@@ -132,7 +136,7 @@ The <code>#{&lt;&lt;"count"&gt;&gt; := Count}</code> pattern is worth pausing on
 </div>
 <div id="outline-container-ID-F824D647-B091-4DDE-E283-6A0F7C2D5396" class="outline-2">
 <h2 id="ID-F824D647-B091-4DDE-E283-6A0F7C2D5396">command/3 Runs Ordinary, Unrestricted Erlang</h2>
-<div class="outline-text-2" id="text-org86b424d">
+<div class="outline-text-2" id="text-orgea88faf">
 <p>
 <code>command/3</code> only ever runs server-side, on the real BEAM — never as compiled JS, regardless of transport (HTTP or WebSocket). That means it can do anything ordinary Erlang can do: hit a database, call a <code>gen_server</code>, spawn a process, write to a log file. Nothing about it needs to stay browser-safe. A command that persists the count in a real process, instead of just logging it, looks like any other <code>gen_server</code> client code:
 </p>
@@ -151,7 +155,7 @@ The <code>#{&lt;&lt;"count"&gt;&gt; := Count}</code> pattern is worth pausing on
 </div>
 <div id="outline-container-ID-09354758-C1A2-4EEF-9394-8B1D3E4C6427" class="outline-2">
 <h2 id="ID-09354758-C1A2-4EEF-9394-8B1D3E4C6427">Sending Data Back To The Browser</h2>
-<div class="outline-text-2" id="text-orga77d87b">
+<div class="outline-text-2" id="text-org54779fb">
 <p>
 <code>command/3</code>'s return value is not discarded. Whatever keys the returned <code>Server</code> map carries get merged into the component's rendered state on the client (<code>client.js</code>'s <code>dispatchCommand</code> does this with <code>Interpreter.mapUpdate</code> after the response comes back), and the page re-renders. That gives the server a way to correct or extend what the browser is showing, not just observe it:
 </p>
@@ -170,7 +174,7 @@ If a client ever sends a count outside the allowed range — a stale tab, a modi
 </div>
 <div id="outline-container-ID-1A465869-D2B3-4FF0-A5A5-9C2E4F5D7538" class="outline-2">
 <h2 id="ID-1A465869-D2B3-4FF0-A5A5-9C2E4F5D7538">A Complete Page</h2>
-<div class="outline-text-2" id="text-org3be6d1a">
+<div class="outline-text-2" id="text-org00b8f1b">
 <p>
 Putting the pieces together — instant client-side updates, a clamped, authoritative count reported to the server on every click:
 </p>
@@ -217,7 +221,7 @@ command(report_count, #{&lt;&lt;"count"&gt;&gt; := Count}, Server) -&gt;
 </div>
 <div id="outline-container-ID-1A465869-D2B3-4FF0-A5A5-9C2E4F5D7539" class="outline-2">
 <h2 id="ID-1A465869-D2B3-4FF0-A5A5-9C2E4F5D7539">What Comes Next</h2>
-<div class="outline-text-2" id="text-orgea09221">
+<div class="outline-text-2" id="text-orge490813">
 <p>
 <code>concrete-command</code> button attributes cover a simpler, fully declarative case, but only ever send an empty params map — there is no template syntax yet for attaching dynamic, current-state params to one directly, which is why <code>?js:call</code> is the method this post covers. The WebSocket path (<code>concrete_ws_handler</code>, which dispatches both <code>action</code> and <code>command</code> entirely server-side over one live connection instead of a fresh request per click) is still open for a post of its own.
 </p>
@@ -225,7 +229,7 @@ command(report_count, #{&lt;&lt;"count"&gt;&gt; := Count}, Server) -&gt;
 </div>
 <div id="outline-container-ID-2B576970-E3C4-40A1-B6B6-AD3F5A6E8649" class="outline-2">
 <h2 id="ID-2B576970-E3C4-40A1-B6B6-AD3F5A6E8649">Resources:</h2>
-<div class="outline-text-2" id="text-org8ba254c">
+<div class="outline-text-2" id="text-orgd8ac4e6">
 <p>
 <a href="https://github.com/wmealing/concrete">https://github.com/wmealing/concrete</a>
 </p>

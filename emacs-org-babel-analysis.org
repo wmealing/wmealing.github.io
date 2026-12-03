@@ -1,6 +1,6 @@
 #+TITLE: Using Emacs org-babel for kernel vulnerability analysis
 #+DESCRIPTION: Speeding up analysis of C security flaws in large trees like the Linux kernel with Emacs org-mode and org-babel code blocks.
-#+FILETAGS: :tooling:emacs:
+#+FILETAGS: :tooling:emacs:security:kernel:
 
 #+OPTIONS: ^:nil num:nil toc:nil date:nil author:nil html-postamble:nil
 #+SETUPFILE: "./setupfile.org"

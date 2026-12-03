@@ -5,54 +5,114 @@
 <link>https://wmealing.bluegum.systems</link>
 <description>RSS generated via Erlang</description>
 <item>
-<title>Google hates my site</title>
-<link>https://wmealing.bluegum.systems/google-hates-my-site.html</link>
-<description>Five pages indexed out of eighty-four: what was actually broken</description>
+<title>Janet posts</title>
+<link>https://wmealing.bluegum.systems/tooling-janet.html</link>
+<description></description>
 </item>
 <item>
-<title>setupfile.org</title>
-<link>https://wmealing.bluegum.systems/setupfile.html</link>
-<description>width=device-width, initial-scale=1.0, user-scalable=yes</description>
+<title>Git posts</title>
+<link>https://wmealing.bluegum.systems/tooling-git.html</link>
+<description></description>
 </item>
 <item>
-<title>Wade Mealing </title>
-<link>https://wmealing.bluegum.systems/index.html</link>
-<description>Erlang, TUI, Oldschool code</description>
+<title>OpenSCAD posts</title>
+<link>https://wmealing.bluegum.systems/tooling-openscad.html</link>
+<description></description>
 </item>
 <item>
-<title>Category: Tooling</title>
+<title>CI/CD posts</title>
+<link>https://wmealing.bluegum.systems/tooling-cicd.html</link>
+<description></description>
+</item>
+<item>
+<title>Emacs posts</title>
+<link>https://wmealing.bluegum.systems/tooling-emacs.html</link>
+<description></description>
+</item>
+<item>
+<title>Rust posts</title>
+<link>https://wmealing.bluegum.systems/security-rust.html</link>
+<description></description>
+</item>
+<item>
+<title>Malware analysis posts</title>
+<link>https://wmealing.bluegum.systems/security-malware.html</link>
+<description></description>
+</item>
+<item>
+<title>eBPF posts</title>
+<link>https://wmealing.bluegum.systems/security-ebpf.html</link>
+<description></description>
+</item>
+<item>
+<title>Linux kernel security posts</title>
+<link>https://wmealing.bluegum.systems/security-kernel.html</link>
+<description></description>
+</item>
+<item>
+<title>MIDI posts</title>
+<link>https://wmealing.bluegum.systems/systems-midi.html</link>
+<description></description>
+</item>
+<item>
+<title>COBOL posts</title>
+<link>https://wmealing.bluegum.systems/systems-cobol.html</link>
+<description></description>
+</item>
+<item>
+<title>Common Lisp posts</title>
+<link>https://wmealing.bluegum.systems/systems-lisp.html</link>
+<description></description>
+</item>
+<item>
+<title>Cellium (Erlang TUI) posts</title>
+<link>https://wmealing.bluegum.systems/systems-cellium.html</link>
+<description></description>
+</item>
+<item>
+<title>Lisp Flavored Erlang (LFE) posts</title>
+<link>https://wmealing.bluegum.systems/systems-lfe.html</link>
+<description></description>
+</item>
+<item>
+<title>Clojure posts</title>
+<link>https://wmealing.bluegum.systems/systems-clojure.html</link>
+<description></description>
+</item>
+<item>
+<title>Erlang/OTP posts</title>
+<link>https://wmealing.bluegum.systems/systems-erlang.html</link>
+<description></description>
+</item>
+<item>
+<title>Personal posts</title>
+<link>https://wmealing.bluegum.systems/personal.html</link>
+<description></description>
+</item>
+<item>
+<title>Developer tooling posts</title>
 <link>https://wmealing.bluegum.systems/tooling.html</link>
 <description></description>
 </item>
 <item>
-<title>Category: Security</title>
+<title>Linux security posts</title>
 <link>https://wmealing.bluegum.systems/security.html</link>
 <description></description>
 </item>
 <item>
-<title>Category: Systems</title>
+<title>Systems programming posts</title>
 <link>https://wmealing.bluegum.systems/systems.html</link>
 <description></description>
 </item>
 <item>
-<title>Distributed FizzBuzz: When Does Distribution Actually Pay Off?</title>
-<link>https://wmealing.bluegum.systems/distributed-fizzbuzz.html</link>
-<description>Wade Mealings documentation</description>
+<title>Why I deleted my social media accounts</title>
+<link>https://wmealing.bluegum.systems/minimise.html</link>
+<description></description>
 </item>
 <item>
-<title>CONCRETE 010: Live Reload While You Edit</title>
-<link>https://wmealing.bluegum.systems/concrete-live-reload.html</link>
-<description>Save a file, watch the demo refresh itself -- and see the real compiler error in the browser when it doesn&apos;t</description>
-</item>
-<item>
-<title>CONCRETE 009: Component Lifecycles and Repeating Templates</title>
-<link>https://wmealing.bluegum.systems/concrete-component-lifecycle.html</link>
-<description>Giving &lt;:component&gt; a persistent identity, a mount/2 hook, and a real loop construct to render lists of them</description>
-</item>
-<item>
-<title>CONCRETE 008: A Live Chat Across Two Nodes</title>
-<link>https://wmealing.bluegum.systems/concrete-live-chat.html</link>
-<description>Building a real-time, cross-node chat with Concrete&apos;s SSE primitives, then adding a feature to it with a live hot code reload</description>
+<title>Less than optimistic</title>
+<link>https://wmealing.bluegum.systems/less-than-optimistic.html</link>
+<description></description>
 </item>
 <item>
 <title>Growing up tracking and hunting in the Australian bush</title>
@@ -60,73 +120,13 @@
 <description></description>
 </item>
 <item>
-<title>CONCRETE 004: Inside the .slab Parser.</title>
-<link>https://wmealing.bluegum.systems/concrete-templates.html</link>
-<description>How a .slab template becomes HTML</description>
-</item>
-<item>
-<title>CONCRETE 007: Reporting to the Server from a Client Action.</title>
-<link>https://wmealing.bluegum.systems/concrete-command-dispatch.html</link>
-<description>Sending data from a compiled action/3 to a server-side command/3, still written entirely in Erlang</description>
-</item>
-<item>
-<title>CONCRETE 003: Pages, Routing, and Layouts.</title>
-<link>https://wmealing.bluegum.systems/concrete-pages.html</link>
-<description>How a URL becomes a running Concrete page</description>
-</item>
-<item>
-<title>CONCRETE 006: Catching JavaScript Promises.</title>
-<link>https://wmealing.bluegum.systems/concrete-js-promises.html</link>
-<description>Awaiting a JavaScript Promise from Erlang, through a real process</description>
-</item>
-<item>
-<title>CONCRETE 005: JavaScript Interop.</title>
-<link>https://wmealing.bluegum.systems/concrete-js-interop.html</link>
-<description>Calling an already-loaded JavaScript library, like three.js, from compiled Erlang</description>
-</item>
-<item>
-<title>CONCRETE 001: An introduction.</title>
-<link>https://wmealing.bluegum.systems/concrete-intro.html</link>
-<description>Introduction to Concrete, a pure-Erlang port of Hologram</description>
-</item>
-<item>
-<title>CONCRETE 002: Hello, Counter.</title>
-<link>https://wmealing.bluegum.systems/concrete-counter.html</link>
-<description>Build and run your first Concrete component</description>
-</item>
-<item>
-<title>Subcategory: Janet</title>
-<link>https://wmealing.bluegum.systems/tooling-janet.html</link>
+<title>Habit, by William James (1890), with commentary</title>
+<link>https://wmealing.bluegum.systems/habits.html</link>
 <description></description>
 </item>
 <item>
-<title>Subcategory: Git</title>
-<link>https://wmealing.bluegum.systems/tooling-git.html</link>
-<description></description>
-</item>
-<item>
-<title>Subcategory: Openscad</title>
-<link>https://wmealing.bluegum.systems/tooling-openscad.html</link>
-<description></description>
-</item>
-<item>
-<title>Subcategory: CI/CD</title>
-<link>https://wmealing.bluegum.systems/tooling-cicd.html</link>
-<description></description>
-</item>
-<item>
-<title>Subcategory: Emacs</title>
-<link>https://wmealing.bluegum.systems/tooling-emacs.html</link>
-<description></description>
-</item>
-<item>
-<title>Subcategory: Rust</title>
-<link>https://wmealing.bluegum.systems/security-rust.html</link>
-<description></description>
-</item>
-<item>
-<title>Subcategory: Malware</title>
-<link>https://wmealing.bluegum.systems/security-malware.html</link>
+<title>Going pro: a work ethic for programmers</title>
+<link>https://wmealing.bluegum.systems/going-pro.html</link>
 <description></description>
 </item>
 </channel>

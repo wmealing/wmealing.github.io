@@ -1,4 +1,5 @@
 #+TITLE: Going pro: a work ethic for programmers
+#+FILETAGS: :personal:
 #+DESCRIPTION: The core pillars of a programmer's work ethic, and why "move fast and break things" is the wrong mindset.
 
 #+OPTIONS: ^:nil num:nil toc:nil date:nil author:nil html-preamble:t html-postamble:nil

@@ -3,7 +3,7 @@
 "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
-<!-- 2026-12-04 Fri 02:24 -->
+<!-- 2026-12-04 Fri 02:32 -->
 <meta http-equiv="Content-Type" content="text/html;charset=utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Calling JavaScript libraries from Erlang — Concrete 005</title>
@@ -54,6 +54,10 @@
                     <a href="tooling-openscad.html"><span class="navbar-tag">OpenSCAD</span></a>
                 </div>
             </div>
+
+            <div class="navbar-section">
+                <a href="personal.html"><span class="navbar-heading">Personal</span></a>
+            </div>
         </div>
 
         <div class="navbar-utility">
@@ -63,7 +67,7 @@
 </nav>
 <div id="outline-container-ID-347FAADA-10E3-45E8-958C-2D732F6ED5EB" class="outline-2">
 <h2 id="ID-347FAADA-10E3-45E8-958C-2D732F6ED5EB">Summary:</h2>
-<div class="outline-text-2" id="text-org64d7f46">
+<div class="outline-text-2" id="text-org2679acc">
 <p>
 Every demo so far talks to the browser through a fixed set of hand-written BIFs: <code>dom:*</code>, <code>canvas:*</code>, <code>sse:*</code>, <code>http:*</code>. Each BIF wraps one native call. <code>canvas:arc/6</code> wraps <code>CanvasRenderingContext2D.arc</code>. This does not work for a real JavaScript library. This post covers <code>concrete_js</code>, a new module that calls into any code already loaded in the page. That code can come from three.js, from Chart.js, or from any other library loaded with a plain <code>&lt;script&gt;</code> tag. Concrete does not need to know about the library in advance.
 </p>
@@ -71,7 +75,7 @@ Every demo so far talks to the browser through a fixed set of hand-written BIFs:
 </div>
 <div id="outline-container-ID-58585352-414A-4FD1-A199-5A33026F0672" class="outline-2">
 <h2 id="ID-58585352-414A-4FD1-A199-5A33026F0672">Why This Needs No Compiler Support</h2>
-<div class="outline-text-2" id="text-org196d777">
+<div class="outline-text-2" id="text-orgcdb7b79">
 <p>
 I expected this feature to need changes in the transformer and the encoder. It did not need either one. The reason is worth understanding before the module itself.
 </p>
@@ -105,7 +109,7 @@ The fix is a tag, not a rewrite: <code>concrete_js.erl</code> carries <code>-con
 </div>
 <div id="outline-container-ID-1126A21E-8FEA-406D-BC1C-499736DCAD86" class="outline-2">
 <h2 id="ID-1126A21E-8FEA-406D-BC1C-499736DCAD86">The concrete_js Module</h2>
-<div class="outline-text-2" id="text-orgcb7fd4f">
+<div class="outline-text-2" id="text-org8b47491">
 <p>
 <code>concrete_js</code> exports seven functions: <code>call/2</code>, <code>call/3</code>, <code>new/2</code>, <code>get/2</code>, <code>set/3</code>, <code>delete/2</code>, <code>instanceof/2</code>, and <code>typeof/1</code>. A small three.js scene, built up piece by piece, uses most of them:
 </p>
@@ -146,7 +150,7 @@ A project opts into that <code>-include_lib</code> on its own. <code>concrete_js
 </div>
 <div id="outline-container-ID-89265EF1-BFDE-4E9B-A080-FCF8E34804D2" class="outline-2">
 <h2 id="ID-89265EF1-BFDE-4E9B-A080-FCF8E34804D2">Reaching a Library Already on the Page</h2>
-<div class="outline-text-2" id="text-org1f14ef9">
+<div class="outline-text-2" id="text-orgaca790c">
 <p>
 <code>'THREE.Scene'</code> above is not special syntax that Concrete parses. It is an ordinary Erlang atom, quoted because it is not a valid bare atom on its own. A <code>Receiver</code> or <code>ClassPath</code> argument is one of two things. It is a native handle, returned by an earlier <code>new/2</code>, <code>call/2</code>, <code>call/3</code>, or <code>get/2</code>. Or it is a dotted path, resolved against the browser's global scope, one segment at a time, starting from <code>globalThis</code>. That path can be a binary, <code>&lt;&lt;"THREE.Scene"&gt;&gt;</code>, or an atom, <code>'THREE.Scene'</code>. <code>Method</code> and <code>Prop</code> arguments take the same choice. A plain lowercase atom, like <code>add</code>, needs no quoting at all.
 </p>
@@ -162,7 +166,7 @@ There is no import step. <code>concrete_js</code> does not fetch a package, reso
 </div>
 <div id="outline-container-ID-6B50BCC8-0E4B-44C2-AD06-AE73FB31CCFA" class="outline-2">
 <h2 id="ID-6B50BCC8-0E4B-44C2-AD06-AE73FB31CCFA">Handles: Values That Are Not Terms</h2>
-<div class="outline-text-2" id="text-org05e7914">
+<div class="outline-text-2" id="text-org061f626">
 <p>
 <code>Scene</code> and <code>Mesh</code> above are not Erlang terms in the normal sense. A <code>THREE.Scene</code> instance cannot become an integer, a binary, or a map. There is nothing to convert it into. The runtime boxes it as an opaque handle instead: a tagged 3-tuple, <code>{js_native, TypeAtom, Ref}</code>. <code>Ref</code> indexes a plain JavaScript <code>Map</code> the runtime keeps, from an integer to the real object. Passing the handle into a later call, <code>?js:call(Scene, add, [Mesh])</code>, looks the ref up and hands the real <code>THREE.Scene</code> back to the native call, unwrapped.
 </p>
@@ -178,7 +182,7 @@ Handles never cross the wire. Compiled browser code is the only place they get c
 </div>
 <div id="outline-container-ID-FDD03808-1D91-4E17-BDA9-21AC91700144" class="outline-2">
 <h2 id="ID-FDD03808-1D91-4E17-BDA9-21AC91700144">Errors, and Running on the Server by Accident</h2>
-<div class="outline-text-2" id="text-org6ca1517">
+<div class="outline-text-2" id="text-orgb69a057">
 <p>
 A native call that throws surfaces as <code>{js_error, Reason}</code>, an ordinary Erlang error. You can catch it with a plain <code>try</code> and <code>catch</code>. This is not a new error shape built for this feature. It is the same tuple the compiled <code>try</code> and <code>catch</code> runtime already raises for any uncaught native exception. Reusing it means you learn one error shape, not two.
 </p>
@@ -190,7 +194,7 @@ A native call that throws surfaces as <code>{js_error, Reason}</code>, an ordina
 </div>
 <div id="outline-container-ID-4B1278D1-2C84-4AF1-9204-E9A8B7629599" class="outline-2">
 <h2 id="ID-4B1278D1-2C84-4AF1-9204-E9A8B7629599">A Real Demo: A Spirograph in three.js</h2>
-<div class="outline-text-2" id="text-org509d9b1">
+<div class="outline-text-2" id="text-org5bc4113">
 <p>
 The <code>Scene</code> and <code>Mesh</code> example earlier in this post is illustrative, not code you can run. <code>example/spirograph_app.erl</code> is real code, compiled through the actual pipeline, running in a real browser. It draws an animated, color-cycling spirograph: a ring of loops traced by three.js, loaded from a CDN <code>&lt;script&gt;</code> tag, entirely through <code>?js</code> calls.
 </p>
@@ -242,13 +246,13 @@ Same self-rescheduling shape the canvas flower demo already uses, just driving t
 </div>
 <div id="outline-container-ID-6C50BCC8-0E4B-44C2-AD06-AE73FB31CCFB" class="outline-2">
 <h2 id="ID-6C50BCC8-0E4B-44C2-AD06-AE73FB31CCFB">Try It Yourself</h2>
-<div class="outline-text-2" id="text-org7d7b83f">
+<div class="outline-text-2" id="text-orgc642723">
 <p>
 Start <code>rebar3 as example shell</code>, call <code>spirograph_demo:serve()</code>, and open <code>http://localhost:8773</code> in a browser. The ring spins in place and cycles color as it turns:
 </p>
 
 
-<div id="org902b7b4" class="figure">
+<div id="org11b0ae1" class="figure">
 <p><img src="./images/spirograph.png" alt="spirograph.png" width="600px" style="&quot;display:block;margin:0 auto;&quot;" />
 </p>
 </div>
@@ -260,7 +264,7 @@ Every line in that image came from a compiled Erlang call to three.js, not from 
 </div>
 <div id="outline-container-ID-088C0927-4F65-47C6-809B-02F9DB334ABB" class="outline-2">
 <h2 id="ID-088C0927-4F65-47C6-809B-02F9DB334ABB">What Comes Next</h2>
-<div class="outline-text-2" id="text-org8bae531">
+<div class="outline-text-2" id="text-org4f0aa72">
 <p>
 This post covered how compiled Erlang reaches an already-loaded JavaScript library, and why that needed almost no changes to the compiler. The next post covers a direct follow-up question: can Concrete catch a JavaScript Promise, the way Hologram's <code>Task.await/1</code> does upstream. Two other things are still missing. One is pulling in a JavaScript package as a real dependency, instead of assuming it is already global. The other is a client-side re-render loop that stays reactive across a whole layout, not just one page's own mount point.
 </p>
@@ -268,7 +272,7 @@ This post covered how compiled Erlang reaches an already-loaded JavaScript libra
 </div>
 <div id="outline-container-ID-CC0A455C-4A7C-43AC-8CA1-84B1EC5A617A" class="outline-2">
 <h2 id="ID-CC0A455C-4A7C-43AC-8CA1-84B1EC5A617A">Resources:</h2>
-<div class="outline-text-2" id="text-org1782e49">
+<div class="outline-text-2" id="text-org97d846d">
 <p>
 <a href="https://github.com/wmealing/concrete">https://github.com/wmealing/concrete</a>
 </p>

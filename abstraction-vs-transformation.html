@@ -3,7 +3,7 @@
 "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
-<!-- 2026-12-04 Fri 02:24 -->
+<!-- 2026-12-04 Fri 02:32 -->
 <meta http-equiv="Content-Type" content="text/html;charset=utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Abstraction vs Transformation</title>
@@ -54,6 +54,10 @@
                     <a href="tooling-openscad.html"><span class="navbar-tag">OpenSCAD</span></a>
                 </div>
             </div>
+
+            <div class="navbar-section">
+                <a href="personal.html"><span class="navbar-heading">Personal</span></a>
+            </div>
         </div>
 
         <div class="navbar-utility">
@@ -63,7 +67,7 @@
 </nav>
 <div id="outline-container-ID-E069C260-0B34-48B9-8874-2BD6207BFF7C" class="outline-2">
 <h2 id="ID-E069C260-0B34-48B9-8874-2BD6207BFF7C">Summary:</h2>
-<div class="outline-text-2" id="text-org3365b2b">
+<div class="outline-text-2" id="text-org924022a">
 <p>
 Frequently in software development, efficiency and performance concerns weigh heavily on my mind.  As a programmer
 deeply immersed in different languages, I've encountered my fair share of performance challenges when attempting to
@@ -74,7 +78,7 @@ implementation details that massively degrades performance.
 </div>
 <div id="outline-container-ID-F48111D9-C040-46F3-ABC8-1D58CCEA442D" class="outline-2">
 <h2 id="ID-F48111D9-C040-46F3-ABC8-1D58CCEA442D">One more time, with feeling.</h2>
-<div class="outline-text-2" id="text-orgd1c52d3">
+<div class="outline-text-2" id="text-orge54b5b6">
 <p>
 One particularly frustrating experience is fresh in my mind: a seemingly innocuous
 performance issue that eluded resolution for far longer than it should have.
@@ -171,7 +175,7 @@ hardware features, the performant code/features will be abstracted away and the 
 </div>
 <div id="outline-container-ID-B94F47A0-DC48-4094-B536-122F91C6269F" class="outline-2">
 <h2 id="ID-B94F47A0-DC48-4094-B536-122F91C6269F">Conclusion</h2>
-<div class="outline-text-2" id="text-org70172be">
+<div class="outline-text-2" id="text-org9a94607">
 <p>
 Software abstractions are designed to optimize for human cognition, not hardware execution. They allow us to reason about
 complex systems without getting bogged down in register management or memory layouts. However, every layer of indirection,
@@ -183,9 +187,9 @@ Sometimes the abstraction tax is almost unmeasureable; other times, it requires 
 really understand.
 </p>
 </div>
-<div id="outline-container-org6a4cd37" class="outline-3">
-<h3 id="org6a4cd37">Measure Twice, Optimize Once</h3>
-<div class="outline-text-3" id="text-org6a4cd37">
+<div id="outline-container-org92a2daf" class="outline-3">
+<h3 id="org92a2daf">Measure Twice, Optimize Once</h3>
+<div class="outline-text-3" id="text-org92a2daf">
 <p>
 The biggest mistake a developer can make is "premature de-abstraction." Tearing down a helpful interface because you
 assume it’s slow is a recipe for messy, unmaintainable code.
@@ -198,9 +202,9 @@ whether the bottleneck is a fundamental algorithmic flaw or if the abstraction l
 </p>
 </div>
 </div>
-<div id="outline-container-org9b7891b" class="outline-3">
-<h3 id="org9b7891b">Visualizing the Invisible</h3>
-<div class="outline-text-3" id="text-org9b7891b">
+<div id="outline-container-orga1c9de9" class="outline-3">
+<h3 id="orga1c9de9">Visualizing the Invisible</h3>
+<div class="outline-text-3" id="text-orga1c9de9">
 <p>
 Thankfully, we no longer have to guess. Modern profiling tools have turned performance analysis
 from a dark art into a visual science. Tools like <a href="https://www.brendangregg.com/flamegraphs.html">flame graphs</a>, eBPF tracers, and <a href="https://max-au.com/2022/10/04/the-power-of-erlang-tracing/">distributed tracing</a> allow us
@@ -218,9 +222,9 @@ multiple levels of abstraction.
 </p>
 </div>
 </div>
-<div id="outline-container-orgf0da942" class="outline-3">
-<h3 id="orgf0da942">The Golden Rule of Optimization</h3>
-<div class="outline-text-3" id="text-orgf0da942">
+<div id="outline-container-org372c71e" class="outline-3">
+<h3 id="org372c71e">The Golden Rule of Optimization</h3>
+<div class="outline-text-3" id="text-org372c71e">
 <p>
 Before you reach for the delete key, looking up sse2 function calls,  or start rewriting in assembly,
 remember: Identify before you optimize. Effective performance analysis requires isolating the impact of

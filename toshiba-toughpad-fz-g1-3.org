@@ -1,6 +1,6 @@
 #+TITLE: Linux on the Panasonic Toughpad FZ-G1 mk3
 #+DESCRIPTION: Fixing brightness and hardware buttons under Fedora and RHEL 8 on the Panasonic Toughpad FZ-G1 mk3 rugged tablet.
-#+FILETAGS: :security:
+#+FILETAGS: :tooling:
 #+OPTIONS: ^:nil num:nil toc:nil
 #+SETUPFILE: "./setupfile.org"
 #+INCLUDE: "navbar.html" export html

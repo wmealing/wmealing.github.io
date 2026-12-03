@@ -6,3 +6,4 @@
 * Posts tagged with midi
 
 - [[file:KO2-EP-133-midi-sysex-messages.html][Decoding Teenage Engineering EP-133 KO II SysEx messages]]
+- [[file:reverse-engineering-teenage-engineering.html][Downloading Teenage Engineering EP-133 firmware]]

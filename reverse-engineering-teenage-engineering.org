@@ -1,6 +1,6 @@
 #+TITLE: Downloading Teenage Engineering EP-133 firmware
 #+DESCRIPTION: Finding and downloading the Teenage Engineering EP-133 KO II firmware from the web updater using browser developer tools.
-#+FILETAGS: :security:malware:
+#+FILETAGS: :systems:midi:
 
 #+OPTIONS: ^:nil num:nil toc:nil date:nil author:nil html-postamble:nil
 #+SETUPFILE: "./setupfile.org"

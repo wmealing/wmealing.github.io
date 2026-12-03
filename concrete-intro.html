@@ -3,7 +3,7 @@
 "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
-<!-- 2026-12-04 Fri 02:24 -->
+<!-- 2026-12-04 Fri 02:32 -->
 <meta http-equiv="Content-Type" content="text/html;charset=utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Concrete: compiling Erlang to JavaScript — Concrete 001</title>
@@ -54,6 +54,10 @@
                     <a href="tooling-openscad.html"><span class="navbar-tag">OpenSCAD</span></a>
                 </div>
             </div>
+
+            <div class="navbar-section">
+                <a href="personal.html"><span class="navbar-heading">Personal</span></a>
+            </div>
         </div>
 
         <div class="navbar-utility">
@@ -63,7 +67,7 @@
 </nav>
 <div id="outline-container-ID-BB1053BE-C2D6-428C-8232-F7A67836296C" class="outline-2">
 <h2 id="ID-BB1053BE-C2D6-428C-8232-F7A67836296C">Summary:</h2>
-<div class="outline-text-2" id="text-org18efe1f">
+<div class="outline-text-2" id="text-org845b619">
 <p>
 I am building <a href="https://github.com/wmealing/concrete">Concrete</a>, a full-stack web framework for Erlang. Concrete compiles Erlang code to a JavaScript bundle at build time. A browser runtime then runs that bundle. Concrete does not use Elixir. Concrete does not use a JavaScript framework. This post explains the goal of Concrete and shows the basic shape of a component.
 </p>
@@ -71,7 +75,7 @@ I am building <a href="https://github.com/wmealing/concrete">Concrete</a>, a ful
 </div>
 <div id="outline-container-ID-6EAC6BE8-00FD-46A2-B904-4FDBEB4E5417" class="outline-2">
 <h2 id="ID-6EAC6BE8-00FD-46A2-B904-4FDBEB4E5417">Why I Started This Project</h2>
-<div class="outline-text-2" id="text-orgb94f2bc">
+<div class="outline-text-2" id="text-orge2f4aab">
 <p>
 I write Erlang for most of my work. I like Erlang for its process model and its fault tolerance. I do not like the standard split between a backend language and a frontend language. That split forces mee to write business logic twice: once on the server, once in JavaScript.
 </p>
@@ -96,7 +100,7 @@ only Erlang and a rebar3 build plugin.
 </div>
 <div id="outline-container-ID-2112DA9E-F932-4D11-81E2-F0AA3A61CD57" class="outline-2">
 <h2 id="ID-2112DA9E-F932-4D11-81E2-F0AA3A61CD57">The Basic Idea</h2>
-<div class="outline-text-2" id="text-org2ef0bcb">
+<div class="outline-text-2" id="text-org0cb774b">
 <p>
 Concrete works in two stages.
 </p>
@@ -143,7 +147,7 @@ Encoder      Call graph / dead-code removal
 </div>
 <div id="outline-container-ID-6CBED5CA-C9CF-4407-B7C1-B0823C3E4BAF" class="outline-2">
 <h2 id="ID-6CBED5CA-C9CF-4407-B7C1-B0823C3E4BAF">A Component in Concrete</h2>
-<div class="outline-text-2" id="text-org6617ee5">
+<div class="outline-text-2" id="text-org43e5b82">
 <p>
 A Concrete component is an Erlang module. The module implements the <code>concrete_component</code> <a href="https://metajack.im/2008/10/29/custom-behaviors-in-erlang/">behavior</a>. The behavior ensures each component defines three functions: <code>init/2</code> sets the starting state, <code>action/3</code> handles an event from the browser, and <code>template/0</code> names the <code>.slab</code> template file for the component.
 </p>
@@ -194,7 +198,7 @@ The build plugin compiles <code>counter.erl</code> to JavaScript. A user opens t
 </div>
 <div id="outline-container-ID-EC6A7404-367E-4CB3-B2D6-CBE152CAC576" class="outline-2">
 <h2 id="ID-EC6A7404-367E-4CB3-B2D6-CBE152CAC576">One Rule to Remember Now</h2>
-<div class="outline-text-2" id="text-orgd045213">
+<div class="outline-text-2" id="text-org4e52686">
 <p>
 Write binaries for text in component code. Do not write plain strings.
 </p>
@@ -214,7 +218,7 @@ I will explain the reason for this rule in a later post about the wire format be
 </div>
 <div id="outline-container-ID-CD34B17D-C11E-4BC9-86CC-A53184952510" class="outline-2">
 <h2 id="ID-CD34B17D-C11E-4BC9-86CC-A53184952510">What Comes Next</h2>
-<div class="outline-text-2" id="text-org3b27b80">
+<div class="outline-text-2" id="text-orgbdfcf2d">
 <p>
 This post gave a short view of Concrete. Later posts will cover each part in more detail:
 </p>
@@ -239,7 +243,7 @@ built yet. I will note the current state of each part as I write about it.
 </div>
 <div id="outline-container-ID-B68C211C-B250-4643-821B-ADC57047BD18" class="outline-2">
 <h2 id="ID-B68C211C-B250-4643-821B-ADC57047BD18">Resources:</h2>
-<div class="outline-text-2" id="text-orgb73f3da">
+<div class="outline-text-2" id="text-orgec4ba44">
 <p>
 <a href="https://github.com/wmealing/concrete">https://github.com/wmealing/concrete</a>
 </p>

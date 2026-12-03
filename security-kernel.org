@@ -5,5 +5,6 @@
 
 * Posts tagged with kernel
 
+- [[file:emacs-org-babel-analysis.html][Using Emacs org-babel for kernel vulnerability analysis]]
 - [[file:signed-kernel-modules.html][Signed Linux kernel modules and Secure Boot]]
 - [[file:tpm-pcr07.html][Using TPM PCR 7 on Red Hat Enterprise Linux]]

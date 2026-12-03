@@ -1,0 +1,12 @@
+#+TITLE: Personal posts
+#+DESCRIPTION: Wade Mealing on work ethic, habits, growing up in the Queensland bush, and life outside of code.
+#+SETUPFILE: "./setupfile.org"
+#+INCLUDE: "navbar.html" export html
+
+* Posts tagged with personal
+
+- [[file:going-pro.html][Going pro: a work ethic for programmers]]
+- [[file:habits.html][Habit, by William James (1890), with commentary]]
+- [[file:hunting-in-fnq.html][Growing up tracking and hunting in the Australian bush]]
+- [[file:less-than-optimistic.html][Less than optimistic]]
+- [[file:minimise.html][Why I deleted my social media accounts]]

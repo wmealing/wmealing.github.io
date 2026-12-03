@@ -7,13 +7,14 @@ generate_index() {
     local TAG=$1
     local FILENAME=$2
     local TITLE=$3
+    local DESC=${4:-"Articles by Wade Mealing about ${TITLE%% posts}."}
 
     echo "Generating index for $TAG ($FILENAME)..."
     
     local INDEX_FILE="${FILENAME}.org"
     
     echo "#+TITLE: $TITLE" > "$INDEX_FILE"
-    echo "#+DESCRIPTION: Articles by Wade Mealing about ${TITLE%% posts}." >> "$INDEX_FILE"
+    echo "#+DESCRIPTION: $DESC" >> "$INDEX_FILE"
     echo "#+SETUPFILE: \"./setupfile.org\"" >> "$INDEX_FILE"
     echo "#+INCLUDE: \"navbar.html\" export html" >> "$INDEX_FILE"
     echo "" >> "$INDEX_FILE"
@@ -45,6 +46,8 @@ generate_index "systems" "systems" "Systems programming posts"
 generate_index "security" "security" "Linux security posts"
 # Tooling
 generate_index "tooling" "tooling" "Developer tooling posts"
+# Personal
+generate_index "personal" "personal" "Personal posts" "Wade Mealing on work ethic, habits, growing up in the Queensland bush, and life outside of code."
 
 # 2. Generate Subcategory Pages
 # Systems Subcategories

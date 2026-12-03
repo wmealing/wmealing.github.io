@@ -3,7 +3,7 @@
 "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
-<!-- 2026-12-04 Fri 02:24 -->
+<!-- 2026-12-04 Fri 02:32 -->
 <meta http-equiv="Content-Type" content="text/html;charset=utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Pages, routing and layouts in Erlang — Concrete 003</title>
@@ -54,6 +54,10 @@
                     <a href="tooling-openscad.html"><span class="navbar-tag">OpenSCAD</span></a>
                 </div>
             </div>
+
+            <div class="navbar-section">
+                <a href="personal.html"><span class="navbar-heading">Personal</span></a>
+            </div>
         </div>
 
         <div class="navbar-utility">
@@ -63,7 +67,7 @@
 </nav>
 <div id="outline-container-ID-CEA49548-25AA-47A8-9417-8458E730070A" class="outline-2">
 <h2 id="ID-CEA49548-25AA-47A8-9417-8458E730070A">Summary:</h2>
-<div class="outline-text-2" id="text-org6c8e16d">
+<div class="outline-text-2" id="text-org0388332">
 <p>
 <a href="./concrete-counter.html">Concrete 002</a> built one component and traced one click. This post explains how a browser reaches that component in the first place: the <code>concrete_page</code> behaviour, the <code>-concrete</code> module attribute, and the path a request takes from the router to rendered HTML. It also covers layouts: how one page wraps its output inside a shared shell.
 </p>
@@ -71,7 +75,7 @@
 </div>
 <div id="outline-container-ID-D71F010C-6CB6-4501-A1F2-08529215C07C" class="outline-2">
 <h2 id="ID-D71F010C-6CB6-4501-A1F2-08529215C07C">Pages Are Not Components</h2>
-<div class="outline-text-2" id="text-orgba5d047">
+<div class="outline-text-2" id="text-org05ee73f">
 <p>
 A component and a page look alike. Both define <code>init/2</code> and <code>template/0</code>. Both may define <code>action/3</code> for browser-side clicks. The difference is the behaviour each one declares, and the extra attribute a page carries.
 </p>
@@ -83,7 +87,7 @@ A component declares <code>-behaviour(concrete_component)</code>. A page declare
 </div>
 <div id="outline-container-ID-5CA13A0C-A251-45C9-9956-F76E2163222B" class="outline-2">
 <h2 id="ID-5CA13A0C-A251-45C9-9956-F76E2163222B">The -concrete Attribute</h2>
-<div class="outline-text-2" id="text-org87be73b">
+<div class="outline-text-2" id="text-org5e9911f">
 <p>
 A page needs one more thing: a route. A route is a URL path, attached to the module with a custom attribute.
 </p>
@@ -114,7 +118,7 @@ action(decrement, _Params, #{state := #{count := N} = S} = C) -&gt;
 </div>
 <div id="outline-container-ID-45568CD4-FD78-4D08-B50E-09D2D22205F2" class="outline-2">
 <h2 id="ID-45568CD4-FD78-4D08-B50E-09D2D22205F2">How the Router Finds Your Pages</h2>
-<div class="outline-text-2" id="text-org3670158">
+<div class="outline-text-2" id="text-orgb50919e">
 <p>
 You do not register pages by hand. Concrete finds them for you, at boot.
 </p>
@@ -134,7 +138,7 @@ The router also adds four fixed routes of its own, not tied to any page: <code>/
 </div>
 <div id="outline-container-ID-CC29782D-4D38-41C1-9196-E649E4729F5A" class="outline-2">
 <h2 id="ID-CC29782D-4D38-41C1-9196-E649E4729F5A">What Happens on a Request</h2>
-<div class="outline-text-2" id="text-orgf8c832c">
+<div class="outline-text-2" id="text-orgd3655a8">
 <p>
 A browser requests <code>/</code>. Cowboy matches the route and calls <code>concrete_page_handler:init/2</code> with the matching module, <code>home_page</code>, in its state.
 </p>
@@ -157,7 +161,7 @@ The browser receives one HTML document. The document already shows real content.
 </div>
 <div id="outline-container-ID-39D060C6-388A-45B0-81D8-FC07A833ED82" class="outline-2">
 <h2 id="ID-39D060C6-388A-45B0-81D8-FC07A833ED82">Embedding a Component in a Page</h2>
-<div class="outline-text-2" id="text-org5491de4">
+<div class="outline-text-2" id="text-orgcb14479">
 <p>
 A page can place a component inside its template.
 </p>
@@ -177,7 +181,7 @@ The renderer calls the named module's <code>init/2</code> with the given props, 
 </div>
 <div id="outline-container-ID-400A8143-98CF-4D25-A3F6-FAC9039EF281" class="outline-2">
 <h2 id="ID-400A8143-98CF-4D25-A3F6-FAC9039EF281">Layouts</h2>
-<div class="outline-text-2" id="text-org767dd1c">
+<div class="outline-text-2" id="text-orgac7fdda">
 <p>
 A layout wraps every page's output in one shared shell: a header, a footer, a navigation bar. Without a layout, a project must repeat that markup in every page template. Concrete now has layout support.
 </p>
@@ -237,7 +241,7 @@ The browser never needs to re-render a layout on its own. An action click only e
 </div>
 <div id="outline-container-ID-B0AA41A9-426D-4E9E-A063-881224CA53AE" class="outline-2">
 <h2 id="ID-B0AA41A9-426D-4E9E-A063-881224CA53AE">Try It Yourself</h2>
-<div class="outline-text-2" id="text-org63fd1ae">
+<div class="outline-text-2" id="text-orge3d5fa0">
 <p>
 Add a second page module to a project next to the counter page from the last post. Give it its own <code>-concrete([{route, "/about"}])</code> attribute and its own <code>.slab</code> template. Start the application. Both routes answer, with no dispatch table to edit by hand. Remove the <code>-behaviour(concrete_page)</code> line from either module, and its route disappears at the next boot, because the scan in <code>concrete_app:page_modules/0</code> no longer finds it.
 </p>
@@ -245,7 +249,7 @@ Add a second page module to a project next to the counter page from the last pos
 </div>
 <div id="outline-container-ID-BEB0C0AF-97BE-4DC6-B86A-74527D4091BE" class="outline-2">
 <h2 id="ID-BEB0C0AF-97BE-4DC6-B86A-74527D4091BE">What Comes Next</h2>
-<div class="outline-text-2" id="text-orga47dd3f">
+<div class="outline-text-2" id="text-org0181277">
 <p>
 This post traced a request from a URL to rendered HTML, and showed how a page wraps its output in a layout. The next post opens up <code>.slab</code> files properly: how the parser turns a template into a tree of nodes, and how the renderer walks that tree with <code>erl_eval</code> to produce HTML.
 </p>
@@ -253,7 +257,7 @@ This post traced a request from a URL to rendered HTML, and showed how a page wr
 </div>
 <div id="outline-container-ID-E0504640-7BF1-4D0C-87CE-39C4E6D0CF97" class="outline-2">
 <h2 id="ID-E0504640-7BF1-4D0C-87CE-39C4E6D0CF97">Resources:</h2>
-<div class="outline-text-2" id="text-org7f75c16">
+<div class="outline-text-2" id="text-org58266cf">
 <p>
 <a href="https://github.com/wmealing/concrete">https://github.com/wmealing/concrete</a>
 </p>

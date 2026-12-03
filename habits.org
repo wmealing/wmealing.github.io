@@ -2,6 +2,7 @@
 #+SETUPFILE: "./setupfile.org"
 #+INCLUDE: "navbar.html" export html
 #+TITLE: Habit, by William James (1890), with commentary
+#+FILETAGS: :personal:
 #+DESCRIPTION: William James's chapter on habit from The Principles of Psychology (1890), with my commentary on how habits build skill and routine.
 #+AUTHOR: William James
 #+SUBTITLE: Excerpt from The Principles of Psychology (pp. 121–127)

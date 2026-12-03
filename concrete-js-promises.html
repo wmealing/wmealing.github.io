@@ -3,7 +3,7 @@
 "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
-<!-- 2026-12-04 Fri 02:24 -->
+<!-- 2026-12-04 Fri 02:32 -->
 <meta http-equiv="Content-Type" content="text/html;charset=utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Awaiting JavaScript Promises from Erlang — Concrete 006</title>
@@ -54,6 +54,10 @@
                     <a href="tooling-openscad.html"><span class="navbar-tag">OpenSCAD</span></a>
                 </div>
             </div>
+
+            <div class="navbar-section">
+                <a href="personal.html"><span class="navbar-heading">Personal</span></a>
+            </div>
         </div>
 
         <div class="navbar-utility">
@@ -63,7 +67,7 @@
 </nav>
 <div id="outline-container-ID-7F27A0DC-AC15-4CEC-96A1-D484E7DA6AB5" class="outline-2">
 <h2 id="ID-7F27A0DC-AC15-4CEC-96A1-D484E7DA6AB5">Summary:</h2>
-<div class="outline-text-2" id="text-org8bcbdf9">
+<div class="outline-text-2" id="text-orgb774217">
 <p>
 Someone asked me a fair question about <a href="./concrete-js-interop.html">Concrete 005</a>: Hologram, upstream, maps a JavaScript Promise onto an Elixir <code>Task</code>, and <code>Task.await/1</code> blocks until it resolves. Can Concrete do the same thing? The short answer is yes. The honest answer took a look at how Concrete's own blocking calls actually work before I could say how.
 </p>
@@ -71,7 +75,7 @@ Someone asked me a fair question about <a href="./concrete-js-interop.html">Conc
 </div>
 <div id="outline-container-ID-561542B7-08C4-46DB-A8BC-ADC648A02B71" class="outline-2">
 <h2 id="ID-561542B7-08C4-46DB-A8BC-ADC648A02B71">Two Kinds of Blocking Calls</h2>
-<div class="outline-text-2" id="text-org7fc221c">
+<div class="outline-text-2" id="text-org1982c79">
 <p>
 A <code>receive</code> already compiles to a real blocking generator. That much was already true before this post, and needed no changes. What I had not looked at closely enough before is that Concrete's runtime has two different ways to run a generator, and only one of them can survive a wait that finishes later.
 </p>
@@ -105,7 +109,7 @@ So: waiting on a Promise is only safe inside a real <code>spawn</code>'ed proces
 </div>
 <div id="outline-container-ID-1481D5B9-3A50-4B79-B936-150701E2693A" class="outline-2">
 <h2 id="ID-1481D5B9-3A50-4B79-B936-150701E2693A">concrete_js:await/1</h2>
-<div class="outline-text-2" id="text-org2e04923">
+<div class="outline-text-2" id="text-org629c7c4">
 <p>
 <code>concrete_js:await/1</code> does not block by itself. It registers interest in a Promise's settlement and returns a real Erlang reference right away. An ordinary <code>receive</code>, inside a spawned process, does the actual waiting:
 </p>
@@ -133,7 +137,7 @@ Calling it outside a spawned process raises <code>{js_error, _}</code> right awa
 </div>
 <div id="outline-container-ID-B12D9459-A226-40D6-A385-E3C14AB283F9" class="outline-2">
 <h2 id="ID-B12D9459-A226-40D6-A385-E3C14AB283F9">Try It Yourself</h2>
-<div class="outline-text-2" id="text-org7a4e815">
+<div class="outline-text-2" id="text-orga337b4c">
 <p>
 <code>test/js_exec_SUITE.erl</code> covers a resolved Promise, a rejected one, and one that resolves through a real <code>setTimeout</code> rather than immediately &ndash; that last case is the one that actually proves a message arriving later, not just on the same tick, wakes the waiting process correctly. Read <code>js_await_deferred_promise</code> first; it is the shortest path to seeing the whole mechanism work end to end.
 </p>
@@ -141,7 +145,7 @@ Calling it outside a spawned process raises <code>{js_error, _}</code> right awa
 </div>
 <div id="outline-container-ID-E1E7AA2D-F6F6-48D6-B303-DB183B524C50" class="outline-2">
 <h2 id="ID-E1E7AA2D-F6F6-48D6-B303-DB183B524C50">What Comes Next</h2>
-<div class="outline-text-2" id="text-orgf49f2c4">
+<div class="outline-text-2" id="text-orgebeb718">
 <p>
 This post covered waiting on one JavaScript Promise from one Erlang process. It did not cover getting the result back into a rendered component afterward &ndash; that still means calling <code>dom:*</code> BIFs directly from the worker, the same way the canvas demo already updates the page from a self-rescheduling loop. Wiring an awaited result into the normal render/vdom-diff path stays open.
 </p>
@@ -149,7 +153,7 @@ This post covered waiting on one JavaScript Promise from one Erlang process. It 
 </div>
 <div id="outline-container-ID-953D2BAC-EF4F-416C-BF12-20E292780421" class="outline-2">
 <h2 id="ID-953D2BAC-EF4F-416C-BF12-20E292780421">Resources:</h2>
-<div class="outline-text-2" id="text-org4047974">
+<div class="outline-text-2" id="text-orgc082865">
 <p>
 <a href="https://github.com/wmealing/concrete">https://github.com/wmealing/concrete</a>
 </p>

@@ -9,6 +9,18 @@
 
 * Recent Blog Posts
 
+* [[./hunting-in-fnq.html][Growing Up Hunting in the Australian Bush - Dec 2026]]
+:PROPERTIES:
+:CUSTOM_ID: post-076c129a
+:END:
+
+I grew up running down feral pigs, wild dogs, cats and the odd deer in Central Queensland, on
+foot, with a knife and usually no shoes. Dad taught us to read the bush: mud and fur on the trees,
+which tracks were fresh, where the animals would come to drink at dawn. It was never about speed.
+You beat them to the water, run them toward whoever is waiting downwind, swap the front runner when
+they tire, and keep going, sometimes for twenty kilometres, until the animal can't. Introduced
+species only, all of it legal. Fair warning, some of it is grim.
+
 * [[./habits.html][Habits - William James 1890]]
 
 Back in 1890, psychologist William James laid out a blunt truth about how we operate:

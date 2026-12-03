@@ -1,6 +1,6 @@
 #+TITLE: Configuring Gemini CLI with erlmcp for Erlang development
 #+DESCRIPTION: Setting up a project-specific erlmcp Model Context Protocol (MCP) server in Gemini CLI to help develop Erlang code.
-#+FILETAGS: :systems:erlang:
+#+FILETAGS: :tooling:erlang:
 
 #+OPTIONS: ^:nil num:nil toc:nil date:nil author:nil html-postamble:nil
 #+SETUPFILE: "./setupfile.org"

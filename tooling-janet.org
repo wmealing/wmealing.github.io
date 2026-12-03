@@ -5,3 +5,4 @@
 
 * Posts tagged with janet
 
+- [[file:feed-llm-janet.html][Feeding and caring for your LLM when writing Janet]]

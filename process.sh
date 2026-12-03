@@ -5,7 +5,7 @@ echo "Starting batch conversion..."
 # 1. Convert all regular org files to HTML
 for f in *.org; do
     # Skip setupfile and index-generating files
-    if [[ "$f" != "setupfile.org" && "$f" != "systems.org" && "$f" != "security.org" && "$f" != "tooling.org" ]]; then
+    if [[ "$f" != "setupfile.org" && "$f" != "systems.org" && "$f" != "security.org" && "$f" != "tooling.org" && "$f" != "personal.org" ]]; then
         echo "Converting $f to HTML..."
         # We use --eval to ignore broken links so the export finishes.
         # prefer-user-labels matches init.el, so headings keep their stable

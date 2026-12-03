@@ -1,7 +1,13 @@
 #+TITLE: Growing up tracking and hunting in the Australian bush
+#+FILETAGS: :personal:
+#+DESCRIPTION: Persistence hunting feral pigs, dogs, cats and deer on foot in Central and Far North Queensland: tracking, the chase, and what my family taught me.
 #+DATE: [2026-08-13 Thu]
 #+AUTHOR: Wade Mealing
 #+LAYOUT: post
+
+#+OPTIONS: ^:nil num:nil toc:nil date:nil author:nil html-postamble:nil
+#+SETUPFILE: "./setupfile.org"
+#+INCLUDE: "navbar.html" export html
 
 All of what I have done is legal. I do not hunt native animals, only introduced species. I apologise if anyone finds the following details grotesque, but the damage these animals did was often quite nasty.
 

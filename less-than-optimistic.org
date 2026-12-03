@@ -1,4 +1,5 @@
 #+TITLE: Less than optimistic
+#+FILETAGS: :personal:
 #+DESCRIPTION: A personal note on feeling less optimistic about the future after recent interactions with people across a few domains.
 #+OPTIONS: ^:nil num:nil
 #+OPTIONS: toc:nil

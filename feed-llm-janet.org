@@ -1,6 +1,6 @@
 #+TITLE: Feeding and caring for your LLM when writing Janet
 #+DESCRIPTION: A short note on LLMs and the Janet programming language.
-#+FILETAGS: :tooling:
+#+FILETAGS: :tooling:janet:
 #+INCLUDE: "navbar.html" export html
 
 #+OPTIONS: ^:nil num:nil

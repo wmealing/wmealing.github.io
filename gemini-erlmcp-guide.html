@@ -3,7 +3,7 @@
 "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
-<!-- 2026-12-04 Fri 02:25 -->
+<!-- 2026-12-04 Fri 02:32 -->
 <meta http-equiv="Content-Type" content="text/html;charset=utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Configuring Gemini CLI with erlmcp for Erlang development</title>
@@ -54,6 +54,10 @@
                     <a href="tooling-openscad.html"><span class="navbar-tag">OpenSCAD</span></a>
                 </div>
             </div>
+
+            <div class="navbar-section">
+                <a href="personal.html"><span class="navbar-heading">Personal</span></a>
+            </div>
         </div>
 
         <div class="navbar-utility">
@@ -63,7 +67,7 @@
 </nav>
 <div id="outline-container-ID-0339B083-C379-49EB-8A9E-27A92C9D370A" class="outline-2">
 <h2 id="ID-0339B083-C379-49EB-8A9E-27A92C9D370A">Summary:</h2>
-<div class="outline-text-2" id="text-org20e6496">
+<div class="outline-text-2" id="text-orgf59b7eb">
 <p>
 Gemini CLI supports project-specific Model Context Protocol (MCP) server protocol,
 I've recently setup erlang-mcp.  This document explains how to use erlmcp to aid in the
@@ -73,7 +77,7 @@ development of your erlang code, not as an mcp tool for other mean.
 </div>
 <div id="outline-container-ID-1A3C7246-C1C6-43B8-AD82-5721BA52AF74" class="outline-2">
 <h2 id="ID-1A3C7246-C1C6-43B8-AD82-5721BA52AF74">Introduction</h2>
-<div class="outline-text-2" id="text-org0cba608">
+<div class="outline-text-2" id="text-org6754ab6">
 <p>
 MCP's are the new hot thing for AI to interoperate with tooling running on either local or remote systems.
 </p>
@@ -86,7 +90,7 @@ and hallucionations earlier in the progress, saving time and money.
 </div>
 <div id="outline-container-ID-9227A4A6-878E-457C-9DD7-C53D1734B3CD" class="outline-3">
 <h3 id="ID-9227A4A6-878E-457C-9DD7-C53D1734B3CD">Projects and System wide.</h3>
-<div class="outline-text-3" id="text-orgfde507f">
+<div class="outline-text-3" id="text-org60c5fac">
 <p>
 Gemini allows for MCP's to exist ia a 'per project' or 'system wide', This entry focuses on the 'per project'
 option,
@@ -94,7 +98,7 @@ option,
 </div>
 <div id="outline-container-ID-F3BF9686-C5B7-4684-9BDE-B68CE69F26A1" class="outline-4">
 <h4 id="ID-F3BF9686-C5B7-4684-9BDE-B68CE69F26A1">Project setup:</h4>
-<div class="outline-text-4" id="text-orgd25b530">
+<div class="outline-text-4" id="text-org963e490">
 <p>
 As you would want to use MCP to write your erlang.
 </p>
@@ -109,7 +113,7 @@ As you would want to use MCP to write your erlang.
 </div>
 <div id="outline-container-ID-790F7808-A970-4554-A242-84FC3B240245" class="outline-4">
 <h4 id="ID-790F7808-A970-4554-A242-84FC3B240245">Per Project</h4>
-<div class="outline-text-4" id="text-org42a3608">
+<div class="outline-text-4" id="text-org6738560">
 <p>
 Create the .gemini directory: In the root directory of your project.
 </p>
@@ -172,7 +176,7 @@ up your requirements within the erlang code itself.
 </div>
 <div id="outline-container-ID-7062FAA2-262C-42CB-83DA-4AD9B4B0246B" class="outline-3">
 <h3 id="ID-7062FAA2-262C-42CB-83DA-4AD9B4B0246B">Wrapping MCP in shell script.</h3>
-<div class="outline-text-3" id="text-org30c9dbc">
+<div class="outline-text-3" id="text-org5d67732">
 <p>
 If you have a lot of setup to do around your project, it might be worthwhile wrapping your MCP in a shell script.
 </p>
@@ -193,7 +197,7 @@ rebar3 as simple shell --eval 'code:load_file(simple_server_stdio), simple_serve
 </div>
 <div id="outline-container-ID-41860084-FE12-42DE-B529-A30E12F48FDC" class="outline-2">
 <h2 id="ID-41860084-FE12-42DE-B529-A30E12F48FDC">Conclusion</h2>
-<div class="outline-text-2" id="text-orgcf50498">
+<div class="outline-text-2" id="text-org9ac4377">
 <p>
 You likely already have  of it or you wouldn't have come to this blog, I've given up trying to figure
 out why google wont index this, maybe it'll do it after I've already passed away.  At the time of writing
@@ -203,7 +207,7 @@ I can't find anything I've written on google.
 </div>
 <div id="outline-container-ID-7BF418D6-1C1E-46A3-8B04-BC9B8795D965" class="outline-2">
 <h2 id="ID-7BF418D6-1C1E-46A3-8B04-BC9B8795D965">Resources:</h2>
-<div class="outline-text-2" id="text-org10290b3">
+<div class="outline-text-2" id="text-orgae434c6">
 </div>
 </div>
 </div>
