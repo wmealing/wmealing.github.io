@@ -15,5 +15,5 @@
 - [[file:github-not-connecting.html][rebar3 not fetching dependencies from GitHub]]
 - [[file:google-hates-my-site.html][Google hates my site]]
 - [[file:lfe-github-actions.html][GitHub Actions CI/CD for Lisp Flavored Erlang (LFE)]]
-- [[file:toshiba-toughpad-fz-g1-3.html][Linux on the Panasonic Toughpad FZ-G1 mk3]]
+- [[file:panasonic-toughpad-fz-g1-3.html][Linux on the Panasonic Toughpad FZ-G1 mk3]]
 - [[file:using-style-dictionaries.html][Using Style Dictionary design tokens from Clojure]]

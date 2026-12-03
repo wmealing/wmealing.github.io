@@ -221,15 +221,15 @@ I'm trying to keep better notes on the books I'm reading. Grokking Simplicity is
 
 Just some notes and reflections on professional development, specifically looking at some advice from Handy and Bryant. It's good to step back from the code sometimes and think about the bigger picture of how we work.
 
-* [[./cellium-progressbar.html][Cellium 003 - Oct 2025]]
+* [[./cellium-progressbar.html][Cellium 003 - Progress Bar Widget - Oct 2025]]
 
 Sometimes a simple text percentage isn't enough, you need bars. The progress bar provides a clean, terminal-friendly bar that you can update dynamically. We'll dive into the Erlang source and look at how the percentage is clamped to a valid range.
 
-* [[./cellium-focus.html][Cellium 002 - Oct 2025]]
+* [[./cellium-focus.html][Cellium 002 - Widget Focus - Oct 2025]]
 
 I have wanted some helpers built into my TUI libraries that help differentiate when a widget has focus. I've made a rudimentary attempt at adding focus to the 'cellium' behavior, which you can use to your advantage.
 
-* [[./cellium-first.html][Cellium 001 - Oct 2025]]
+* [[./cellium-first.html][Cellium 001 - A TUI Library for Erlang - Oct 2025]]
 
 In an attempt to make my erlang code a little less complex, I've been convinced that I must drop the web and all the complexity that entails. I've written a TUI library called cellium which uses the popular TEA architecture.
 
@@ -329,7 +329,7 @@ I decided to take a look at the Linux kernel modules signing process, specifical
 
 Recent research into flaws in thunderbolt and secureboot piqued my interest. I've written about what can be done to prevent a compromised system from being abused using TPM PCRs.
 
-* [[./toshiba-toughpad-fz-g1-3.html][Toshiba Toughpad FZ-G1-3 - Jul 2020]]
+* [[./panasonic-toughpad-fz-g1-3.html][Panasonic Toughpad FZ-G1-3 - Jul 2020]]
 
 I recently purchased one of these machines in an auction and I am very impressed with its build quality. Here are the customizations I've done to make it work for me.
 
