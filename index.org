@@ -9,6 +9,19 @@
 
 * Recent Blog Posts
 
+* [[./habits.html][Habits - William James 1890]]
+
+Back in 1890, psychologist William James laid out a blunt truth about how we operate:
+we aren't driven by grand bursts of willpower nearly as much as we are by the quiet,
+automatic grooves carved into our nervous systems. Whether you are trying to master
+a difficult craft or break a bad routine, treating every small daily choice as a fresh
+debate drains your mental energy and leaves you stuck in indecision. Real progress
+comes from wiring useful actions into autopilot early, refusing to let good intentions
+evaporate without concrete action, and trusting that steady, unglamorous repetition
+quietly builds true mastery in the background.
+
+
+
 * [[./google-hates-my-site.html][Google Hates My Site - Aug 2026]]
 :PROPERTIES:
 :CUSTOM_ID: post-39594c1c
