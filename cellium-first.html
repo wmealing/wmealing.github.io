@@ -3,7 +3,7 @@
 "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
-<!-- 2026-12-04 Fri 02:19 -->
+<!-- 2026-12-04 Fri 02:24 -->
 <meta http-equiv="Content-Type" content="text/html;charset=utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Cellium: a terminal UI (TUI) library for Erlang</title>
@@ -63,7 +63,7 @@
 </nav>
 <div id="outline-container-ID-CC48A4BC-1999-4D79-BF88-974CAD5F7606" class="outline-2">
 <h2 id="ID-CC48A4BC-1999-4D79-BF88-974CAD5F7606">Summary:</h2>
-<div class="outline-text-2" id="text-orgb865723">
+<div class="outline-text-2" id="text-org180578a">
 <p>
 I started building <a href="https://github.com/wmealing/cellium">Cellium</a>, a TUI (Text-User Interface) library for Erlang, because I got fed up with the complexity of building
 basic user interfaces for my Erlang tooling. It's an itch I needed to scratch.
@@ -72,7 +72,7 @@ basic user interfaces for my Erlang tooling. It's an itch I needed to scratch.
 </div>
 <div id="outline-container-ID-80F9951B-ACC2-4809-954E-A1713A8A90F9" class="outline-2">
 <h2 id="ID-80F9951B-ACC2-4809-954E-A1713A8A90F9">Introduction</h2>
-<div class="outline-text-2" id="text-org3c77f7d">
+<div class="outline-text-2" id="text-org00ca1e2">
 <p>
 Look, I'm not entirely sure who I'm writing this for. It feels like throwing a message in a bottle onto the internet,
 Google's certainly not indexing it, so maybe this is a complete waste of time. But here we are.
@@ -145,7 +145,7 @@ example on Ratatouille's approach.  I looked at the examples.
 </div>
 <div id="outline-container-ID-FFC3700D-436F-479E-A389-4B4530F9786B" class="outline-3">
 <h3 id="ID-FFC3700D-436F-479E-A389-4B4530F9786B">The Cellium Example</h3>
-<div class="outline-text-3" id="text-orgd29a315">
+<div class="outline-text-3" id="text-orgabcb33f">
 <p>
 The resulting basic counter example looks pretty similar to their <a href="https://github.com/ndreynolds/ratatouille/blob/master/examples/counter.exs">Elixir version</a>:
 </p>
@@ -204,7 +204,7 @@ And here's what it looks like in action:
 </p>
 
 
-<div id="org700a1d9" class="figure">
+<div id="org7c3db3d" class="figure">
 <p><img src="./images/counter-demo.png" alt="counter-demo.png" />
 </p>
 </div>
@@ -213,7 +213,7 @@ And here's what it looks like in action:
 </div>
 <div id="outline-container-ID-C4939625-2C21-4692-BEB1-67824C2CF6C6" class="outline-2">
 <h2 id="ID-C4939625-2C21-4692-BEB1-67824C2CF6C6">Current Hurdles.</h2>
-<div class="outline-text-2" id="text-orgc027195">
+<div class="outline-text-2" id="text-org658f752">
 <p>
 While the core concept is sound, Erlang throws up a few unique roadblocks compared to Elixir.
 </p>
@@ -294,14 +294,14 @@ core logic down, adopting their rendering concept will perhaps allow moe to remo
 </div>
 <div id="outline-container-ID-5282F255-48D2-40A4-86CE-6BBC880D35B3" class="outline-2">
 <h2 id="ID-5282F255-48D2-40A4-86CE-6BBC880D35B3">Where Cellium Differentiates</h2>
-<div class="outline-text-2" id="text-org739fce3">
+<div class="outline-text-2" id="text-orge147a0f">
 <p>
 I'm not  copying; there are a few areas where I want Cellium to be different.
 </p>
 </div>
 <div id="outline-container-ID-65C3E8A8-EA0F-45A5-A805-0ADC663DF3FF" class="outline-4">
 <h4 id="ID-65C3E8A8-EA0F-45A5-A805-0ADC663DF3FF">"CSS-Like" Theming Engine:</h4>
-<div class="outline-text-4" id="text-org39559ff">
+<div class="outline-text-4" id="text-orgf013485">
 <p>
 I'm working on a theming engine that applies attributes to widgets, similar to how CSS works. The idea is to make
 theme edits live and easy. Of course, CSS attributes should <b>overwrite</b> coded values—that's what the C in CSS stands for (Cascading!), right? 😉
@@ -310,7 +310,7 @@ theme edits live and easy. Of course, CSS attributes should <b>overwrite</b> cod
 </div>
 <div id="outline-container-ID-713ECEFD-E310-43F7-9BD4-1E75FB94D7D9" class="outline-4">
 <h4 id="ID-713ECEFD-E310-43F7-9BD4-1E75FB94D7D9"><b>Robust Crash Handling:</b></h4>
-<div class="outline-text-4" id="text-org512614f">
+<div class="outline-text-4" id="text-org9feb04f">
 <p>
 I want to be absolutely sure that if an <code>update</code> function fails, the rest of the system keeps running smoothly. This will be a core part of my test suite.
 </p>
@@ -318,7 +318,7 @@ I want to be absolutely sure that if an <code>update</code> function fails, the 
 </div>
 <div id="outline-container-ID-A68B54D1-DE77-40E8-9362-898E61CB0ECC" class="outline-4">
 <h4 id="ID-A68B54D1-DE77-40E8-9362-898E61CB0ECC"><b>It's Pure Erlang:</b></h4>
-<div class="outline-text-4" id="text-org103e04d">
+<div class="outline-text-4" id="text-orged31f4c">
 <p>
 The simple fact that I can't find another mature TUI library written purely in Erlang appears to be the motivation enough for me to keep going.
 </p>
@@ -327,7 +327,7 @@ The simple fact that I can't find another mature TUI library written purely in E
 </div>
 <div id="outline-container-ID-8E4E01B9-A8FF-4FB1-A44F-07969A9164CF" class="outline-2">
 <h2 id="ID-8E4E01B9-A8FF-4FB1-A44F-07969A9164CF">What's Next?</h2>
-<div class="outline-text-2" id="text-org93c652a">
+<div class="outline-text-2" id="text-orgb9a3b8e">
 <p>
 I should look at adopting a better event format. The termbox2_nif  messages aren't the clearest. <a href="https://github.com/ndreynolds/ratatouille/issues/6">The Ratatouille project</a> has a great idea for standardizing TUI events. If I can use a cleaner event format, maybe I can even drop the direct termbox messages and just use their event structure natively.
 </p>
@@ -335,7 +335,7 @@ I should look at adopting a better event format. The termbox2_nif  messages aren
 </div>
 <div id="outline-container-ID-71B73A90-1B84-468E-8D36-C697AB8531F6" class="outline-2">
 <h2 id="ID-71B73A90-1B84-468E-8D36-C697AB8531F6">Conclusion</h2>
-<div class="outline-text-2" id="text-orgffbf88a">
+<div class="outline-text-2" id="text-org3cabc5d">
 <p>
 I've laid out the current state of Cellium and talked through the key issues—Erlang's quirks and the realization that
 others have done this before. I'll keep plugging away at this, even if I never get a single user and my writings remain
@@ -345,7 +345,7 @@ on github.
 </div>
 <div id="outline-container-ID-A524DED3-8ADF-4DF2-BEE7-692492993C04" class="outline-2">
 <h2 id="ID-A524DED3-8ADF-4DF2-BEE7-692492993C04">Resources:</h2>
-<div class="outline-text-2" id="text-orgab8fcbc">
+<div class="outline-text-2" id="text-orgbaeac89">
 <p>
 <a href="https://github.com/termbox/termbox2">https://github.com/termbox/termbox2</a>
 </p>

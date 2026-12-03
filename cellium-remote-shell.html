@@ -3,7 +3,7 @@
 "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
-<!-- 2026-12-04 Fri 02:19 -->
+<!-- 2026-12-04 Fri 02:24 -->
 <meta http-equiv="Content-Type" content="text/html;charset=utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Using Erlang's remote shell during development</title>
@@ -63,7 +63,7 @@
 </nav>
 <div id="outline-container-ID-7BC32AE5-57B2-4E1A-999C-8045C78700E0" class="outline-2">
 <h2 id="ID-7BC32AE5-57B2-4E1A-999C-8045C78700E0">Summary:</h2>
-<div class="outline-text-2" id="text-org8a916fb">
+<div class="outline-text-2" id="text-org3e62254">
 <p>
 Have you ever worked on a project, you write enough code that you're looking at ways to reduce the time it takes
 to turn your idea into working, tested code.  The ideas are many, but it feels like your wasted minutes add up so
@@ -93,7 +93,7 @@ into the erlang repl.
 </div>
 <div id="outline-container-ID-89C814C2-AE25-4980-BDBF-AF4222DD906C" class="outline-2">
 <h2 id="ID-89C814C2-AE25-4980-BDBF-AF4222DD906C">Introduction</h2>
-<div class="outline-text-2" id="text-org8f29703">
+<div class="outline-text-2" id="text-org01c3734">
 <p>
 Erlang is a distributed system out of the box and the <a href="https://www.erlang.org/doc/apps/stdlib/shell.html">erlang shell</a> itself allows for a system to connect to any of
 the nodes in the <a href="https://www.erlang.org/doc/system/distributed.html">distributed erlang system</a>.  The distribution itself demonstrated here is the non encrypted nono tls/ssl
@@ -131,7 +131,7 @@ You must setup emacs, this replaces the 'erlang-shell' with a remote erlang shel
 </div>
 <div id="outline-container-ID-2E1AD9D3-A68B-4976-805C-07D890C71249" class="outline-2">
 <h2 id="ID-2E1AD9D3-A68B-4976-805C-07D890C71249">Specifics:</h2>
-<div class="outline-text-2" id="text-orge3b58ed">
+<div class="outline-text-2" id="text-org0d4be5e">
 <p>
 The 'main' erlang program must be started before you can connect another "shell" to it.  Lisp people  may call this a 'networked repl', but in erlang parlance
 it is called a 'remote shell'.  In this case both 'nodes' are on the same machine but there is nothing stopping you from doing this in
@@ -242,7 +242,7 @@ It is not strictly limited to 'compiling' code, you can also write erlang functi
 </div>
 <div id="outline-container-ID-8DFEC588-9162-44A2-83B1-CECD27766853" class="outline-2">
 <h2 id="ID-8DFEC588-9162-44A2-83B1-CECD27766853">Conclusion</h2>
-<div class="outline-text-2" id="text-orgead9f1b">
+<div class="outline-text-2" id="text-orgf5ef762">
 <p>
 This workflow is super convenienct; it fundamentally changes the nature of the interaction
 with the system. By adopting the <b><b>remote shell workflow</b></b>, you are no longer treating your application as a
@@ -263,11 +263,11 @@ developing your Erlang application the way it was designed to be run: <a href="h
 </div>
 <div id="outline-container-ID-BADCEFEE-3826-4043-9D28-0119B8F2D3B6" class="outline-2">
 <h2 id="ID-BADCEFEE-3826-4043-9D28-0119B8F2D3B6">Resources:</h2>
-<div class="outline-text-2" id="text-org4565c6a">
+<div class="outline-text-2" id="text-org3bd13f6">
 </div>
 <div id="outline-container-ID-53007DED-A14D-4866-A284-CEA243BAF529" class="outline-3">
 <h3 id="ID-53007DED-A14D-4866-A284-CEA243BAF529"><a href="https://www.erlang.org/doc/system/code_loading.html">Erlang/OTP Documentation (The Core)</a></h3>
-<div class="outline-text-3" id="text-org201d290">
+<div class="outline-text-3" id="text-orgf42e7e6">
 <p>
 <b><b>Code Loading Mechanism (Hot Code Swapping)</b></b>: A  deep-dive explanation of "Code Replacement" and the "Current" and "Old" module versions.
 </p>
@@ -283,7 +283,7 @@ developing your Erlang application the way it was designed to be run: <a href="h
 </div>
 <div id="outline-container-ID-2B65D8D0-F7D6-46F5-9AEA-D9661A28BF02" class="outline-3">
 <h3 id="ID-2B65D8D0-F7D6-46F5-9AEA-D9661A28BF02">Community Tutorials and Guides</h3>
-<div class="outline-text-3" id="text-org1c8ebac">
+<div class="outline-text-3" id="text-org8e1ef0f">
 <p>
 <a href="https://learnyousomeerlang.com/starting-out">Learn You Some Erlang for Great Good</a>
 </p>
@@ -303,7 +303,7 @@ An accessible community resource with excellent, practical sections covering the
 </div>
 <div id="outline-container-ID-DD94F486-1789-4943-9BC0-416E87FF7B3A" class="outline-3">
 <h3 id="ID-DD94F486-1789-4943-9BC0-416E87FF7B3A"><a href="https://www.erlang.org/docs/24/man/erlang.el">Emacs/LISP Integration Specifics</a></h3>
-<div class="outline-text-3" id="text-org82b1898">
+<div class="outline-text-3" id="text-org41b8279">
 <p>
 <b><b>Official Erlang Mode for Emacs</b></b>: The core documentation for `erlang.el`, which provides the foundation for commands like `erlang-shell` and `erlang-compile`.
 </p>

@@ -3,7 +3,7 @@
 "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
-<!-- 2026-12-04 Fri 02:19 -->
+<!-- 2026-12-04 Fri 02:25 -->
 <meta http-equiv="Content-Type" content="text/html;charset=utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Writing a gen_server in Lisp Flavored Erlang (LFE)</title>
@@ -80,7 +80,7 @@ mac daddy of them all.
 </p>
 <div id="outline-container-ID-72181B2D-C3D3-4BDD-8B92-B30A335FA6D4" class="outline-3">
 <h3 id="ID-72181B2D-C3D3-4BDD-8B92-B30A335FA6D4">What is a gen server ?</h3>
-<div class="outline-text-3" id="text-org1a2c5b6">
+<div class="outline-text-3" id="text-org50dc1b5">
 <p>
 A "Generic Server" is a long running process within the BEAM virtual machine that expects the developer to create callbacks to fill in specific behavior.
 </p>
@@ -122,7 +122,7 @@ your deps to use lfe 2.0.1 and plugins to use rebar3_lfe 0.4.0.  This may be fix
 that you read this, you can find the bugreport <a href="https://github.com/lfe/rebar3_lfe/issues/72">here</a>.
 </p>
 
-<pre class="example" id="org6fda268">
+<pre class="example" id="orge36baa5">
 {deps, [
     {lfe, "2.0.1"},
     {ltest, "0.13.0"}
@@ -263,7 +263,7 @@ startup code used for any gen_server.
 Now when you run the test, we can see the test fails.
 </p>
 
-<pre class="example" id="org423dc54">
+<pre class="example" id="orgf5fe8e1">
 module: pseudobank-tests
   module 'pseudobank-tests' ....................................... [fail]
 
@@ -313,7 +313,7 @@ If it returns #(error anything), thats a good sign that the initialization proce
 Now when we run the test again:
 </p>
 
-<pre class="example" id="org27af0c0">
+<pre class="example" id="org95e46af">
 module: pseudobank-tests
   module 'pseudobank-tests' ......................................... [ok]
 </pre>
@@ -325,7 +325,7 @@ We can see the test passes.
 </div>
 <div id="outline-container-ID-FAA16C58-52A6-452B-8B52-733002F8473D" class="outline-3">
 <h3 id="ID-FAA16C58-52A6-452B-8B52-733002F8473D">Getting the balance</h3>
-<div class="outline-text-3" id="text-org7ae23b6">
+<div class="outline-text-3" id="text-org6c5793e">
 <p>
 Now, lets talk about money.  Lets check to see if it starts with zero balance.
 </p>
@@ -423,7 +423,7 @@ We can see the <code>CRASH REPORT</code> in the <code>undefined function account
 when the code is looking for handle_call, which we have not created.
 </p>
 
-<pre class="example" id="orge989fef">
+<pre class="example" id="org8a6125c">
 =CRASH REPORT==== 22-Oct-2022::03:37:19.059020 ===
 crasher:
   initial call: account:init/1
@@ -462,7 +462,7 @@ Words that start with an underscore, means 'we dont care about it' so in this ca
 Now when we run the tests, we can see what it is returning.
 </p>
 
-<pre class="example" id="org64bcf17">
+<pre class="example" id="orgcb8828b">
 account_server_starts_with_zero_balance ......................... [fail]
 
     Assertion failure:
@@ -509,7 +509,7 @@ test to deposit money into the account.
 </div>
 <div id="outline-container-ID-BA9183A3-C571-4983-AED6-CF6FC68F701F" class="outline-3">
 <h3 id="ID-BA9183A3-C571-4983-AED6-CF6FC68F701F">Making a deposit.</h3>
-<div class="outline-text-3" id="text-org6a8427a">
+<div class="outline-text-3" id="text-org9ea6498">
 <p>
 Back in <code>pseudobank-test.lfe</code> to add a new failing test for depositing money.
 </p>
@@ -576,7 +576,7 @@ The return value from this match is the same format, we're not going to tell the
 we need to update the state in the most naive method.  Lets check the test run output:
 </p>
 
-<pre class="example" id="org5581ca0">
+<pre class="example" id="orge44ddf8">
 module: pseudobank-tests
   account_server_starts ............................................. [ok]
   account_server_starts_with_zero_balance ........................... [ok]
@@ -616,7 +616,7 @@ I'd say we had desposits nailed.
 </div>
 <div id="outline-container-ID-8971B295-F6F9-4B2B-BCD8-ED6E331EDE31" class="outline-3">
 <h3 id="ID-8971B295-F6F9-4B2B-BCD8-ED6E331EDE31">Making a withdrawal</h3>
-<div class="outline-text-3" id="text-orgee392e4">
+<div class="outline-text-3" id="text-orgb08a7ce">
 <p>
 The withdrawal is removing money from your bank account.  Like the bank accounts of old, there will need to be
 logic to ensure that your account doesn't go into the negative (The bank wouldnt want any of their fictional
@@ -707,7 +707,7 @@ we can run after the test finishes to reset the state.
 </div>
 <div id="outline-container-ID-5092B8C3-6721-48BE-B087-79C887199C81" class="outline-3">
 <h3 id="ID-5092B8C3-6721-48BE-B087-79C887199C81">Withraw Interlude: gen_server shutdown.</h3>
-<div class="outline-text-3" id="text-org0bbb577">
+<div class="outline-text-3" id="text-orgb564381">
 <p>
 As the LFE gen-server piggy backs on the <code>erlang</code> implementation of gen_server the
 <a href="https://www.erlang.org/doc/man/gen_server.html">stdlib reference manual</a> includes a method to shut down the server.
@@ -718,7 +718,7 @@ The manual goes into return values for <a href="https://www.erlang.org/doc/man/g
 can be terminated if handle_call returns the right tuple.
 </p>
 
-<pre class="example" id="org0b798a6">
+<pre class="example" id="orgd02e119">
 {stop,Reason,NewState}
 </pre>
 
@@ -805,7 +805,7 @@ withdraw and its rules
 </div>
 <div id="outline-container-ID-9DB520DD-3351-4AB4-9439-AC333815F8C8" class="outline-3">
 <h3 id="ID-9DB520DD-3351-4AB4-9439-AC333815F8C8">Withdraw resumed:</h3>
-<div class="outline-text-3" id="text-org5a256b6">
+<div class="outline-text-3" id="text-orga15b597">
 <p>
 Lets get back to withdraw, to fix it.. the next thing we need to implement is ensure that
 you cant withdraw can not put it the account balance into negative value. Here's the test.
@@ -881,7 +881,7 @@ link right here soon.
 </div>
 <div id="outline-container-ID-9EA39C61-FB11-40A8-8FBE-7CCE4D0C1E4F" class="outline-2">
 <h2 id="ID-9EA39C61-FB11-40A8-8FBE-7CCE4D0C1E4F">Resources:</h2>
-<div class="outline-text-2" id="text-orgb0f7504">
+<div class="outline-text-2" id="text-org1602ad1">
 <ul class="org-ul">
 <li><a href="https://www.erlang.org/doc/man/gen_server.html#Module:handle_call-3">https://www.erlang.org/doc/man/gen_server.html#Module:handle_call-3</a></li>
 <li><a href="https://www.erlang-factory.com/upload/presentations/523/EFSF2012-Implementinglanguages.pdf">https://www.erlang-factory.com/upload/presentations/523/EFSF2012-Implementinglanguages.pdf</a></li>

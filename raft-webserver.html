@@ -3,7 +3,7 @@
 "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
-<!-- 2026-12-04 Fri 02:20 -->
+<!-- 2026-12-04 Fri 02:25 -->
 <meta http-equiv="Content-Type" content="text/html;charset=utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Building a 3-Node Cluster with Erlang and 'ra'</title>
@@ -63,7 +63,7 @@
 </nav>
 <div id="outline-container-ID-60AE0A49-5E08-448F-AF5B-5CC3C61961F1" class="outline-2">
 <h2 id="ID-60AE0A49-5E08-448F-AF5B-5CC3C61961F1">Summary</h2>
-<div class="outline-text-2" id="text-org7f62668">
+<div class="outline-text-2" id="text-orgb94439d">
 <p>
 In this post, we’re going to build a small, highly available Key-Value store using ra, an implementation of the
 Raft consensus protocol.  The "Wade" web server (not made by myself) is running to present this data to
@@ -73,7 +73,7 @@ the end user.
 </div>
 <div id="outline-container-ID-73F6284C-CC88-43AC-9643-C19D3007F480" class="outline-2">
 <h2 id="ID-73F6284C-CC88-43AC-9643-C19D3007F480">Introduction</h2>
-<div class="outline-text-2" id="text-orge18d5a1">
+<div class="outline-text-2" id="text-org37de4df">
 <p>
 If you’ve spent any time in the Erlang ecosystem, you’ve heard the mantra: "Let it crash". Erlang supervisors are
 world-class at restarting processes and returning a system to a clean state.
@@ -102,7 +102,7 @@ instead of that i plan to talk about the practical side while using 'ra' in  erl
 </div>
 <div id="outline-container-ID-6408FA58-6D4A-43E7-917D-FC9921C29F89" class="outline-2">
 <h2 id="ID-6408FA58-6D4A-43E7-917D-FC9921C29F89">The Architecture:</h2>
-<div class="outline-text-2" id="text-org80d9f06">
+<div class="outline-text-2" id="text-org9ff8412">
 <p>
 In this specific implementation, I've chosen some useful erlang libraries:
 </p>
@@ -122,7 +122,7 @@ running on their own ip, each 'nodes' special config is in the ./config director
 </div>
 <div id="outline-container-ID-50AE52CB-36EC-4A2A-8E4C-4E327EBD1E90" class="outline-2">
 <h2 id="ID-50AE52CB-36EC-4A2A-8E4C-4E327EBD1E90">Getting "Consensus" and dealing with failures:</h2>
-<div class="outline-text-2" id="text-org7a25503">
+<div class="outline-text-2" id="text-org6472a14">
 <p>
 The <a href="https://raft.github.io/">Raft Consensus algorithm</a> is a distributed consensus algorithm between different 'nodes'.
 When the cluster starts, it DOES require all the nodes to connect and join the cluster.  Only
@@ -144,7 +144,7 @@ across each node in the cluster. Only once a majority of nodes have acknowledged
 </div>
 <div id="outline-container-ID-AEB40720-920B-4C9A-B834-0455FC21F310" class="outline-2">
 <h2 id="ID-AEB40720-920B-4C9A-B834-0455FC21F310">The implementation:</h2>
-<div class="outline-text-2" id="text-org6595194">
+<div class="outline-text-2" id="text-org4dda230">
 <p>
 To get this running, we’ll us <code>rebar3</code>. Our goal is to have the <code>ra</code> library and our
 <code>wade</code> endpoints initialized as part of the application startup, lets do that.
@@ -152,7 +152,7 @@ To get this running, we’ll us <code>rebar3</code>. Our goal is to have the <co
 </div>
 <div id="outline-container-ID-AED30F3C-0293-4723-AFD2-FC9C06234B11" class="outline-3">
 <h3 id="ID-AED30F3C-0293-4723-AFD2-FC9C06234B11">1. Dependencies and Profiles</h3>
-<div class="outline-text-3" id="text-org0c7b3bb">
+<div class="outline-text-3" id="text-org57b0d22">
 <p>
 Create a new app:
 </p>
@@ -185,7 +185,7 @@ a different TCP port, because its easier.
 </div>
 <div id="outline-container-ID-056F5ED5-EF7E-4CD0-B28E-B092280EEF5C" class="outline-3">
 <h3 id="ID-056F5ED5-EF7E-4CD0-B28E-B092280EEF5C">2. The Supervisor and Cluster Init</h3>
-<div class="outline-text-3" id="text-orgac750e1">
+<div class="outline-text-3" id="text-orgf7b1fc4">
 <p>
 The first step would be to create module that implements the 'ra_machine'
 behavior.  This is not a gen_server, this defines the 'Machine Module' and then
@@ -218,7 +218,7 @@ pass it to the cluster initialization (in ra:start_cluster/4).
 </div>
 <div id="outline-container-ID-69E30B17-F78A-4854-9C51-312B479F804B" class="outline-3">
 <h3 id="ID-69E30B17-F78A-4854-9C51-312B479F804B">3. The cluster bootstrapper.</h3>
-<div class="outline-text-3" id="text-org4006803">
+<div class="outline-text-3" id="text-org18666d7">
 <p>
 The ha_app_bootstrapper.erl module is a gen_server responsible for ensuring the Raft cluster is initialized
 and that the local node correctly joins or restarts its participation in that cluster.
@@ -226,7 +226,7 @@ and that the local node correctly joins or restarts its participation in that cl
 </div>
 <div id="outline-container-ID-AAB194E6-C03D-4679-A646-D7941AC52026" class="outline-4">
 <h4 id="ID-AAB194E6-C03D-4679-A646-D7941AC52026">How it "Calls Itself" (The Bootstrap Loop)</h4>
-<div class="outline-text-4" id="text-org76936a1">
+<div class="outline-text-4" id="text-org88ed1ed">
 <p>
 The module uses Erlang's message-passing system to create a non-blocking retry loop.
 This prevents the node from hanging if peers are not yet online.  This is the method
@@ -249,14 +249,14 @@ state in the background.</li>
 </div>
 <div id="outline-container-ID-23B62ABC-20DB-4180-8FC1-119E072CBFFE" class="outline-4">
 <h4 id="ID-23B62ABC-20DB-4180-8FC1-119E072CBFFE">How it Starts or Joins the Cluster</h4>
-<div class="outline-text-4" id="text-org332c6e8">
+<div class="outline-text-4" id="text-orge0b214a">
 <p>
 The logic follows a specific hierarchy of checks to determine the node's role:
 </p>
 </div>
 <ul class="org-ul">
 <li><a id="ID-F7E4FCBF-E7C4-4DEF-9E7C-473DA60DFB93"></a>Step A: Network Connectivity<br />
-<div class="outline-text-5" id="text-org9db9e06">
+<div class="outline-text-5" id="text-orgc7f4ea8">
 <div class="org-src-container">
 <pre class="src src-erlang"><code>handle_info(bootstrap, State = #{nodes := Nodes}) -&gt;
   ClusterName = kv_store,
@@ -274,7 +274,7 @@ allowing the <a href="https://github.com/rabbitmq/ra">ra library</a> to communic
 </div>
 </li>
 <li><a id="ID-C2A1DB9C-967A-4DF6-9994-FE840F9A41D9"></a>Step B: Starting the Raft System<br />
-<div class="outline-text-5" id="text-org7e7301c">
+<div class="outline-text-5" id="text-orgb1c317c">
 <p>
 Raft is a consensus algorithm designed for managing a replicated log across a cluster of nodes, ensuring all nodes agree
 on the same data and state, even during failures.  Raft clusters usually need an odd number of nodes, (most commonly 3 or 5),
@@ -305,7 +305,7 @@ the default ra_system should be started and the ra:overview() function should re
 </div>
 </li>
 <li><a id="ID-E5916985-1386-410C-8B2E-1CD399627B9B"></a>Step C: Restarting or Joining (Existing State)<br />
-<div class="outline-text-5" id="text-orge160d98">
+<div class="outline-text-5" id="text-orgb455f9d">
 <p>
 If the Raft system is running, it checks if this node already knows about the kv_store cluster:
 </p>
@@ -334,7 +334,7 @@ case maps:find(ClusterName, Servers) of
 </div>
 </li>
 <li><a id="ID-DC38FF05-3465-410C-920D-698395AFB8AE"></a>Step D: Bootstrapping a Fresh Cluster<br />
-<div class="outline-text-5" id="text-orga5f0aa8">
+<div class="outline-text-5" id="text-orgb391b71">
 <div class="org-src-container">
 <pre class="src src-erlang"><code>case node() == hd(Nodes) of
   true -&gt;
@@ -411,7 +411,7 @@ across all nodes.
 </div>
 <div id="outline-container-ID-E6EF6F57-463A-45D0-A520-B9CBFC7A6F2F" class="outline-3">
 <h3 id="ID-E6EF6F57-463A-45D0-A520-B9CBFC7A6F2F">3. The State Machine (src/my_kv_machine.erl)</h3>
-<div class="outline-text-3" id="text-org3508e41">
+<div class="outline-text-3" id="text-org34c6c08">
 <p>
 This is where the 'consensus' becomes 'state'. RA internally replays
 commands to recreate the map.  This is a very simplified machine and
@@ -451,7 +451,7 @@ making the information overload too high.
 </div>
 <div id="outline-container-ID-7572DE76-020E-4605-8AB8-42CFFBF54C38" class="outline-3">
 <h3 id="ID-7572DE76-020E-4605-8AB8-42CFFBF54C38">4. The Web Handler (src/wade_raft_handler.erl)</h3>
-<div class="outline-text-3" id="text-org1d87866">
+<div class="outline-text-3" id="text-org2345db9">
 <p>
 The web site  we have created is a simple method to show the operational status of
 each of the cluster nodes.  Each of the nodes serves up the same data, querying
@@ -489,7 +489,7 @@ only three nodes, with specific names, which was done to simplify the demonstrat
 </div>
 <div id="outline-container-ID-B4799A48-35FD-4D0C-8056-2A47ADA434A0" class="outline-2">
 <h2 id="ID-B4799A48-35FD-4D0C-8056-2A47ADA434A0">Demonstration.</h2>
-<div class="outline-text-2" id="text-org5bbc553">
+<div class="outline-text-2" id="text-org199c27c">
 <p>
 Robert Virdings has a famous quote <a href="https://erlangforums.com/t/roberts-comment-and-now-for-the-tricky-bit-anyone-know-where-it-was-made/5154/3">and now for the tricky bit</a>.  You may hav enoticed
 that this is at the start of the demonstration section, that is intentional.
@@ -497,7 +497,7 @@ that this is at the start of the demonstration section, that is intentional.
 </div>
 <div id="outline-container-ID-A624DE15-32AE-4C26-85A1-E3F3CBA12DB6" class="outline-3">
 <h3 id="ID-A624DE15-32AE-4C26-85A1-E3F3CBA12DB6">Step 1: The "Happy Path"</h3>
-<div class="outline-text-3" id="text-org5a14a51">
+<div class="outline-text-3" id="text-orgb5f914b">
 <p>
 Erlang has its own <a href="https://www.erlang.org/doc/apps/erts/erl_dist_protocol.html">distribution protocol</a>, which allows connected erlang nodes to be
 able to communicate with other nodes using the built-in library using existing erlang
@@ -528,7 +528,7 @@ Post some data to the leader with curl or visit the web page:
 </p>
 
 
-<div id="orgc5d8905" class="figure">
+<div id="org5c5e74a" class="figure">
 <p><img src="./images/key-value-form.png" alt="key-value-form.png" />
 </p>
 </div>
@@ -538,7 +538,7 @@ This should appear in the display box above the form:
 </p>
 
 
-<div id="orgb822743" class="figure">
+<div id="org536b06a" class="figure">
 <p><img src="./images/kv-state.png" alt="kv-state.png" />
 </p>
 </div>
@@ -546,7 +546,7 @@ This should appear in the display box above the form:
 </div>
 <div id="outline-container-ID-9BF215A5-B7F2-4203-B831-8B3B19F22621" class="outline-3">
 <h3 id="ID-9BF215A5-B7F2-4203-B831-8B3B19F22621">Step 2: Terminating the node</h3>
-<div class="outline-text-3" id="text-org4456886">
+<div class="outline-text-3" id="text-orgc319aa9">
 <p>
 Find the OS process for Node 1 (the Leader) and <code>kill -9</code> it. The cluster pauses
 for a split second, heartbeats fail, and Nodes 2 and 3 hold an election. One is
@@ -555,7 +555,7 @@ functional.
 </p>
 
 
-<div id="org91c4420" class="figure">
+<div id="orgf7ca6a5" class="figure">
 <p><img src="./images/node1-down.png" alt="node1-down.png" />
 </p>
 </div>
@@ -563,7 +563,7 @@ functional.
 </div>
 <div id="outline-container-ID-63605B72-840B-41B8-A49A-B57B4D9836D2" class="outline-3">
 <h3 id="ID-63605B72-840B-41B8-A49A-B57B4D9836D2">Step 3: The Resurrection</h3>
-<div class="outline-text-3" id="text-orge246949">
+<div class="outline-text-3" id="text-org9645068">
 <p>
 Bring Node 1 back online. It will realize it is behind. It will receive a log
 update from the new Leader and jump forward in history instantly. The protocol
@@ -575,7 +575,7 @@ It isnt exciting, but all nodes end up syncing up.
 </p>
 
 
-<div id="org9e99ce8" class="figure">
+<div id="org6bb6b4a" class="figure">
 <p><img src="./images/node1-recovered.png" alt="node1-recovered.png" />
 </p>
 </div>
@@ -589,7 +589,7 @@ HA is quite decent.
 </div>
 <div id="outline-container-ID-96C4A8C6-B2EB-4272-9C82-9EAEA9098E86" class="outline-3">
 <h3 id="ID-96C4A8C6-B2EB-4272-9C82-9EAEA9098E86">Trade offs</h3>
-<div class="outline-text-3" id="text-org36152b5">
+<div class="outline-text-3" id="text-org4f11c64">
 <p>
 Using the ra library for consensus in Erlang/OTP applications offers a robust, Raft-based alternative to erlangs built in 'mnesia'.
 </p>
@@ -624,7 +624,7 @@ each cluster must be re-created at each of of the code upgrade points.
 </div>
 <div id="outline-container-ID-3E8C559F-A399-4181-8A6D-7B5F33DCA19C" class="outline-3">
 <h3 id="ID-3E8C559F-A399-4181-8A6D-7B5F33DCA19C">Future.</h3>
-<div class="outline-text-3" id="text-org1349e03">
+<div class="outline-text-3" id="text-org4f1c259">
 <p>
 It may be worth investigating, several operational and architectural challenges emerge
 that warrant deeper investigation. Distributed systems built on Raft consensus, such as those utilizing
@@ -634,7 +634,7 @@ handle network volatility and data density.
 </div>
 <div id="outline-container-ID-01CD2D13-3386-44FF-B47F-7AA716709E65" class="outline-4">
 <h4 id="ID-01CD2D13-3386-44FF-B47F-7AA716709E65">Operational Resilience and Partition Logic</h4>
-<div class="outline-text-4" id="text-org887d143">
+<div class="outline-text-4" id="text-org781e4db">
 <p>
 A primary focus of our upcoming research will be the nuance of failure detection. There is a significant
 operational difference between a terminated node and a simple network partition. We aim to rigorously test
@@ -646,7 +646,7 @@ during transient network instability.
 </div>
 <div id="outline-container-ID-9FF68A28-970D-4A43-963A-F87CEDDF0D02" class="outline-4">
 <h4 id="ID-9FF68A28-970D-4A43-963A-F87CEDDF0D02">Benchmarking State and Recovery</h4>
-<div class="outline-text-4" id="text-orgeebee7f">
+<div class="outline-text-4" id="text-orge49599a">
 <p>
 Efficiency is another major frontier. We plan to quantify the "storage tax" of the State Machine—measuring
 the disk footprint utilized by ra for its write-ahead logs and snapshots compared to the actual application
@@ -658,7 +658,7 @@ more educated decisions on what size data is right for an application.
 </div>
 <div id="outline-container-ID-4F69AAEC-7650-41B7-8D0D-1CA0D7994ED8" class="outline-4">
 <h4 id="ID-4F69AAEC-7650-41B7-8D0D-1CA0D7994ED8">Dynamic Scaling and Advanced Storage</h4>
-<div class="outline-text-4" id="text-orgf7e3197">
+<div class="outline-text-4" id="text-org8477ec3">
 <p>
 Finally, we are exploring ways to move beyond the constraints of static configuration. Our goals include:
 </p>
@@ -679,7 +679,7 @@ Finally, we are exploring ways to move beyond the constraints of static configur
 </div>
 <div id="outline-container-ID-68D2D349-F5C2-4E10-BA26-988F35E23348" class="outline-3">
 <h3 id="ID-68D2D349-F5C2-4E10-BA26-988F35E23348">Resources</h3>
-<div class="outline-text-3" id="text-org17819cc">
+<div class="outline-text-3" id="text-org5d4d11f">
 <p>
 <a href="https://github.com/wmealing/ha_app">The 'ha_app" demonstration app referenced in this blog.</a>
 </p>

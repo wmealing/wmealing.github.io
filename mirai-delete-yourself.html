@@ -3,7 +3,7 @@
 "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
-<!-- 2026-12-04 Fri 02:20 -->
+<!-- 2026-12-04 Fri 02:25 -->
 <meta http-equiv="Content-Type" content="text/html;charset=utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>How Mirai malware deletes itself from disk</title>
@@ -63,7 +63,7 @@
 </nav>
 <div id="outline-container-ID-CC6782CD-B165-4105-BB44-22B9643CE1FD" class="outline-2">
 <h2 id="ID-CC6782CD-B165-4105-BB44-22B9643CE1FD">Why delete the executable ?</h2>
-<div class="outline-text-2" id="text-org5b8bef6">
+<div class="outline-text-2" id="text-orge6c32b1">
 <p>
 The Mirai malware uses a technique to remove itself from disk after
 executing has started.  This adds additional complexity of
@@ -80,7 +80,7 @@ complexity while trying to analyse it in action.
 </div>
 <div id="outline-container-ID-BA492E39-8E12-4A55-B69E-597CC88F44F3" class="outline-2">
 <h2 id="ID-BA492E39-8E12-4A55-B69E-597CC88F44F3">Recovering an executable file.</h2>
-<div class="outline-text-2" id="text-orge868adc">
+<div class="outline-text-2" id="text-orgd871656">
 <p>
 The /proc filesystem will maintain a link to all files opened by an
 executing process even if the file has been removed from disk.
@@ -89,7 +89,7 @@ executing process even if the file has been removed from disk.
 <p>
 Each processes open files can be read from /proc/&lt;numeric-pid&gt;/exe
 </p>
-<pre class="example" id="org9bbdf34">
+<pre class="example" id="org2ed2fee">
 $ sudo ls -l /proc/975301/exe
 lrwxrwxrwx. 1 root root 0 Nov  8 22:50 /proc/975301/exe -&gt; /tmp/.malware/init
 </pre>
@@ -99,7 +99,7 @@ This is a regular file, and with root user permissions, the file can
 be copied for later inspection.
 </p>
 
-<pre class="example" id="orge2278e7">
+<pre class="example" id="orge103557">
 $ cat /proc/975301/exec &gt;&gt; ~/captured-executable
 </pre>
 
@@ -109,7 +109,7 @@ executable script will be available in another location in the
 `/proc/&lt;some-pid&gt;/fd/
 </p>
 
-<pre class="example" id="org1fde717">
+<pre class="example" id="org4a19df4">
 $ sudo ls -l /proc/975301/fd/
  total 0
  lr-x------. 1 root root 64 Nov 10 01:08 0 -&gt; /dev/null
@@ -120,12 +120,12 @@ $ sudo ls -l /proc/975301/fd/
 </div>
 <div id="outline-container-ID-6A699FE6-B176-4AC8-8421-DC322B022F57" class="outline-2">
 <h2 id="ID-6A699FE6-B176-4AC8-8421-DC322B022F57">The sample code.</h2>
-<div class="outline-text-2" id="text-org1649226">
+<div class="outline-text-2" id="text-orgb790f02">
 <p>
 Mirai's self deletion code is simple and unerror checked.
 </p>
 
-<pre class="example" id="org71be56b">
+<pre class="example" id="orge132787">
 // Delete self
 unlink(args[0]);
 </pre>
@@ -143,7 +143,7 @@ author did not care about any of them.
 </div>
 <div id="outline-container-ID-CFBF2793-07B6-4392-9DFB-C6568D12B7C3" class="outline-2">
 <h2 id="ID-CFBF2793-07B6-4392-9DFB-C6568D12B7C3">Porting to rust.</h2>
-<div class="outline-text-2" id="text-orgdae09c9">
+<div class="outline-text-2" id="text-org6a38eda">
 <p>
 To implement the same functionality in rust we first need to get the
 current processes executable file path.
@@ -165,7 +165,7 @@ removed from disk during execution, and the process will continue
 to run.
 </p>
 
-<pre class="example" id="org5686243">
+<pre class="example" id="org61955eb">
 use std::fs;
 
  fn main() {
@@ -204,7 +204,7 @@ I believe this would be similar to <a href="https://github.com/jxy-s/herpaderpin
 </div>
 <div id="outline-container-ID-99AC7E53-A42E-441C-B946-5F35AEC35E32" class="outline-2">
 <h2 id="ID-99AC7E53-A42E-441C-B946-5F35AEC35E32">Resources:</h2>
-<div class="outline-text-2" id="text-orgaa13298">
+<div class="outline-text-2" id="text-org70c7742">
 <ul class="org-ul">
 <li><a href="https://github.com/wmealing/Mirai-Source-Code">Mirai source code</a></li>
 </ul>

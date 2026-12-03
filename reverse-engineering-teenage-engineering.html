@@ -3,7 +3,7 @@
 "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
-<!-- 2026-12-04 Fri 02:20 -->
+<!-- 2026-12-04 Fri 02:25 -->
 <meta http-equiv="Content-Type" content="text/html;charset=utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Downloading Teenage Engineering EP-133 firmware</title>
@@ -63,7 +63,7 @@
 </nav>
 <div id="outline-container-ID-5B95BA4C-81B9-447D-8BD3-08A4AF7EAE20" class="outline-2">
 <h2 id="ID-5B95BA4C-81B9-447D-8BD3-08A4AF7EAE20">Summary:</h2>
-<div class="outline-text-2" id="text-org821aaf5">
+<div class="outline-text-2" id="text-orge9388aa">
 <p>
 A nobody like me, getting firmware from teenage engineerings website.
 </p>
@@ -71,7 +71,7 @@ A nobody like me, getting firmware from teenage engineerings website.
 </div>
 <div id="outline-container-ID-973E92AD-34AB-4E63-AF83-6D97C48CDFB8" class="outline-2">
 <h2 id="ID-973E92AD-34AB-4E63-AF83-6D97C48CDFB8">Introduction</h2>
-<div class="outline-text-2" id="text-orge520a2a">
+<div class="outline-text-2" id="text-orgc7d0074">
 <p>
 Teenage engineering direct people to their website updater <a href="https://teenage.engineering/apps/update">https://teenage.engineering/apps/update</a>
 which can update a number of Teenage Engineering devices.
@@ -83,7 +83,7 @@ I fire up developer tools and go to the network table, while loading the page:
 </p>
 
 
-<div id="orgf907190" class="figure">
+<div id="org3e54035" class="figure">
 <p><img src="images/te-download-1.png" alt="te-download-1.png" width="800px" />
 </p>
 </div>
@@ -104,7 +104,7 @@ of twisted obfustication process to minimise the js.
 If i download the js, its not the entire file:
 </p>
 
-<pre class="example" id="org7482dc2">
+<pre class="example" id="org3279578">
 ()=&gt;{var Mp=Object.create;var Uo=Object.defineProperty;var Np=Object.getOwnPropertyDescriptor;var
 Op=Object.getOwnPropertyNames;var Lp=Object.getPrototypeOf,zp=Object.prototype.hasOwnProperty;var
 pr=(e,t)=&gt;()=&gt;(t||e((t={exports:{}}).exports,t),t.exports),Tu=(e,t)=&gt;{for(var r in t)Uo(e,r,
@@ -126,7 +126,7 @@ and variables, so I'm going to have to take another direction. Great.
 </div>
 <div id="outline-container-ID-8A5E2750-256B-4517-A524-AD3ECE588EC1" class="outline-3">
 <h3 id="ID-8A5E2750-256B-4517-A524-AD3ECE588EC1">The midi diversion.</h3>
-<div class="outline-text-3" id="text-org43d74a0">
+<div class="outline-text-3" id="text-org9baf016">
 <p>
 So, I noticed that when I visit the page, a prompt appears in chrome asking for permission
 to access a midi device.  So I assume that this means the browser needed to support
@@ -145,7 +145,7 @@ I see 97 mentions of "MIDI" in the javascript, so i'll try another idea.
 </div>
 <div id="outline-container-ID-3BC13F96-B4FF-4D49-9738-E61CBABE6EED" class="outline-3">
 <h3 id="ID-3BC13F96-B4FF-4D49-9738-E61CBABE6EED">Tracking the download.</h3>
-<div class="outline-text-3" id="text-org2b119df">
+<div class="outline-text-3" id="text-orgc512db7">
 <p>
 I found there were, many, many uses of the word, "url" so checking that was going to be painful.
 </p>
@@ -177,7 +177,7 @@ beginning the update.
 So I look for another fetch
 </p>
 
-<pre class="example" id="orgc9cb327">
+<pre class="example" id="org2f2d98d">
 let r = (await fetch("/_software/releases.json").then(i=&gt;i.json()).then(i=&gt;i).catch(i=&gt;i)).devices;
 </pre>
 
@@ -274,7 +274,7 @@ I wont upload all three.
 </p>
 
 
-<div id="org183dc8f" class="figure">
+<div id="org5e07329" class="figure">
 <p><img src="images/133-randomness.png" alt="133-randomness.png" width="800px" />
 </p>
 </div>
@@ -321,7 +321,7 @@ need to buy hardware to to do it.
 </div>
 <div id="outline-container-ID-435BFD8B-B914-4792-93AB-EEB702B1D09F" class="outline-2">
 <h2 id="ID-435BFD8B-B914-4792-93AB-EEB702B1D09F">Conclusion</h2>
-<div class="outline-text-2" id="text-orgaae9e73">
+<div class="outline-text-2" id="text-org5a3f852">
 <p>
 Sadly, Teenage Engineering ships encrypted firmware, which I have shown that you
 can get a copy of.  None of the verisons have unencrypted data, so the key to
@@ -340,7 +340,7 @@ and code, that'd be nice, please contact me.
 </div>
 <div id="outline-container-ID-6F1F5655-A2C9-4798-9C8A-85C37D22D3F1" class="outline-2">
 <h2 id="ID-6F1F5655-A2C9-4798-9C8A-85C37D22D3F1">Resources:</h2>
-<div class="outline-text-2" id="text-orgd90ff3c">
+<div class="outline-text-2" id="text-orgeefd334">
 <ul class="org-ul">
 <li>Teenage engineering update utility  - <a href="https://teenage.engineering/apps/update">https://teenage.engineering/apps/update</a></li>
 <li>Binwalk (firwmare analysis tool) - <a href="https://github.com/ReFirmLabs/binwalk">https://github.com/ReFirmLabs/binwalk</a></li>

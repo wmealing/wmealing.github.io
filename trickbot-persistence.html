@@ -3,7 +3,7 @@
 "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
-<!-- 2026-12-04 Fri 02:20 -->
+<!-- 2026-12-04 Fri 02:26 -->
 <meta http-equiv="Content-Type" content="text/html;charset=utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>How Trickbot malware persists with cron on Linux</title>
@@ -63,7 +63,7 @@
 </nav>
 <div id="outline-container-ID-E3178599-4C54-4844-B161-9C43D7C88B51" class="outline-2">
 <h2 id="ID-E3178599-4C54-4844-B161-9C43D7C88B51">What is persistence ?</h2>
-<div class="outline-text-2" id="text-org7f75c72">
+<div class="outline-text-2" id="text-org14c3daa">
 <p>
 A system may be rebooted during regular intervals as part of its
 lifecycle when a new kernel is updated or if it enters an unknown
@@ -78,7 +78,7 @@ task scheduling service to ensure it will continue to execute
 </div>
 <div id="outline-container-ID-B51F512E-3A47-4D4F-A9A2-ABBDC393761D" class="outline-2">
 <h2 id="ID-B51F512E-3A47-4D4F-A9A2-ABBDC393761D">Recovering an executable file.</h2>
-<div class="outline-text-2" id="text-orgd08593e">
+<div class="outline-text-2" id="text-org40592db">
 <p>
 The /proc filesystem will maintain a link to all files opened by an
 executing process even if the file has been removed from disk.
@@ -87,7 +87,7 @@ executing process even if the file has been removed from disk.
 <p>
 Each processes open files can be read from /proc/&lt;numeric-pid&gt;/exe
 </p>
-<pre class="example" id="orgbb5f477">
+<pre class="example" id="org65572c4">
 $ sudo ls -l /proc/975301/exe
 lrwxrwxrwx. 1 root root 0 Nov  8 22:50 /proc/975301/exe -&gt; /tmp/.malware/init
 </pre>
@@ -97,7 +97,7 @@ This is a regular file, and with root user permissions, the file can
 be copied for later inspection.
 </p>
 
-<pre class="example" id="org2987d00">
+<pre class="example" id="orgbbc3df3">
 $ cat /proc/975301/exec &gt;&gt; ~/captured-executable
 </pre>
 
@@ -107,7 +107,7 @@ executable script will be available in another location in the
 `/proc/&lt;some-pid&gt;/fd/
 </p>
 
-<pre class="example" id="org8877d7e">
+<pre class="example" id="orgb64e60a">
 $ sudo ls -l /proc/975301/fd/
  total 0
  lr-x------. 1 root root 64 Nov 10 01:08 0 -&gt; /dev/null
@@ -118,12 +118,12 @@ $ sudo ls -l /proc/975301/fd/
 </div>
 <div id="outline-container-ID-168D406A-D6E3-4336-9B84-F8DC745DAB62" class="outline-2">
 <h2 id="ID-168D406A-D6E3-4336-9B84-F8DC745DAB62">The sample code.</h2>
-<div class="outline-text-2" id="text-org59fc001">
+<div class="outline-text-2" id="text-org91653dd">
 <p>
 Mirai's self deletion code is simple and unerror checked.
 </p>
 
-<pre class="example" id="org290b72f">
+<pre class="example" id="org35afeec">
 // Delete self
 unlink(args[0]);
 </pre>
@@ -141,7 +141,7 @@ author did not care about any of them.
 </div>
 <div id="outline-container-ID-C5CD35F3-92B5-49F0-BC7A-3BAF3258FD23" class="outline-2">
 <h2 id="ID-C5CD35F3-92B5-49F0-BC7A-3BAF3258FD23">Porting to rust.</h2>
-<div class="outline-text-2" id="text-orgbacc3dd">
+<div class="outline-text-2" id="text-orgba88ca9">
 <p>
 To implement the same functionality in rust we first need to get the
 current processes executable file path.
@@ -163,7 +163,7 @@ removed from disk during execution, and the process will continue
 to run.
 </p>
 
-<pre class="example" id="org4750a94">
+<pre class="example" id="orgbebb61f">
 use std::fs;
 
  fn main() {
@@ -198,7 +198,7 @@ using the same ports and had the same process name.
 </div>
 <div id="outline-container-ID-971F5347-2F1B-469F-B8A9-8B4D82AF71C0" class="outline-2">
 <h2 id="ID-971F5347-2F1B-469F-B8A9-8B4D82AF71C0">Resources:</h2>
-<div class="outline-text-2" id="text-orgd65fd56">
+<div class="outline-text-2" id="text-orgb738af6">
 <ul class="org-ul">
 <li><a href="https://github.com/wmealing/Mirai-Source-Code">Mirai source code</a></li>
 </ul>

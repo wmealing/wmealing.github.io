@@ -1,8 +1,5 @@
 #!/bin/bash
 
-# Define categories
-CATEGORIES=("systems" "security" "tooling")
-
 echo "Starting batch conversion..."
 
 # 1. Convert all regular org files to HTML
@@ -17,38 +14,9 @@ for f in *.org; do
     fi
 done
 
-# 2. Generate Category Index Pages
-for CAT in "${CATEGORIES[@]}"; do
-    echo "Generating index for $CAT..."
-    
-    # Create a temporary org file for the category
-    INDEX_FILE="${CAT}.org"
-    
-    # Capitalize the category name for the title (macOS compatible)
-    CAP_CAT=$(echo "$CAT" | awk '{print toupper(substr($0,1,1))tolower(substr($0,2))}')
-    
-    echo "#+TITLE: Category: $CAP_CAT" > "$INDEX_FILE"
-    echo "#+SETUPFILE: \"./setupfile.org\"" >> "$INDEX_FILE"
-    echo "#+INCLUDE: \"navbar.html\" export html" >> "$INDEX_FILE"
-    echo "" >> "$INDEX_FILE"
-    echo "* Posts in $CAP_CAT" >> "$INDEX_FILE"
-    echo "" >> "$INDEX_FILE"
-
-    # Find all org files with the matching tag and extract their titles
-    # We skip the index files themselves
-    grep -l "#+FILETAGS: :$CAT:" *.org | while read -r f; do
-        if [[ "$f" != "$INDEX_FILE" ]]; then
-            TITLE=$(grep "^#+TITLE:" "$f" | sed 's/#+TITLE: //')
-            # If no title found, use filename
-            if [ -z "$TITLE" ]; then TITLE="$f"; fi
-            
-            HTML_FILE="${f%.org}.html"
-            echo "- [[file:$HTML_FILE][$TITLE]]" >> "$INDEX_FILE"
-        fi
-    done
-
-    # Export the generated index to HTML
-    emacs --batch -l ./canonical.el "$INDEX_FILE" -f org-html-export-to-html
-done
+# 2. Generate category and subcategory index pages. category-process.sh
+# owns their titles and descriptions; generating them here as well used
+# to overwrite those with the old "Category: X" pages.
+bash ./category-process.sh
 
 echo "Batch conversion and category generation complete."
