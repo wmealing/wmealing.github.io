@@ -1,10 +1,10 @@
-#+TITLE: Minimise myself.
+#+TITLE: Why I deleted my social media accounts
+#+DESCRIPTION: Why I deleted my social media accounts, and what removing those energy drains gave back.
 
 
 #+OPTIONS: ^:nil num:nil toc:nil date:nil author:nil html-postamble:nil
 #+SETUPFILE: "./setupfile.org"
 #+INCLUDE: "navbar.html" export html
-#+HTML_HEAD: <meta name="description" content="less of me" />
 
 * Summary:
 :PROPERTIES:

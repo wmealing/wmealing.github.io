@@ -1,9 +1,9 @@
-#+TITLE: Toshiba Toughpad FZ-G1 mk3
+#+TITLE: Linux on the Panasonic Toughpad FZ-G1 mk3
+#+DESCRIPTION: Fixing brightness and hardware buttons under Fedora and RHEL 8 on the Panasonic Toughpad FZ-G1 mk3 rugged tablet.
 #+FILETAGS: :security:
 #+OPTIONS: ^:nil num:nil toc:nil
 #+SETUPFILE: "./setupfile.org"
 #+INCLUDE: "navbar.html" export html
-#+HTML_HEAD: <meta name="description" content="Toshiba Toughpad FZ-G1 mk3" />
 
 
 I've got *Fedora 32* installed on this system. The advice below may work on other distributions. I'd be happy to do more of these if anyone wanted to throw a few Toughpads my way.

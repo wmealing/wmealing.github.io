@@ -3,22 +3,22 @@
 "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
-<!-- 2026-08-25 Tue 23:57 -->
+<!-- 2026-12-04 Fri 02:20 -->
 <meta http-equiv="Content-Type" content="text/html;charset=utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Python range operator in lisp.</title>
+<title>A Python-style range function in Common Lisp</title>
+<meta name="description" content="Writing a quick Python-style range in Common Lisp with loop, including filtering for even numbers." />
 <meta name="generator" content="Org Mode" />
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 <meta http-equiv="Content-Security-Policy" content="style-src-elem 'self' https://wmealing.bluegum.systems;">
 <link rel="stylesheet" href="index.css">
 <meta name="author" content="Wade Mealing" />
-<meta name="description" content="Python range like operator in lisp" />
 <link rel="canonical" href="https://wmealing.bluegum.systems/lisp-range.html" />
 </head>
 <body>
 <div id="content" class="content">
-<h1 class="title">Python range operator in lisp.</h1>
+<h1 class="title">A Python-style range function in Common Lisp</h1>
 <nav class="navbar-custom">
     <div class="navbar-container">
         <div class="navbar-brand">
@@ -61,6 +61,8 @@
         </div>
     </div>
 </nav>
+
+
 <p>
 I've sometimes wanted a quick 'range' equivalent in common lisp.  There are likely other or easier ways to do it
 but this way is mine.
@@ -70,7 +72,7 @@ but this way is mine.
 Simple example to make a list for use:
 </p>
 
-<pre class="example" id="org7425395">
+<pre class="example" id="orgfafc9ad">
 (loop for i from 1 to 5 collect i)
 </pre>
 
@@ -105,9 +107,9 @@ The other alternative is 'snakes' which is available from <a href="https://githu
 <p>
 When I get around to needing the lazyness of them, i'll put some demos here.
 </p>
-<div id="outline-container-org3f0f01d" class="outline-2">
-<h2 id="org3f0f01d">Resources:</h2>
-<div class="outline-text-2" id="text-org3f0f01d">
+<div id="outline-container-ID-EC2104A1-06EE-47DE-BE1F-6D043D678173" class="outline-2">
+<h2 id="ID-EC2104A1-06EE-47DE-BE1F-6D043D678173">Resources:</h2>
+<div class="outline-text-2" id="text-org32b4751">
 <p>
 <a href="https://github.com/BnMcGn/snakes">https://github.com/BnMcGn/snakes</a>
 </p>

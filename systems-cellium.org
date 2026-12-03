@@ -1,13 +1,14 @@
-#+TITLE: Subcategory: Cellium
+#+TITLE: Cellium (Erlang TUI) posts
+#+DESCRIPTION: Articles by Wade Mealing about Cellium (Erlang TUI).
 #+SETUPFILE: "./setupfile.org"
 #+INCLUDE: "navbar.html" export html
 
 * Posts tagged with cellium
 
-- [[file:cellium-css.html][CELLIUM 006 - CSS Support]]
-- [[file:cellium-first.html][CELLIUM BASIC THEORY]]
-- [[file:cellium-focus.html][CELLIUM 002 - focus]]
-- [[file:cellium-progressbar.html][CELLIUM 003: progress bar ]]
-- [[file:cellium-stateless-render.html][CELLIUM 007 - State Injection 007 ]]
-- [[file:cellium-updates.html][CELLIUM 004 - Apr 2026]]
-- [[file:cellium-widget-gallery.html][CELLIUM 005 - Apr 2026]]
+- [[file:cellium-css.html][CSS styling for Erlang terminal UIs — Cellium 006]]
+- [[file:cellium-first.html][Cellium: a terminal UI (TUI) library for Erlang]]
+- [[file:cellium-focus.html][Widget focus in an Erlang TUI — Cellium 002]]
+- [[file:cellium-progressbar.html][A progress bar widget for Erlang TUIs — Cellium 003]]
+- [[file:cellium-stateless-render.html][Stateless rendering with the Elm Architecture in Erlang — Cellium 007]]
+- [[file:cellium-updates.html][Making an Erlang umbrella project usable as a library — Cellium 004]]
+- [[file:cellium-widget-gallery.html][Erlang TUI widget gallery — Cellium 005]]

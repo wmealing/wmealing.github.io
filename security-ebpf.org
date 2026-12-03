@@ -1,4 +1,5 @@
-#+TITLE: Subcategory: eBPF
+#+TITLE: eBPF posts
+#+DESCRIPTION: Articles by Wade Mealing about eBPF.
 #+SETUPFILE: "./setupfile.org"
 #+INCLUDE: "navbar.html" export html
 

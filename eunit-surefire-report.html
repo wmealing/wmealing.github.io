@@ -3,22 +3,22 @@
 "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
-<!-- 2026-08-25 Tue 23:57 -->
+<!-- 2026-12-04 Fri 02:19 -->
 <meta http-equiv="Content-Type" content="text/html;charset=utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Consuming eunit surefire xml reports.</title>
+<title>EUnit surefire XML reports with rebar3</title>
+<meta name="description" content="Generating surefire-style XML from Erlang EUnit tests with rebar3 and turning it into an HTML test report." />
 <meta name="generator" content="Org Mode" />
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 <meta http-equiv="Content-Security-Policy" content="style-src-elem 'self' https://wmealing.bluegum.systems;">
 <link rel="stylesheet" href="index.css">
 <meta name="author" content="Wade Mealing" />
-<meta name="description" content="rebar3 erlang eunit surefire report" />
 <link rel="canonical" href="https://wmealing.bluegum.systems/eunit-surefire-report.html" />
 </head>
 <body>
 <div id="content" class="content">
-<h1 class="title">Consuming eunit surefire xml reports.</h1>
+<h1 class="title">EUnit surefire XML reports with rebar3</h1>
 <nav class="navbar-custom">
     <div class="navbar-container">
         <div class="navbar-brand">
@@ -61,9 +61,9 @@
         </div>
     </div>
 </nav>
-<div id="outline-container-org0facb7c" class="outline-2">
-<h2 id="org0facb7c">Introduction</h2>
-<div class="outline-text-2" id="text-org0facb7c">
+<div id="outline-container-ID-A05102D2-A864-49BD-9C8F-7E4BC91FC980" class="outline-2">
+<h2 id="ID-A05102D2-A864-49BD-9C8F-7E4BC91FC980">Introduction</h2>
+<div class="outline-text-2" id="text-org3f8ed79">
 <p>
 Eunit outputs test results on the command line, there is an eunit plugin to
 generate 'surefire' style xml output.  This can be consumed by the 'surefire-reports'
@@ -72,9 +72,9 @@ some people.
 </p>
 </div>
 </div>
-<div id="outline-container-org9df16ab" class="outline-2">
-<h2 id="org9df16ab">Basic configuration:</h2>
-<div class="outline-text-2" id="text-org9df16ab">
+<div id="outline-container-ID-D7C796D7-23F9-4B5D-BBE7-BF8B0532D159" class="outline-2">
+<h2 id="ID-D7C796D7-23F9-4B5D-BBE7-BF8B0532D159">Basic configuration:</h2>
+<div class="outline-text-2" id="text-orgdc86365">
 <p>
 Edit rebar.config in your projects rebar.config and add the "eunit_opts" option as shown below.
 </p>
@@ -257,17 +257,17 @@ html records,  If historical raw data is required, you could version the XML fil
 </p>
 </div>
 </div>
-<div id="outline-container-org830ba71" class="outline-2">
-<h2 id="org830ba71">Conclusion</h2>
-<div class="outline-text-2" id="text-org830ba71">
+<div id="outline-container-ID-E8E84B98-441D-4571-82D6-C4F0C8DECA42" class="outline-2">
+<h2 id="ID-E8E84B98-441D-4571-82D6-C4F0C8DECA42">Conclusion</h2>
+<div class="outline-text-2" id="text-orge1144b9">
 <p>
 The maven surefire reports tool is a simple way to generate html from eunit reports.
 </p>
 </div>
 </div>
-<div id="outline-container-org12dbc8d" class="outline-2">
-<h2 id="org12dbc8d">Resources:</h2>
-<div class="outline-text-2" id="text-org12dbc8d">
+<div id="outline-container-ID-9B3F642D-EBB7-4FF4-94A5-97DA43EB0E20" class="outline-2">
+<h2 id="ID-9B3F642D-EBB7-4FF4-94A5-97DA43EB0E20">Resources:</h2>
+<div class="outline-text-2" id="text-org8787281">
 <p>
 <a href="https://www.erlang.org/doc/apps/eunit/chapter.html">https://www.erlang.org/doc/apps/eunit/chapter.html</a>
 </p>

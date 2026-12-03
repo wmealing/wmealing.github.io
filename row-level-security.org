@@ -1,9 +1,9 @@
-#+TITLE: How to handle headless IoT clients safely without building a massive intermediary auth API.
+#+TITLE: Securing headless IoT clients with Postgres row-level security
+#+DESCRIPTION: Letting IoT devices write straight to Postgres through PostgREST and Supabase, with row-level security instead of a custom auth API.
 
 #+OPTIONS: ^:nil num:nil toc:nil date:nil author:nil html-postamble:nil
 #+SETUPFILE: "./setupfile.org"
 #+INCLUDE: "navbar.html" export html
-#+HTML_HEAD: <meta name="description" content="Wade Mealings documentation" />
 
 
 I was recently hacking away on a side project when I noticed my client-side IoT code was repeating a tedious

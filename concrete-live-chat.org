@@ -1,11 +1,10 @@
-#+TITLE: CONCRETE 008: A Live Chat Across Two Nodes
-#+HTML_HEAD: <meta name="description" content="Building a real-time, cross-node chat with Concrete's SSE primitives, then adding a feature to it with a live hot code reload" />
+#+TITLE: A live chat across two Erlang nodes — Concrete 008
+#+DESCRIPTION: Building a real-time, cross-node chat with Concrete's SSE primitives, then adding a feature to it with a live hot code reload
 #+FILETAGS: :systems:erlang:concrete:
 
 #+OPTIONS: ^:nil num:nil toc:nil date:nil author:nil html-postamble:nil
 #+SETUPFILE: "./setupfile.org"
 #+INCLUDE: "navbar.html" export html
-#+HTML_HEAD: <meta name="description" content="Building a real-time, cross-node chat with Concrete's SSE primitives, then adding a feature to it with a live hot code reload" />
 
 #+ATTR_HTML: :align center
 #+ATTR_ORG: :align center

@@ -1,7 +1,8 @@
-#+TITLE: Subcategory: Clojure
+#+TITLE: Clojure posts
+#+DESCRIPTION: Articles by Wade Mealing about Clojure.
 #+SETUPFILE: "./setupfile.org"
 #+INCLUDE: "navbar.html" export html
 
 * Posts tagged with clojure
 
-- [[file:using-style-dictionaries.html][Using "style-dictionary" from Clojure.]]
+- [[file:using-style-dictionaries.html][Using Style Dictionary design tokens from Clojure]]

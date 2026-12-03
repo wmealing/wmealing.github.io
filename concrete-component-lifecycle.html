@@ -3,23 +3,22 @@
 "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
-<!-- 2026-08-25 Tue 23:57 -->
+<!-- 2026-12-04 Fri 02:19 -->
 <meta http-equiv="Content-Type" content="text/html;charset=utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>CONCRETE 009: Component Lifecycles and Repeating Templates</title>
+<title>Component lifecycles and repeating templates — Concrete 009</title>
+<meta name="description" content="Giving &lt;:component&gt; a persistent identity, a mount/2 hook, and a real loop construct to render lists of them" />
 <meta name="generator" content="Org Mode" />
-<meta name="description" content="Giving <:component> a persistent identity, a mount/2 hook, and a real loop construct to render lists of them" />
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 <meta http-equiv="Content-Security-Policy" content="style-src-elem 'self' https://wmealing.bluegum.systems;">
 <link rel="stylesheet" href="index.css">
 <meta name="author" content="Wade Mealing" />
-<meta name="description" content="Giving <:component> a persistent identity, a mount/2 hook, and a real loop construct to render lists of them" />
 <link rel="canonical" href="https://wmealing.bluegum.systems/concrete-component-lifecycle.html" />
 </head>
 <body>
 <div id="content" class="content">
-<h1 class="title">CONCRETE 009: Component Lifecycles and Repeating Templates</h1>
+<h1 class="title">Component lifecycles and repeating templates — Concrete 009</h1>
 <nav class="navbar-custom">
     <div class="navbar-container">
         <div class="navbar-brand">
@@ -62,9 +61,9 @@
         </div>
     </div>
 </nav>
-<div id="outline-container-org4903160" class="outline-2">
-<h2 id="org4903160">Summary:</h2>
-<div class="outline-text-2" id="text-org4903160">
+<div id="outline-container-ID-A29BD0BC-8DD9-4474-B603-BC088352FC1F" class="outline-2">
+<h2 id="ID-A29BD0BC-8DD9-4474-B603-BC088352FC1F">Summary:</h2>
+<div class="outline-text-2" id="text-org5401d1b">
 <p>
 <a href="./concrete-templates.html">Concrete 004</a> introduced <code>&lt;:component&gt;</code> as a way to embed one component's template inside
 another's. What it didn't have was a lifecycle: every parent re-render threw the child away and built
@@ -76,9 +75,9 @@ of them.
 </p>
 </div>
 </div>
-<div id="outline-container-orgdd6c769" class="outline-2">
-<h2 id="orgdd6c769">Identity: What Makes Two Renders "The Same Component"</h2>
-<div class="outline-text-2" id="text-orgdd6c769">
+<div id="outline-container-ID-1666D88B-C069-4583-A0C8-6A7AEDB70BED" class="outline-2">
+<h2 id="ID-1666D88B-C069-4583-A0C8-6A7AEDB70BED">Identity: What Makes Two Renders "The Same Component"</h2>
+<div class="outline-text-2" id="text-org40d6971">
 <p>
 A <code>&lt;:component&gt;</code> tag is a fixed point in a template — it exists at one position in the parse tree,
 written once. Every time the parent's <code>render/1</code> runs, that position gets evaluated again. The
@@ -133,9 +132,9 @@ being discarded the instant the parent's own <code>render/1</code> runs again.
 </p>
 </div>
 </div>
-<div id="outline-container-orga6eece5" class="outline-2">
-<h2 id="orga6eece5">Knowing When an Instance Leaves</h2>
-<div class="outline-text-2" id="text-orga6eece5">
+<div id="outline-container-ID-0FBB3F2B-93A0-4790-B781-D7EFBD284DF2" class="outline-2">
+<h2 id="ID-0FBB3F2B-93A0-4790-B781-D7EFBD284DF2">Knowing When an Instance Leaves</h2>
+<div class="outline-text-2" id="text-org7c21fc1">
 <p>
 Persistence in one direction needs a matching cleanup in the other: an identity that stops
 appearing — a conditionally-hidden tag, an item removed from a list — has to leave the registry, or
@@ -151,9 +150,9 @@ means that walk order never has to matter.
 </p>
 </div>
 </div>
-<div id="outline-container-org80f24ae" class="outline-2">
-<h2 id="org80f24ae">mount/2</h2>
-<div class="outline-text-2" id="text-org80f24ae">
+<div id="outline-container-ID-9460077E-84BC-4511-8D1F-BFDB4C734440" class="outline-2">
+<h2 id="ID-9460077E-84BC-4511-8D1F-BFDB4C734440">mount/2</h2>
+<div class="outline-text-2" id="text-orgc2bc871">
 <p>
 With identity and a registry in place, <code>mount/2</code> is the same shape as page-level <code>mount/1</code>
 (<a href="./concrete-pages.html">Concrete 003</a> territory) — a callback that runs once, client-side, the moment an instance's markup
@@ -219,9 +218,9 @@ touch.
 </p>
 </div>
 </div>
-<div id="outline-container-orgb8db170" class="outline-2">
-<h2 id="orgb8db170">&lt;:for&gt;: A Real Loop</h2>
-<div class="outline-text-2" id="text-orgb8db170">
+<div id="outline-container-ID-5808EEDC-0CFD-46FE-98F2-33F3D80E5AE7" class="outline-2">
+<h2 id="ID-5808EEDC-0CFD-46FE-98F2-33F3D80E5AE7">&lt;:for&gt;: A Real Loop</h2>
+<div class="outline-text-2" id="text-org568fcb4">
 <p>
 Keyed identity is only useful once there's a way to render more than one instance of the same
 <code>&lt;:component&gt;</code> tag from a runtime list, and the template language had nothing like that — every tag
@@ -261,9 +260,9 @@ iterations apart; only the key can.
 </p>
 </div>
 </div>
-<div id="outline-container-org17c6ff7" class="outline-2">
-<h2 id="org17c6ff7">Putting It Together</h2>
-<div class="outline-text-2" id="text-org17c6ff7">
+<div id="outline-container-ID-B21D262A-F97A-4A84-AD08-EE3A2F9AB446" class="outline-2">
+<h2 id="ID-B21D262A-F97A-4A84-AD08-EE3A2F9AB446">Putting It Together</h2>
+<div class="outline-text-2" id="text-org56097cf">
 <p>
 A small task board makes all three pieces visible at once: a keyed, dynamic list of components,
 each with its own persistent state and its own <code>mount/2</code>.
@@ -337,9 +336,9 @@ in between never gets touched: same identity in, same live component out, no re-
 </p>
 </div>
 </div>
-<div id="outline-container-org2c81950" class="outline-2">
-<h2 id="org2c81950">Resources:</h2>
-<div class="outline-text-2" id="text-org2c81950">
+<div id="outline-container-ID-57B3546F-920C-4F84-95E4-63C12456A669" class="outline-2">
+<h2 id="ID-57B3546F-920C-4F84-95E4-63C12456A669">Resources:</h2>
+<div class="outline-text-2" id="text-org20ac1dc">
 <p>
 <a href="https://github.com/wmealing/concrete">https://github.com/wmealing/concrete</a>
 </p>

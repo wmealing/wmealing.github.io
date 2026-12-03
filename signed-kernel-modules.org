@@ -1,4 +1,5 @@
-#+TITLE: Signed kernel modules
+#+TITLE: Signed Linux kernel modules and Secure Boot
+#+DESCRIPTION: How Linux kernel module signing works with Secure Boot and lockdown, and signing your own modules with sign-file and mokutil.
 #+FILETAGS: :security:kernel:
 #+OPTIONS: ^:nil num:nil
 #+OPTIONS: date:nil
@@ -7,7 +8,6 @@
 
 #+SETUPFILE: "./setupfile.org"
 #+INCLUDE: "navbar.html" export html
-#+HTML_HEAD: <meta name="description" content="Wade Mealings documentation" />
 
 * What is a “signed” kernel module?
 :PROPERTIES:

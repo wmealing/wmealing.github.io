@@ -1,9 +1,9 @@
-#+TITLE: CELLIUM 004 - Apr 2026
+#+TITLE: Making an Erlang umbrella project usable as a library — Cellium 004
+#+DESCRIPTION: Why a rebar3 umbrella project fails as a dependency ("does not contain a recognizable project") and restructuring Cellium as a plain app.
 
 #+OPTIONS: ^:nil num:nil toc:nil date:nil author:nil html-postamble:nil
 #+SETUPFILE: "./setupfile.org"
 #+INCLUDE: "navbar.html" export html
-#+HTML_HEAD: <meta name="description" content="Wade Mealings documentation" />
 #+FILETAGS: :systems:cellium:
 
 * Summary: Docs published annd conversion to a 'library'.

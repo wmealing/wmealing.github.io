@@ -1,14 +1,15 @@
-#+TITLE: Category: Security
+#+TITLE: Linux security posts
+#+DESCRIPTION: Articles by Wade Mealing about Linux security.
 #+SETUPFILE: "./setupfile.org"
 #+INCLUDE: "navbar.html" export html
 
-* Posts in Security
+* Posts tagged with security
 
 - [[file:ebpf-disabled-for-users.html][Why eBPF for users is disabled in some distributions]]
-- [[file:mirai-delete-yourself.html][Mirai Delete yourself]]
-- [[file:reverse-engineering-teenage-engineering.html][Getting firmware from teenage engineering.]]
-- [[file:signed-kernel-modules.html][Signed kernel modules]]
-- [[file:toshiba-toughpad-fz-g1-3.html][Toshiba Toughpad FZ-G1 mk3]]
-- [[file:tpm-pcr07.html][PCRS on Red Hat Enterprise Linux.]]
-- [[file:trickbot-persistence.html][Trickbot persistence.]]
-- [[file:watchdog-in-rust.html][Mirai's Watchdog in rust.]]
+- [[file:mirai-delete-yourself.html][How Mirai malware deletes itself from disk]]
+- [[file:reverse-engineering-teenage-engineering.html][Downloading Teenage Engineering EP-133 firmware]]
+- [[file:signed-kernel-modules.html][Signed Linux kernel modules and Secure Boot]]
+- [[file:toshiba-toughpad-fz-g1-3.html][Linux on the Panasonic Toughpad FZ-G1 mk3]]
+- [[file:tpm-pcr07.html][Using TPM PCR 7 on Red Hat Enterprise Linux]]
+- [[file:trickbot-persistence.html][How Trickbot malware persists with cron on Linux]]
+- [[file:watchdog-in-rust.html][Mirai's watchdog trick, rewritten in Rust]]

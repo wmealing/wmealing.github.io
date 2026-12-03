@@ -3,17 +3,17 @@
 "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
-<!-- 2026-08-25 Tue 23:57 -->
+<!-- 2026-12-04 Fri 02:19 -->
 <meta http-equiv="Content-Type" content="text/html;charset=utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Setting up Emacs for Erlang in 2025</title>
+<meta name="description" content="A working Emacs setup for Erlang in 2025: erlang-mode, tree-sitter, WhatsApp's Erlang Language Platform (ELP), and Homebrew pitfalls." />
 <meta name="generator" content="Org Mode" />
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 <meta http-equiv="Content-Security-Policy" content="style-src-elem 'self' https://wmealing.bluegum.systems;">
 <link rel="stylesheet" href="index.css">
 <meta name="author" content="Wade Mealing" />
-<meta name="description" content="Emacs and erlang in 2025" />
 <script>
   window.MathJax = {
     tex: {
@@ -93,14 +93,15 @@
         </div>
     </div>
 </nav>
+
 <p>
 Getting Erlang working properly in Emacs in 2025 can be a bit of a challenge. Some things still haven’t changed since
 2005 (hello, `distel`), while others are new enough that the documentation hasn’t caught up yet (tree-sitter Erlang,
 WhatsApp’s Erlang Language Platform). Here is what i have working.
 </p>
-<div id="outline-container-org473375f" class="outline-2">
-<h2 id="org473375f">Installing Erlang</h2>
-<div class="outline-text-2" id="text-org473375f">
+<div id="outline-container-ID-005642FD-EA93-4900-8BE2-C9491F4E141C" class="outline-2">
+<h2 id="ID-005642FD-EA93-4900-8BE2-C9491F4E141C">Installing Erlang</h2>
+<div class="outline-text-2" id="text-org9dc920b">
 <p>
 If you install Erlang with Homebrew, beware: you don’t always get the optional extras — like the Emacs Lisp files.
 You need the full OTP installation (with all the developer tooling), you’re better off using <a href="https://github.com/kerl/kerl">https://github.com/kerl/kerl</a>.
@@ -120,9 +121,9 @@ This gets the most recent version of OTP source, it works with most versions of 
 </p>
 </div>
 </div>
-<div id="outline-container-orgf4ad774" class="outline-2">
-<h2 id="orgf4ad774">Setting up Emacs</h2>
-<div class="outline-text-2" id="text-orgf4ad774">
+<div id="outline-container-ID-BC5048D6-FB56-45F3-A1FD-3100E5B6C1EF" class="outline-2">
+<h2 id="ID-BC5048D6-FB56-45F3-A1FD-3100E5B6C1EF">Setting up Emacs</h2>
+<div class="outline-text-2" id="text-org05a6bcd">
 <p>
 You need both the classic <code>erlang</code> mode and the newer tree-sitter based <code>erlang-ts</code> mode. Both need to be installed.
 </p>
@@ -135,9 +136,9 @@ M-x package-install RET flycheck-popup-tip RET
 </div>
 </div>
 </div>
-<div id="outline-container-org322055d" class="outline-2">
-<h2 id="org322055d">Configure <code>erlang-mode</code></h2>
-<div class="outline-text-2" id="text-org322055d">
+<div id="outline-container-ID-4E00B060-C7E7-406F-91C6-EEE78BB6566E" class="outline-2">
+<h2 id="ID-4E00B060-C7E7-406F-91C6-EEE78BB6566E">Configure <code>erlang-mode</code></h2>
+<div class="outline-text-2" id="text-orgf9504be">
 <p>
 This is based on the official <a href="https://www.erlang.org/doc/apps/tools/erlang_mode_chapter.html">erlang</a> docs, except with slightly more modern syntax.
 </p>
@@ -153,9 +154,9 @@ This is based on the official <a href="https://www.erlang.org/doc/apps/tools/erl
 </div>
 </div>
 </div>
-<div id="outline-container-orga89c3ee" class="outline-2">
-<h2 id="orga89c3ee">Setup Flycheck</h2>
-<div class="outline-text-2" id="text-orga89c3ee">
+<div id="outline-container-ID-0BE138F6-D982-4E59-8372-57D28D77B20E" class="outline-2">
+<h2 id="ID-0BE138F6-D982-4E59-8372-57D28D77B20E">Setup Flycheck</h2>
+<div class="outline-text-2" id="text-orgdb6b089">
 <p>
 Hook Erlang into <code>flycheck</code>:
 </p>
@@ -200,7 +201,7 @@ Evaluate the new flycheck definition above, open an erlang buffer in emacs and r
 Sample output:
 </p>
 
-<pre class="example" id="org40451d0">
+<pre class="example" id="orgbb83b16">
 Syntax checkers for buffer tui_loop.erl in erlang-mode:
 
 First checker to run:
@@ -232,9 +233,9 @@ enable disabled checkers.
 </div>
 </div>
 </div>
-<div id="outline-container-orgc8c5d33" class="outline-2">
-<h2 id="orgc8c5d33">Rebar3 Integration</h2>
-<div class="outline-text-2" id="text-orgc8c5d33">
+<div id="outline-container-ID-46E75E2E-9D2E-496C-92DD-6AA65733B380" class="outline-2">
+<h2 id="ID-46E75E2E-9D2E-496C-92DD-6AA65733B380">Rebar3 Integration</h2>
+<div class="outline-text-2" id="text-orgc61a0ee">
 <div class="org-src-container">
 <pre class="src src-emacs-lisp"><code>(setq inferior-erlang-machine "rebar3")
 (setq inferior-erlang-machine-options '("shell"))
@@ -291,9 +292,9 @@ It should be the parent directory which contains a rebar.config file.
 </p>
 </div>
 </div>
-<div id="outline-container-org3178486" class="outline-2">
-<h2 id="org3178486">Erlang Language Platform (ELP) as the LSP (Language Server Protocol)</h2>
-<div class="outline-text-2" id="text-org3178486">
+<div id="outline-container-ID-EA68EFF7-ED46-462D-9B11-7861001782E3" class="outline-2">
+<h2 id="ID-EA68EFF7-ED46-462D-9B11-7861001782E3">Erlang Language Platform (ELP) as the LSP (Language Server Protocol)</h2>
+<div class="outline-text-2" id="text-org715fcd3">
 <p>
 Previously I had been using <a href="https://github.com/erlang-ls/erlang_ls">erlang_ls</a> as a language server.  As of Aug 16, 2025, this project has been archived on github, Thank you
 Roberto Aloi for all the hard work that was part of this great tool.  I haven't been able to get elp working reliably with
@@ -336,9 +337,9 @@ buffer.
 </p>
 </div>
 </div>
-<div id="outline-container-orgfebf044" class="outline-2">
-<h2 id="orgfebf044">Closing</h2>
-<div class="outline-text-2" id="text-orgfebf044">
+<div id="outline-container-ID-330000C9-1D99-4A95-8E9C-179AC3103E9E" class="outline-2">
+<h2 id="ID-330000C9-1D99-4A95-8E9C-179AC3103E9E">Closing</h2>
+<div class="outline-text-2" id="text-org0140773">
 <p>
 That’s my erlang editing stack in 2025: Erlang mode, Erlang tree-sitter, Flycheck, rebar3 integration, and WhatsApp’s LSP server.
 </p>

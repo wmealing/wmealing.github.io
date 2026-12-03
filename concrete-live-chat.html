@@ -3,23 +3,22 @@
 "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
-<!-- 2026-08-25 Tue 23:57 -->
+<!-- 2026-12-04 Fri 02:19 -->
 <meta http-equiv="Content-Type" content="text/html;charset=utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>CONCRETE 008: A Live Chat Across Two Nodes</title>
-<meta name="generator" content="Org Mode" />
+<title>A live chat across two Erlang nodes — Concrete 008</title>
 <meta name="description" content="Building a real-time, cross-node chat with Concrete's SSE primitives, then adding a feature to it with a live hot code reload" />
+<meta name="generator" content="Org Mode" />
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 <meta http-equiv="Content-Security-Policy" content="style-src-elem 'self' https://wmealing.bluegum.systems;">
 <link rel="stylesheet" href="index.css">
 <meta name="author" content="Wade Mealing" />
-<meta name="description" content="Building a real-time, cross-node chat with Concrete's SSE primitives, then adding a feature to it with a live hot code reload" />
 <link rel="canonical" href="https://wmealing.bluegum.systems/concrete-live-chat.html" />
 </head>
 <body>
 <div id="content" class="content">
-<h1 class="title">CONCRETE 008: A Live Chat Across Two Nodes</h1>
+<h1 class="title">A live chat across two Erlang nodes — Concrete 008</h1>
 <nav class="navbar-custom">
     <div class="navbar-container">
         <div class="navbar-brand">
@@ -63,13 +62,14 @@
     </div>
 </nav>
 
-<div id="org377004d" class="figure">
+
+<div id="orgcfb4ea8" class="figure">
 <p><img src="./images/concrete-chat.png" alt="concrete-chat.png" align="center" />
 </p>
 </div>
-<div id="outline-container-org2e0616f" class="outline-2">
-<h2 id="org2e0616f">Summary:</h2>
-<div class="outline-text-2" id="text-org2e0616f">
+<div id="outline-container-ID-20031431-B7E7-4BE8-A523-889B4DB26E63" class="outline-2">
+<h2 id="ID-20031431-B7E7-4BE8-A523-889B4DB26E63">Summary:</h2>
+<div class="outline-text-2" id="text-org701bc84">
 <p>
 Every earlier post in this series covers one mechanism at a time. This one builds something with several of
 them at once: a chat room that runs live across two distributed Erlang nodes, pushes messages
@@ -83,9 +83,9 @@ The full source for this demo is at <a href="https://github.com/wmealing/clownin
 </p>
 </div>
 </div>
-<div id="outline-container-org99a691a" class="outline-2">
-<h2 id="org99a691a">The Big Parts</h2>
-<div class="outline-text-2" id="text-org99a691a">
+<div id="outline-container-ID-820D8324-0F42-4686-81BD-ACBF90774741" class="outline-2">
+<h2 id="ID-820D8324-0F42-4686-81BD-ACBF90774741">The Big Parts</h2>
+<div class="outline-text-2" id="text-org153b468">
 <p>
 I know it's a bit of an odd name, but I was simply clowning around, hence the <code>clowning</code> prefix.
 </p>
@@ -108,9 +108,9 @@ to be talking to, the message still gets everywhere.
 </p>
 </div>
 </div>
-<div id="outline-container-orgde70e69" class="outline-2">
-<h2 id="orgde70e69">The Chat History</h2>
-<div class="outline-text-2" id="text-orgde70e69">
+<div id="outline-container-ID-D686CC3F-4CCB-4357-B484-E01DA2478333" class="outline-2">
+<h2 id="ID-D686CC3F-4CCB-4357-B484-E01DA2478333">The Chat History</h2>
+<div class="outline-text-2" id="text-org241dec6">
 <div class="org-src-container">
 <pre class="src src-erlang"><code>-module(clowning_chat).
 -behaviour(gen_server).
@@ -173,9 +173,9 @@ are just terms, and two different terms are two different channels even if one p
 </p>
 </div>
 </div>
-<div id="outline-container-orge56848f" class="outline-2">
-<h2 id="orge56848f">What Runs When the Page Loads</h2>
-<div class="outline-text-2" id="text-orge56848f">
+<div id="outline-container-ID-0A8704E4-9091-4505-A390-14C64788B13E" class="outline-2">
+<h2 id="ID-0A8704E4-9091-4505-A390-14C64788B13E">What Runs When the Page Loads</h2>
+<div class="outline-text-2" id="text-org352c04c">
 <p>
 Concrete's page behaviour has a <code>mount/1</code> callback for exactly this &ndash; the same idea Phoenix
 LiveView's own <code>mount</code> callback covers, though the mechanism underneath is entirely different
@@ -282,9 +282,9 @@ escape_html(&lt;&lt;C, Rest/binary&gt;&gt;, Acc)  -&gt; escape_html(Rest, &lt;&l
 </div>
 </div>
 </div>
-<div id="outline-container-org659205e" class="outline-2">
-<h2 id="org659205e">Sending, Outside Concrete's Own Dispatch</h2>
-<div class="outline-text-2" id="text-org659205e">
+<div id="outline-container-ID-CC51F193-2BCD-4B90-9620-99D992FA62EB" class="outline-2">
+<h2 id="ID-CC51F193-2BCD-4B90-9620-99D992FA62EB">Sending, Outside Concrete's Own Dispatch</h2>
+<div class="outline-text-2" id="text-org3351c61">
 <p>
 Every earlier post in this series sends data to the server
 with <code>?js:call(&lt;&lt;"Client"&gt;&gt;, dispatchCommand, ...)</code>. That's the right tool when the response should feed
@@ -335,9 +335,9 @@ Nothing renders as a direct result of sending. The sender finds out their own me
 </p>
 </div>
 </div>
-<div id="outline-container-orgfb010c0" class="outline-2">
-<h2 id="orgfb010c0">Hot-Reloading Onto a Running Node</h2>
-<div class="outline-text-2" id="text-orgfb010c0">
+<div id="outline-container-ID-8335E9D6-9441-4733-A438-ED4339D921FE" class="outline-2">
+<h2 id="ID-8335E9D6-9441-4733-A438-ED4339D921FE">Hot-Reloading Onto a Running Node</h2>
+<div class="outline-text-2" id="text-org196f251">
 <p>
 None of this required stopping either node. clowning ships two Makefile targets that start long-lived, named, distributed Erlang nodes:
 </p>
@@ -381,9 +381,9 @@ connection, adds it to the running tree without restarting anything already ther
 </p>
 </div>
 </div>
-<div id="outline-container-orgedadd67" class="outline-2">
-<h2 id="orgedadd67">Adding a Feature, Live</h2>
-<div class="outline-text-2" id="text-orgedadd67">
+<div id="outline-container-ID-2D24C45A-1A85-419B-B06D-DCCA6EB134D0" class="outline-2">
+<h2 id="ID-2D24C45A-1A85-419B-B06D-DCCA6EB134D0">Adding a Feature, Live</h2>
+<div class="outline-text-2" id="text-org5fefe58">
 <p>
 With the chat already running on both nodes, real messages in its history, we're going to add a nickname field.
 The field value will persist in the browser's <code>localStorage</code> so it survives a reload, and gets sent along with
@@ -471,9 +471,9 @@ and you're always free to swap the second one without touching the first.
 </p>
 </div>
 </div>
-<div id="outline-container-org701803d" class="outline-2">
-<h2 id="org701803d">Resources:</h2>
-<div class="outline-text-2" id="text-org701803d">
+<div id="outline-container-ID-27B2A171-A404-46AE-BC38-361EA6C1A5E9" class="outline-2">
+<h2 id="ID-27B2A171-A404-46AE-BC38-361EA6C1A5E9">Resources:</h2>
+<div class="outline-text-2" id="text-org92ab019">
 <p>
 <a href="https://github.com/wmealing/concrete">https://github.com/wmealing/concrete</a>
 </p>

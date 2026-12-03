@@ -10,8 +10,10 @@ for f in *.org; do
     # Skip setupfile and index-generating files
     if [[ "$f" != "setupfile.org" && "$f" != "systems.org" && "$f" != "security.org" && "$f" != "tooling.org" ]]; then
         echo "Converting $f to HTML..."
-        # We use --eval to ignore broken links so the export finishes
-        emacs --batch -l ./canonical.el "$f" --eval '(setq org-export-with-broken-links t)' -f org-html-export-to-html
+        # We use --eval to ignore broken links so the export finishes.
+        # prefer-user-labels matches init.el, so headings keep their stable
+        # ID-... anchors instead of fresh random org... ones on every build.
+        emacs --batch -l ./canonical.el "$f" --eval '(setq org-export-with-broken-links t org-html-prefer-user-labels t)' -f org-html-export-to-html
     fi
 done
 

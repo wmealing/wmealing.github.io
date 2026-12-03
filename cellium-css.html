@@ -3,22 +3,22 @@
 "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
-<!-- 2026-08-25 Tue 23:56 -->
+<!-- 2026-12-04 Fri 02:19 -->
 <meta http-equiv="Content-Type" content="text/html;charset=utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>CELLIUM 006 - CSS Support</title>
+<title>CSS styling for Erlang terminal UIs — Cellium 006</title>
+<meta name="description" content="Cellium, an Erlang TUI library, now supports a subset of CSS: ID and class selectors plus focus-state styling for widgets." />
 <meta name="generator" content="Org Mode" />
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 <meta http-equiv="Content-Security-Policy" content="style-src-elem 'self' https://wmealing.bluegum.systems;">
 <link rel="stylesheet" href="index.css">
 <meta name="author" content="Wade Mealing" />
-<meta name="description" content="Cellium CSS Support" />
 <link rel="canonical" href="https://wmealing.bluegum.systems/cellium-css.html" />
 </head>
 <body>
 <div id="content" class="content">
-<h1 class="title">CELLIUM 006 - CSS Support</h1>
+<h1 class="title">CSS styling for Erlang terminal UIs — Cellium 006</h1>
 <nav class="navbar-custom">
     <div class="navbar-container">
         <div class="navbar-brand">
@@ -61,18 +61,18 @@
         </div>
     </div>
 </nav>
-<div id="outline-container-orga729c8c" class="outline-2">
-<h2 id="orga729c8c">Summary:</h2>
-<div class="outline-text-2" id="text-orga729c8c">
+<div id="outline-container-org03a7180" class="outline-2">
+<h2 id="org03a7180">Summary:</h2>
+<div class="outline-text-2" id="text-org03a7180">
 <p>
 Cellium has introduced basic CSS support, allowing developers to separate the visual styling of widgets from their structural definition.
 This currently includes ID and class selectors, as well as state-based styling for focused elements.
 </p>
 </div>
 </div>
-<div id="outline-container-org3706588" class="outline-2">
-<h2 id="org3706588">Introduction</h2>
-<div class="outline-text-2" id="text-org3706588">
+<div id="outline-container-org42f69b2" class="outline-2">
+<h2 id="org42f69b2">Introduction</h2>
+<div class="outline-text-2" id="text-org42f69b2">
 <p>
 One of the challenges in building Terminal User Interfaces (TUIs) is managing the visual properties of widgets without
 cluttering the layout logic. By adopting a subset of CSS, Cellium allows for a more declarative approach to styling.
@@ -84,16 +84,16 @@ with familiar concepts.
 </p>
 </div>
 </div>
-<div id="outline-container-orged0f1f4" class="outline-2">
-<h2 id="orged0f1f4">Current State of CSS Support</h2>
-<div class="outline-text-2" id="text-orged0f1f4">
+<div id="outline-container-orga331053" class="outline-2">
+<h2 id="orga331053">Current State of CSS Support</h2>
+<div class="outline-text-2" id="text-orga331053">
 <p>
 The current implementation in <code>css.erl</code> provides several key features:
 </p>
 </div>
-<div id="outline-container-orge1b120f" class="outline-3">
-<h3 id="orge1b120f">Selectors</h3>
-<div class="outline-text-3" id="text-orge1b120f">
+<div id="outline-container-org283c0e9" class="outline-3">
+<h3 id="org283c0e9">Selectors</h3>
+<div class="outline-text-3" id="text-org283c0e9">
 <p>
 Cellium supports two primary selectors:
 </p>
@@ -104,14 +104,14 @@ Cellium supports two primary selectors:
 </ul>
 </div>
 </div>
-<div id="outline-container-org8428803" class="outline-3">
-<h3 id="org8428803">State-based Styling</h3>
-<div class="outline-text-3" id="text-org8428803">
+<div id="outline-container-orgbc67922" class="outline-3">
+<h3 id="orgbc67922">State-based Styling</h3>
+<div class="outline-text-3" id="text-orgbc67922">
 <p>
 The <code>:focused</code> pseudo-class is supported, enabling different styles when a widget has input focus. For example:
 </p>
 
-<pre class="example" id="orgc4038c6">
+<pre class="example" id="orgccf864b">
 .button:focused {
     color: black;
     background-color: cyan;
@@ -119,17 +119,17 @@ The <code>:focused</code> pseudo-class is supported, enabling different styles w
 </pre>
 </div>
 </div>
-<div id="outline-container-org5aa47ac" class="outline-3">
-<h3 id="org5aa47ac">Stylesheet Loading</h3>
-<div class="outline-text-3" id="text-org5aa47ac">
+<div id="outline-container-org20b5c4c" class="outline-3">
+<h3 id="org20b5c4c">Stylesheet Loading</h3>
+<div class="outline-text-3" id="text-org20b5c4c">
 <p>
 Stylesheets can be loaded from external files using <code>css:load_stylesheet/1</code>, or the default styles can be applied via <code>css:style/1</code>.
 </p>
 </div>
 </div>
-<div id="outline-container-org0adc27c" class="outline-3">
-<h3 id="org0adc27c">Property Parsing</h3>
-<div class="outline-text-3" id="text-org0adc27c">
+<div id="outline-container-orgda04318" class="outline-3">
+<h3 id="orgda04318">Property Parsing</h3>
+<div class="outline-text-3" id="text-orgda04318">
 <p>
 The parser currently handles:
 </p>
@@ -143,16 +143,16 @@ The parser currently handles:
 </div>
 </div>
 </div>
-<div id="outline-container-orge3ef4cc" class="outline-2">
-<h2 id="orge3ef4cc">Examples of Working CSS</h2>
-<div class="outline-text-2" id="text-orge3ef4cc">
+<div id="outline-container-orga267016" class="outline-2">
+<h2 id="orga267016">Examples of Working CSS</h2>
+<div class="outline-text-2" id="text-orga267016">
 <p>
 Here are some examples of CSS rules that currently work in Cellium:
 </p>
 </div>
-<div id="outline-container-org118699d" class="outline-3">
-<h3 id="org118699d">Basic Widget Styling</h3>
-<div class="outline-text-3" id="text-org118699d">
+<div id="outline-container-orgbc2480a" class="outline-3">
+<h3 id="orgbc2480a">Basic Widget Styling</h3>
+<div class="outline-text-3" id="text-orgbc2480a">
 <p>
 You can set colors and background colors using either standard color names (as atoms) or integer values if your terminal supports them.
 </p>
@@ -171,9 +171,9 @@ You can set colors and background colors using either standard color names (as a
 </div>
 </div>
 </div>
-<div id="outline-container-org48ecb9f" class="outline-3">
-<h3 id="org48ecb9f">Layout Control</h3>
-<div class="outline-text-3" id="text-org48ecb9f">
+<div id="outline-container-org86ead64" class="outline-3">
+<h3 id="org86ead64">Layout Control</h3>
+<div class="outline-text-3" id="text-org86ead64">
 <p>
 The <code>expand</code> property is used by containers to determine if a widget should take up all available space.
 </p>
@@ -191,9 +191,9 @@ The <code>expand</code> property is used by containers to determine if a widget 
 </div>
 </div>
 </div>
-<div id="outline-container-org74ba47d" class="outline-3">
-<h3 id="org74ba47d">Focus and Interactivity</h3>
-<div class="outline-text-3" id="text-org74ba47d">
+<div id="outline-container-orgae7e180" class="outline-3">
+<h3 id="orgae7e180">Focus and Interactivity</h3>
+<div class="outline-text-3" id="text-orgae7e180">
 <p>
 You can define which widgets are focusable and how they look when they gain focus.
 </p>
@@ -223,9 +223,9 @@ You can define which widgets are focusable and how they look when they gain focu
 </div>
 </div>
 </div>
-<div id="outline-container-orgb4cdf44" class="outline-3">
-<h3 id="orgb4cdf44">Specialized Widget Properties</h3>
-<div class="outline-text-3" id="text-orgb4cdf44">
+<div id="outline-container-orgf9807e0" class="outline-3">
+<h3 id="orgf9807e0">Specialized Widget Properties</h3>
+<div class="outline-text-3" id="text-orgf9807e0">
 <p>
 Some properties are specific to certain widget types, like title alignment for frames or debug borders for containers.
 </p>
@@ -243,9 +243,9 @@ Some properties are specific to certain widget types, like title alignment for f
 </div>
 </div>
 </div>
-<div id="outline-container-org4729266" class="outline-2">
-<h2 id="org4729266">Technical Implementation</h2>
-<div class="outline-text-2" id="text-org4729266">
+<div id="outline-container-org15d3f48" class="outline-2">
+<h2 id="org15d3f48">Technical Implementation</h2>
+<div class="outline-text-2" id="text-org15d3f48">
 <p>
 When styling is applied, Cellium walks the layout tree and merges properties from the stylesheet into the widget maps. It prioritizes ID
 styles over class styles and focused styles over normal styles.
@@ -257,24 +257,24 @@ accidentally break the layout positioning.  As a developer you probably dont wan
 </p>
 </div>
 </div>
-<div id="outline-container-org9723544" class="outline-2">
-<h2 id="org9723544">Conclusion</h2>
-<div class="outline-text-2" id="text-org9723544">
+<div id="outline-container-org06285a7" class="outline-2">
+<h2 id="org06285a7">Conclusion</h2>
+<div class="outline-text-2" id="text-org06285a7">
 <p>
 While the current CSS support is a subset of the full specification, it provides a solid foundation for building themed and
 interactive terminal applications in Erlang.
 </p>
 </div>
 </div>
-<div id="outline-container-org4c978be" class="outline-2">
-<h2 id="org4c978be">Resources:</h2>
-<div class="outline-text-2" id="text-org4c978be">
+<div id="outline-container-orgd0c7145" class="outline-2">
+<h2 id="orgd0c7145">Resources:</h2>
+<div class="outline-text-2" id="text-orgd0c7145">
 </div>
-<div id="outline-container-orge532472" class="outline-3">
-<h3 id="orge532472">The <a href="https://github.com/wmealing/cellium">Cellium Repository</a></h3>
+<div id="outline-container-org8c9a883" class="outline-3">
+<h3 id="org8c9a883">The <a href="https://github.com/wmealing/cellium">Cellium Repository</a></h3>
 </div>
-<div id="outline-container-org0921e7a" class="outline-3">
-<h3 id="org0921e7a"><a href="https://github.com/wmealing/cellium/blob/master/src/css.erl">css.erl source code</a></h3>
+<div id="outline-container-org8e3d72d" class="outline-3">
+<h3 id="org8e3d72d"><a href="https://github.com/wmealing/cellium/blob/master/src/css.erl">css.erl source code</a></h3>
 </div>
 </div>
 </div>

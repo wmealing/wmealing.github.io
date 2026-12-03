@@ -3,22 +3,22 @@
 "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
-<!-- 2026-08-25 Tue 23:57 -->
+<!-- 2026-12-04 Fri 02:18 -->
 <meta http-equiv="Content-Type" content="text/html;charset=utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Decoding the KO2 Sysex messages.</title>
+<title>Decoding Teenage Engineering EP-133 KO II SysEx messages</title>
+<meta name="description" content="Reverse engineering the USB MIDI SysEx messages the Teenage Engineering EP-133 KO II exchanges with its host, and how you can help." />
 <meta name="generator" content="Org Mode" />
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 <meta http-equiv="Content-Security-Policy" content="style-src-elem 'self' https://wmealing.bluegum.systems;">
 <link rel="stylesheet" href="index.css">
 <meta name="author" content="Wade Mealing" />
-<meta name="description" content="Decoding the KO2 EP-133 SYSEX messages from USB MIDI" />
 <link rel="canonical" href="https://wmealing.bluegum.systems/KO2-EP-133-midi-sysex-messages.html" />
 </head>
 <body>
 <div id="content" class="content">
-<h1 class="title">Decoding the KO2 Sysex messages.</h1>
+<h1 class="title">Decoding Teenage Engineering EP-133 KO II SysEx messages</h1>
 <nav class="navbar-custom">
     <div class="navbar-container">
         <div class="navbar-brand">
@@ -61,18 +61,18 @@
         </div>
     </div>
 </nav>
-<div id="outline-container-org00607ae" class="outline-2">
-<h2 id="org00607ae">Summary:</h2>
-<div class="outline-text-2" id="text-org00607ae">
+<div id="outline-container-ID-5CBAF099-CC0D-4840-9EC0-3EF9EF1BBA3B" class="outline-2">
+<h2 id="ID-5CBAF099-CC0D-4840-9EC0-3EF9EF1BBA3B">Summary:</h2>
+<div class="outline-text-2" id="text-org367cc94">
 <p>
 We're going to dive into what I can find out about the teenage engineering.  I'm documenting my findings
 and explaining how you can help.
 </p>
 </div>
 </div>
-<div id="outline-container-org3177ff9" class="outline-2">
-<h2 id="org3177ff9">Introduction</h2>
-<div class="outline-text-2" id="text-org3177ff9">
+<div id="outline-container-ID-7C0C70C2-25DA-48D0-A513-D3F8480C5055" class="outline-2">
+<h2 id="ID-7C0C70C2-25DA-48D0-A513-D3F8480C5055">Introduction</h2>
+<div class="outline-text-2" id="text-org8b6d5e4">
 <p>
 Sysex is a subtype of midi messages.  This is not the notes, samples, or any other kind of music data.
 It is a side band to transfer "non midi" information.
@@ -94,9 +94,9 @@ I WOULD appreciate a dump of your ko2 long with any insight you can provide (eve
 If you use this data in a library or document, please give me a reference for the work done here that has helped you.
 </p>
 </div>
-<div id="outline-container-orga0f981a" class="outline-3">
-<h3 id="orga0f981a">How you can help:</h3>
-<div class="outline-text-3" id="text-orga0f981a">
+<div id="outline-container-ID-10EE80ED-028F-4A32-B643-A63297AC711E" class="outline-3">
+<h3 id="ID-10EE80ED-028F-4A32-B643-A63297AC711E">How you can help:</h3>
+<div class="outline-text-3" id="text-orgccb4b02">
 <p>
 Download a a midi monitor such as Midi monitor ( <a href="https://www.snoize.com/midimonitor/">https://www.snoize.com/midimonitor/</a> for mac) Or <a href="https://www.bome.com/products/sendsx">send sx</a> for windows
 or <a href="https://alsa.opensrc.org/Amidi">amidi</a> for Linux.  Each of them has their own method of capturing that you should test.  Ensure that you can both
@@ -118,14 +118,14 @@ further decoding these packets, please email me at the name of this blog (ie the
 </div>
 </div>
 </div>
-<div id="outline-container-org36b8bd7" class="outline-2">
-<h2 id="org36b8bd7">Stage 1: On sample tool ( <a href="https://teenage.engineering/apps/ep-sample-tool">https://teenage.engineering/apps/ep-sample-tool</a> )</h2>
-<div class="outline-text-2" id="text-org36b8bd7">
+<div id="outline-container-ID-3F074076-D9BB-4511-9E33-252D64E0C642" class="outline-2">
+<h2 id="ID-3F074076-D9BB-4511-9E33-252D64E0C642">Stage 1: On sample tool ( <a href="https://teenage.engineering/apps/ep-sample-tool">https://teenage.engineering/apps/ep-sample-tool</a> )</h2>
+<div class="outline-text-2" id="text-org400b06a">
 <p>
 Connect the EP-133 to the USB, visit the website, power on the device:
 </p>
 
-<pre class="example" id="org10c3ec4">
+<pre class="example" id="org335aeb5">
 0  20:17:26.941	From EP-133	SysEx		Universal Non-Real Time 6 bytes	F0 7E 7F 06 01 F7
 1  20:17:27.201	To EP-133	SysEx		Universal Non-Real Time 6 bytes	F0 7E 7F 06 01 F7
 2  20:17:27.209	From EP-133	SysEx		Universal Non-Real Time 17 bytes	F0 7E 33 06 02 00 20 76 20 00 01 00 00 00 00 00 F7
@@ -1087,9 +1087,9 @@ Connect the EP-133 to the USB, visit the website, power on the device:
 20:17:30.568	From EP-133	SysEx		Teenage Engineering 198 bytes	F0 00 20 76 33 40 3A 71 05 00 00 00 00 7B 22 63 68 61 00 6E 6E 65 6C 73 22 3A 00 32 2C 22 73 61 6D 70 00 6C 65 5F 72 61 74 65 00 22 3A 34 36 38 37 35 00 2C 22 66 6F 72 6D 61 00 74 22 3A 22 73 31 36 00 22 2C 22 63 72 63 22 00 3A 33 34 32 36 35 32 00 38 35 38 36 2C 22 6C 00 6F 6F 70 5F 73 74 61 00 72 74 22 3A 2D 31 2C 00 22 6C 6F 6F 70 5F 65 00 6E 64 22 3A 2D 31 2C 00 22 6E 61 6D 65 22 3A 00 22 73 65 61 72 63 68 00 20 63 68 6F 72 64 22 00 2C 22 61 6D 70 6C 69 00 74 75 64 65 22 3A 39 00 30 2C 22 70 6C 61 79 00 6D 6F 64 65 22 3A 32 00 2C 22 72 65 6C 65 61 00 73 65 22 3A 31 32 38 00 7D 00 F7
 </pre>
 </div>
-<div id="outline-container-org5cc0577" class="outline-3">
-<h3 id="org5cc0577">Message #1 (System Identity Request) - HOST -&gt; EP-133 (Uuniveral non-real ?)</h3>
-<div class="outline-text-3" id="text-org5cc0577">
+<div id="outline-container-ID-0F31DC93-2F5F-4BC0-BE25-89F475344AE4" class="outline-3">
+<h3 id="ID-0F31DC93-2F5F-4BC0-BE25-89F475344AE4">Message #1 (System Identity Request) - HOST -&gt; EP-133 (Uuniveral non-real ?)</h3>
+<div class="outline-text-3" id="text-orgbb20c9b">
 <p>
 I am unsure if this packet is generated by the operating system or the client application.
 </p>
@@ -1116,15 +1116,15 @@ This should be in the following format: F0 7E 7F 06 02 00 00 11 11 22 22 33 33 0
 </p>
 </div>
 </div>
-<div id="outline-container-orga130cf2" class="outline-3">
-<h3 id="orga130cf2">Message #1 (System Identity Response) EP-133 -&gt; HOST (Uuniveral non-real ?)</h3>
-<div class="outline-text-3" id="text-orga130cf2">
+<div id="outline-container-ID-820C19FF-79EC-4C51-86B6-F8ED0EB7E1C9" class="outline-3">
+<h3 id="ID-820C19FF-79EC-4C51-86B6-F8ED0EB7E1C9">Message #1 (System Identity Response) EP-133 -&gt; HOST (Uuniveral non-real ?)</h3>
+<div class="outline-text-3" id="text-orge107e13">
 <p>
 I am unsure if this packet is generated by the operating system or the client application.
 </p>
 
 
-<div id="orgd98ba4b" class="figure">
+<div id="Message #0 system identity response" class="figure">
 <p><img src="./images/midi-sysex-discovery-packet.png" alt="midi-sysex-discovery-packet.png" width="400px" />
 </p>
 <p><span class="figure-number">Figure 1: </span>Discovery Message</p>
@@ -1137,9 +1137,9 @@ feels like OS level responsibility not application level.
 </p>
 </div>
 </div>
-<div id="outline-container-org7533f08" class="outline-3">
-<h3 id="org7533f08">Message #3 (System Configuration Request) HOST -&gt; EP-133</h3>
-<div class="outline-text-3" id="text-org7533f08">
+<div id="outline-container-ID-E9750660-4CC5-4805-8113-16775936B892" class="outline-3">
+<h3 id="ID-E9750660-4CC5-4805-8113-16775936B892">Message #3 (System Configuration Request) HOST -&gt; EP-133</h3>
+<div class="outline-text-3" id="text-org081b8b0">
 <p>
 This packet was sent from the host TO the EP-133.
 </p>
@@ -1152,7 +1152,7 @@ F0 00 20 76 33 40 77 14 01 F7
 I have deduced that this is the explanation of the packet
 </p>
 
-<div class="FIXED" id="org0ced9b2">
+<div class="FIXED" id="orgd44c409">
 <p>
 F0 - Start of System Exclusive (known as SOX)
 00 20 76 - Manufacturers id for teenage engineering 0x00 0x20 0x76 (according to the <a href="https://www.midi.org/specifications-old/item/manufacturer-id-numbers">midi manufacturers id numbers</a>.
@@ -1177,14 +1177,14 @@ sequence number start ?
 </p>
 </div>
 </div>
-<div id="outline-container-org8121272" class="outline-3">
-<h3 id="org8121272">Message #4 (System Configuration Response) EP-133 -&gt; HOST</h3>
-<div class="outline-text-3" id="text-org8121272">
+<div id="outline-container-ID-807A348E-21D3-44BA-AE97-44182F87C085" class="outline-3">
+<h3 id="ID-807A348E-21D3-44BA-AE97-44182F87C085">Message #4 (System Configuration Response) EP-133 -&gt; HOST</h3>
+<div class="outline-text-3" id="text-orgb419445">
 <p>
 F0 00 20 76 33 40 37 14 01 00 00 70 72 6F 64 75 63 74 00 3A 45 50 2D 31 33 33 00 3B 6D 6F 64 65 3A 6E 00 6F 72 6D 61 6C 3B 73 00 6B 75 3A 54 45 30 33 00 32 41 53 30 30 31 3B 00 6F 73 5F 76 65 72 73 00 69 6F 6E 3A 31 2E 31 00 2E 32 3B 73 77 5F 76 00 65 72 73 69 6F 6E 3A 00 31 2E 31 2E 32 3B 62 00 6C 5F 76 65 72 73 69 00 6F 6E 3A 31 30 30 30 00 2E 30 2E 31 30 3B 73 00 65 72 69 61 6C 3A 45 00 33 50 54 56 32 4A 54 F7
 </p>
 
-<div class="FIXED" id="orga1323b3">
+<div class="FIXED" id="orge036fc1">
 <p>
 F0 - Start of System Exclusive (known as SOX)
 00 20 76 - Manufacturers id for teenage engineering as per <a href="https://www.midi.org/specifications-old/item/manufacturer-id-numbers">midi manufacturers id numbers</a>.
@@ -1219,9 +1219,9 @@ I think these are key : value ; separated by semicolons.
 </p>
 </div>
 </div>
-<div id="outline-container-orgf3e4346" class="outline-3">
-<h3 id="orgf3e4346">Message #5 (Continuation ? Next Message ?)  HOST -&gt; EP-133</h3>
-<div class="outline-text-3" id="text-orgf3e4346">
+<div id="outline-container-ID-52B7AF05-8E68-4752-A37F-B501214C3265" class="outline-3">
+<h3 id="ID-52B7AF05-8E68-4752-A37F-B501214C3265">Message #5 (Continuation ? Next Message ?)  HOST -&gt; EP-133</h3>
+<div class="outline-text-3" id="text-org34530e5">
 <p>
 This packet was sent from the host TO the EP-133.
 </p>
@@ -1230,7 +1230,7 @@ This packet was sent from the host TO the EP-133.
 F0 00 20 76 33 40 77 15 05 00 01 01 00 40 00 00 F7
 </p>
 
-<div class="FIXED" id="orgaff718d">
+<div class="FIXED" id="org90c2e3e">
 <p>
 F0 - Start of System Exclusive (known as SOX)
 00 20 76 - Manufacturers id for teenage engineering 0x00 0x20 0x76 (according to the <a href="https://www.midi.org/specifications-old/item/manufacturer-id-numbers">midi manufacturers id numbers</a>.
@@ -1261,14 +1261,14 @@ something to do with requesting the sample names that are coming up.
 </p>
 </div>
 </div>
-<div id="outline-container-org1308c80" class="outline-3">
-<h3 id="org1308c80">Message #6  (Continuation ?) EP-133 -&gt; HOST</h3>
-<div class="outline-text-3" id="text-org1308c80">
+<div id="outline-container-ID-9131F512-74C9-4440-8903-5B2611719FFB" class="outline-3">
+<h3 id="ID-9131F512-74C9-4440-8903-5B2611719FFB">Message #6  (Continuation ?) EP-133 -&gt; HOST</h3>
+<div class="outline-text-3" id="text-org7486767">
 <p>
 F0 00 20 76 33 40 37 15 05 00 00 0C 00 00 02 00 F7
 </p>
 
-<div class="FIXED" id="org94b7f4b">
+<div class="FIXED" id="orgcd52f1f">
 <p>
 F0 - Start of System Exclusive (known as SOX)
 00 20 76 - Manufacturers id for teenage engineering 0x00 0x20 0x76 (according to the <a href="https://www.midi.org/specifications-old/item/manufacturer-id-numbers">midi manufacturers id numbers</a>.
@@ -1302,14 +1302,14 @@ F7 - End of System Exclusive (known as EOX)
 </div>
 </div>
 </div>
-<div id="outline-container-org737f66f" class="outline-3">
-<h3 id="org737f66f">Message #7 (New command)  HOST -&gt; EP-133</h3>
-<div class="outline-text-3" id="text-org737f66f">
+<div id="outline-container-ID-10165F9B-4966-4125-BD1F-D9D7A2E09C2F" class="outline-3">
+<h3 id="ID-10165F9B-4966-4125-BD1F-D9D7A2E09C2F">Message #7 (New command)  HOST -&gt; EP-133</h3>
+<div class="outline-text-3" id="text-orgd246d9d">
 <p>
 F0 00 20 76 33 40 77 16 05 00 04 00 00 00 00 F7
 </p>
 
-<div class="FIXED" id="orgbeab25d">
+<div class="FIXED" id="orgb371698">
 <p>
 F0 - Start of System Exclusive (known as SOX)
 00 20 76 - Manufacturers id for teenage engineering 0x00 0x20 0x76 (according to the <a href="https://www.midi.org/specifications-old/item/manufacturer-id-numbers">midi manufacturers id numbers</a>.
@@ -1341,9 +1341,9 @@ F7 - End of System Exclusive (known as EOX)
 </div>
 </div>
 </div>
-<div id="outline-container-org0ca1f66" class="outline-3">
-<h3 id="org0ca1f66">Message #8 (Response to #7)  EP-133 -&gt; HOST</h3>
-<div class="outline-text-3" id="text-org0ca1f66">
+<div id="outline-container-ID-48C5DDBB-0A05-43D9-BD93-FFBD23A31BDD" class="outline-3">
+<h3 id="ID-48C5DDBB-0A05-43D9-BD93-FFBD23A31BDD">Message #8 (Response to #7)  EP-133 -&gt; HOST</h3>
+<div class="outline-text-3" id="text-org4612ed5">
 <p>
 F0 00 20 76 33 40 37 16 05 00 08 00 00 03 68 0E 00 00 00 00 00 73 6F 75 6E 64 08 73 00 07 50 0E 00 00 00 00 00 70 72 6F 6A 65 00 63 74 73 00 F7
 </p>
@@ -1352,7 +1352,7 @@ F0 00 20 76 33 40 37 16 05 00 08 00 00 03 68 0E 00 00 00 00 00 73 6F 75 6E 64 08
 We're going to start skipping the duplicated structure.
 </p>
 
-<div class="FIXED" id="org6b34a47">
+<div class="FIXED" id="orgda25e72">
 <p>
 F0 00 20 76 33 40 - Explained earlier
 37 - FROM THE EP-133
@@ -1381,14 +1381,14 @@ It might be possible that this is letting the 'host' know it can query for "soun
 </p>
 </div>
 </div>
-<div id="outline-container-org86dd600" class="outline-3">
-<h3 id="org86dd600">Message #9 (Project Request maybe ?)  HOST -&gt; EP-133</h3>
-<div class="outline-text-3" id="text-org86dd600">
+<div id="outline-container-ID-653CDD45-1991-4EBB-A265-A04DF11F86CC" class="outline-3">
+<h3 id="ID-653CDD45-1991-4EBB-A265-A04DF11F86CC">Message #9 (Project Request maybe ?)  HOST -&gt; EP-133</h3>
+<div class="outline-text-3" id="text-org0c090da">
 <p>
 F0 00 20 76 33 40 77 17 05 00 04 00 00 00 00 F7
 </p>
 
-<div class="FIXED" id="orgcb42514">
+<div class="FIXED" id="orgdabc1b8">
 <p>
 F0 00 20 76 33 40 - Explained earlier
 77 - TO THE EP-133.
@@ -1407,9 +1407,9 @@ F7 - End of System Exclusive (known as EOX)
 </div>
 </div>
 </div>
-<div id="outline-container-orgdcfac4b" class="outline-3">
-<h3 id="orgdcfac4b">Message #10 (WHAT?)   EP-133 -&gt; HOST</h3>
-<div class="outline-text-3" id="text-orgdcfac4b">
+<div id="outline-container-ID-1E4FAA4B-D76A-41C9-9B64-471ACBCE9F16" class="outline-3">
+<h3 id="ID-1E4FAA4B-D76A-41C9-9B64-471ACBCE9F16">Message #10 (WHAT?)   EP-133 -&gt; HOST</h3>
+<div class="outline-text-3" id="text-org299c515">
 <p>
 F0 00 20 76 33 40 37 17 05 00 08 00 00 03 68 0E 00 00 00 00 00 73 6F 75 6E 64 08 73 00 07 50 0E 00 00 00 00 00 70 72 6F 6A 65 00 63 74 73 00 F7
 </p>
@@ -1418,7 +1418,7 @@ F0 00 20 76 33 40 37 17 05 00 08 00 00 03 68 0E 00 00 00 00 00 73 6F 75 6E 64 08
 Oh no, this looks very FAMILIAR
 </p>
 
-<div class="FIXED" id="org5e38628">
+<div class="FIXED" id="orgc7ec63d">
 <p>
 F0 00 20 76 33 40 - Explained earlier
 37 - FROM THE EP-133.
@@ -1440,9 +1440,9 @@ This looks very similar to the previous.. packet of the same type.. what is this
 </p>
 </div>
 </div>
-<div id="outline-container-orgb506744" class="outline-3">
-<h3 id="orgb506744">Message #11 (WHAT?)  HOST -&gt; EP-133</h3>
-<div class="outline-text-3" id="text-orgb506744">
+<div id="outline-container-ID-0E98A32D-85B2-44F4-9B87-09DC3DBDDA47" class="outline-3">
+<h3 id="ID-0E98A32D-85B2-44F4-9B87-09DC3DBDDA47">Message #11 (WHAT?)  HOST -&gt; EP-133</h3>
+<div class="outline-text-3" id="text-org25bf022">
 <p>
 F0 00 20 76 33 40 77 18 05 00 04 00 01 00 00 F7
 </p>
@@ -1451,7 +1451,7 @@ F0 00 20 76 33 40 77 18 05 00 04 00 01 00 00 F7
 So, this response looks similar to #9, but its NOT.  This has a 1.  We queried for 0 before, now we query for 1 ?
 </p>
 
-<div class="FIXED" id="org2a6bed9">
+<div class="FIXED" id="orgefe1475">
 <p>
 F0 00 20 76 33 40 - Explained earlier
 77 - TO THE EP-133.
@@ -1469,14 +1469,14 @@ F7 - End of System Exclusive (known as EOX)
 </div>
 </div>
 </div>
-<div id="outline-container-orgc459f4b" class="outline-3">
-<h3 id="orgc459f4b">Message #12 (WHAT?) EP-133 -&gt; HOST</h3>
-<div class="outline-text-3" id="text-orgc459f4b">
+<div id="outline-container-ID-13BA4BB9-7950-4ACA-B0C9-3534790743DA" class="outline-3">
+<h3 id="ID-13BA4BB9-7950-4ACA-B0C9-3534790743DA">Message #12 (WHAT?) EP-133 -&gt; HOST</h3>
+<div class="outline-text-3" id="text-org41226de">
 <p>
 F0 00 20 76 33 40 37 18 05 00 00 00 01 F7
 </p>
 
-<div class="FIXED" id="org05dc938">
+<div class="FIXED" id="org8dbdc26">
 <p>
 F0 00 20 76 33 40 - Explained earlier
 37 - FROM THE EP-133
@@ -1496,14 +1496,14 @@ I have more than one project, more than one custom sound, more than 1 of most th
 </p>
 </div>
 </div>
-<div id="outline-container-org745616e" class="outline-3">
-<h3 id="org745616e">Message #13 (WHAT?)  HOST -&gt; EP-133</h3>
-<div class="outline-text-3" id="text-org745616e">
+<div id="outline-container-ID-34094202-22BD-4DF3-AC8A-8D5B525E3D64" class="outline-3">
+<h3 id="ID-34094202-22BD-4DF3-AC8A-8D5B525E3D64">Message #13 (WHAT?)  HOST -&gt; EP-133</h3>
+<div class="outline-text-3" id="text-org1368313">
 <p>
 F0 00 20 76 33 40 77 19 05 00 04 00 01 00 00 F7
 </p>
 
-<div class="FIXED" id="orgc984def">
+<div class="FIXED" id="org66c887c">
 <p>
 F0 00 20 76 33 40 - Explained earlier
 77 - TO THE EP-133
@@ -1525,14 +1525,14 @@ This looks same as packet 11.. No real change.. sequence number thats it ?
 </p>
 </div>
 </div>
-<div id="outline-container-orga0534c9" class="outline-3">
-<h3 id="orga0534c9">Message #14 (What) EP-133 -&gt; HOST</h3>
-<div class="outline-text-3" id="text-orga0534c9">
+<div id="outline-container-ID-A364A711-9838-4206-855D-A4EF47560BB3" class="outline-3">
+<h3 id="ID-A364A711-9838-4206-855D-A4EF47560BB3">Message #14 (What) EP-133 -&gt; HOST</h3>
+<div class="outline-text-3" id="text-orgf7af20a">
 <p>
 F0 00 20 76 33 40 37 19 05 00 00 00 01 F7
 </p>
 
-<div class="FIXED" id="org6768620">
+<div class="FIXED" id="orgeba2d63">
 <p>
 F0 00 20 76 33 40 - Explained earlier
 37 - FROM  THE EP-133
@@ -1552,14 +1552,14 @@ Looks the same as #12.
 </p>
 </div>
 </div>
-<div id="outline-container-org95ea280" class="outline-3">
-<h3 id="org95ea280">Message #15: (What) HOST -&gt; EP-133</h3>
-<div class="outline-text-3" id="text-org95ea280">
+<div id="outline-container-ID-CF4AE624-5EE9-4520-A96E-A717D0298DC8" class="outline-3">
+<h3 id="ID-CF4AE624-5EE9-4520-A96E-A717D0298DC8">Message #15: (What) HOST -&gt; EP-133</h3>
+<div class="outline-text-3" id="text-org9db8eb1">
 <p>
 F0 00 20 76 33 40 77 1A 05 08 07 02 07 50 00 00 F7
 </p>
 
-<div class="FIXED" id="orgc58b0dc">
+<div class="FIXED" id="org06182d8">
 <p>
 F0 00 20 76 33 40 - Explained earlier
 77 - TO THE EP-133
@@ -1589,14 +1589,14 @@ in an enum lookup in the teenage engineering source code.
 </p>
 </div>
 </div>
-<div id="outline-container-orgfa29c0c" class="outline-3">
-<h3 id="orgfa29c0c">Message #16 ( "active" json response ) PE-133 -&gt; HOST</h3>
-<div class="outline-text-3" id="text-orgfa29c0c">
+<div id="outline-container-ID-A1F78720-4A8D-496C-8BEE-2B39C896BD6A" class="outline-3">
+<h3 id="ID-A1F78720-4A8D-496C-8BEE-2B39C896BD6A">Message #16 ( "active" json response ) PE-133 -&gt; HOST</h3>
+<div class="outline-text-3" id="text-orge0d88f6">
 <p>
 F0 00 20 76 33 40 37 1A 05 00 00 00 00 7B 22 61 63 74 00 69 76 65 22 3A 33 30 00 30 30 7D 00 F7
 </p>
 
-<div class="FIXED" id="org5bbe55c">
+<div class="FIXED" id="org9c4d2e4">
 <p>
 F0 00 20 76 33 40 - Explained earlier
 37 - FROM THE EP-133
@@ -1629,14 +1629,14 @@ to see how it is used, if you can find out drop me a line.
 </p>
 </div>
 </div>
-<div id="outline-container-org17aaba5" class="outline-3">
-<h3 id="org17aaba5">Message #17 (Storage capacity query)  HOST -&gt; EP-133</h3>
-<div class="outline-text-3" id="text-org17aaba5">
+<div id="outline-container-ID-C43F440C-D307-470B-8A4A-6A7D5643EF69" class="outline-3">
+<h3 id="ID-C43F440C-D307-470B-8A4A-6A7D5643EF69">Message #17 (Storage capacity query)  HOST -&gt; EP-133</h3>
+<div class="outline-text-3" id="text-org6a2c826">
 <p>
 F0 00 20 76 33 40 77 1B 05 08 07 02 03 68 00 00 F7
 </p>
 
-<div class="FIXED" id="org6a67727">
+<div class="FIXED" id="orgf7502f1">
 <p>
 F0 00 20 76 33 40 - Explained earlier
 77 - TO THE EP-133
@@ -1715,15 +1715,15 @@ Its likely a similar type as packet #15.
 </p>
 </div>
 </div>
-<div id="outline-container-orgd7802ed" class="outline-3">
-<h3 id="orgd7802ed">Message #18 (What)  EP-133 -&gt; HOST</h3>
-<div class="outline-text-3" id="text-orgd7802ed">
+<div id="outline-container-ID-53579CBF-2D8A-41C8-9AD8-76C08D2F07FF" class="outline-3">
+<h3 id="ID-53579CBF-2D8A-41C8-9AD8-76C08D2F07FF">Message #18 (What)  EP-133 -&gt; HOST</h3>
+<div class="outline-text-3" id="text-orgaa5c270">
 <p>
 F0 00 20 76 33 40 37 1B 05 00 00 00 00 7B 22 6D 61 78 00 5F 63 61 70 61 63 69 00 74 79 22 3A 36 32 38 00 35 33 31 32 30 2C 22 00 66 72 65 65 5F 73 70 00 61 63 65 5F 69 6E 5F 00 62 79 74 65 73 22 3A 00 31 32 30 35 35 30 33 00 32 7D 00 F7
 </p>
 
 
-<div class="FIXED" id="orga011c98">
+<div class="FIXED" id="orgea9d14c">
 <p>
 F0 00 20 76 33 40 - Explained earlier
 37 - FROM THE EP-133
@@ -1742,14 +1742,14 @@ Ok, so I think we can say packet 16 was a 'storage space capacity' query.
 </p>
 </div>
 </div>
-<div id="outline-container-org16fb59a" class="outline-3">
-<h3 id="org16fb59a">Message #19 (What)  HOST -&gt; EP-133</h3>
-<div class="outline-text-3" id="text-org16fb59a">
+<div id="outline-container-ID-FED376F8-19A7-4F31-BB81-1CB5B5D55ADD" class="outline-3">
+<h3 id="ID-FED376F8-19A7-4F31-BB81-1CB5B5D55ADD">Message #19 (What)  HOST -&gt; EP-133</h3>
+<div class="outline-text-3" id="text-org1559550">
 <p>
 F0 00 20 76 33 40 77 1C 05 04 0B 0B 38 F7
 </p>
 
-<div class="FIXED" id="orgafccff8">
+<div class="FIXED" id="org8102e34">
 <p>
 F0 00 20 76 33 40 - Message Prologue
 76 - TO THE EP-133
@@ -1769,14 +1769,14 @@ This is likely another query, (they are short, responses are longer)
 </p>
 </div>
 </div>
-<div id="outline-container-org52441d6" class="outline-3">
-<h3 id="org52441d6">Message #20 (What)  EP-133 -&gt; HOST</h3>
-<div class="outline-text-3" id="text-org52441d6">
+<div id="outline-container-ID-076EC0FD-2938-4B67-8C61-F15644173BF1" class="outline-3">
+<h3 id="ID-076EC0FD-2938-4B67-8C61-F15644173BF1">Message #20 (What)  EP-133 -&gt; HOST</h3>
+<div class="outline-text-3" id="text-org6c8d0d9">
 <p>
 F0 00 20 76 33 40 37 1C 05 00 0A 0B 38 07 50 0E 00 00 00 00 00 30 31 00 F7
 </p>
 
-<div class="FIXED" id="org3ba5114">
+<div class="FIXED" id="org7bc923b">
 <p>
 F0 00 20 76 33 40 - Message Prologue
 37 - FROM THE EP-133
@@ -1807,14 +1807,14 @@ I dont know what this is.
 </p>
 </div>
 </div>
-<div id="outline-container-org3608af8" class="outline-3">
-<h3 id="org3608af8">Message #21 (What) HOST -&gt; EP-133.</h3>
-<div class="outline-text-3" id="text-org3608af8">
+<div id="outline-container-ID-EA4FB08E-38B2-4B53-92B5-93F658AB84D8" class="outline-3">
+<h3 id="ID-EA4FB08E-38B2-4B53-92B5-93F658AB84D8">Message #21 (What) HOST -&gt; EP-133.</h3>
+<div class="outline-text-3" id="text-org960a2ea">
 <p>
 F0 00 20 76 33 40 77 1D 05 10 04 00 00 03 68 F7
 </p>
 
-<div class="FIXED" id="orgb25c42b">
+<div class="FIXED" id="orga361297">
 <p>
 F0 00 20 76 33 40 - Message Prologue
 76 - TO THE EP-133
@@ -1836,14 +1836,14 @@ This is a status command executed from the host.
 </p>
 </div>
 </div>
-<div id="outline-container-orgde8fed0" class="outline-3">
-<h3 id="orgde8fed0">Message #21 (What)  EP-133 -&gt; HOST</h3>
-<div class="outline-text-3" id="text-orgde8fed0">
+<div id="outline-container-ID-0CCB3F20-141C-41AB-8F8A-A4C6F5492874" class="outline-3">
+<h3 id="ID-0CCB3F20-141C-41AB-8F8A-A4C6F5492874">Message #21 (What)  EP-133 -&gt; HOST</h3>
+<div class="outline-text-3" id="text-org993d07f">
 <p>
 F0 00 20 76 33 40 37 1D 05 00 00 00 00 00 01 1D 00 00 01 2F 18 30 30 31 2E 70 00 63 6D 00 00 02 1D 00 02 00 29 06 30 30 32 2E 00 70 63 6D 00 00 03 1D 08 00 01 05 0E 30 30 33 00 2E 70 63 6D 00 00 04 10 1D 00 01 08 72 30 30 00 34 2E 70 63 6D 00 00 20 05 1D 00 00 61 20 30 00 30 35 2E 70 63 6D 00 60 00 06 1D 00 00 2B 28 00 30 30 36 2E 70 63 6D 00 00 00 07 1D 00 00 4A 00 00 30 30 37 2E 70 63 00 6D 00 00 08 1D 00 00 01 1C 00 30 30 38 2E 70 00 63 6D 00 00 09 1D 00 00 00 1A 02 30 30 39 2E 00 70 63 6D 00 00 0A 1D 08 00 00 44 10 30 31 30 00 2E 70 63 6D 00 00 0B 10 1D 00 00 37 52 30 31 00 31 2E 70 63 6D 00 00 20 0C 1D 00 00 61 5A 30 00 31 32 2E 70 63 6D 00 20 00 0D 1D 00 00 24 30 00 30 31 33 2E 70 63 6D 00 00 00 0E 1D 00 00 5B 01 0C 30 31 34 2E 70 63 00 6D 00 00 0F 1D 00 00 03 2E 78 30 31 35 2E 70 00 63 6D 00 00 10 1D 00 04 00 6C 24 30 31 36 2E 00 70 63 6D 00 00 11 1D 00 00 01 2D 40 30 31 37 00 2E 70 63 6D 00 00 12 18 1D 00 00 07 50 30 31 00 38 2E 70 63 6D 00 00 20 13 1D 00 00 6F 5C 30 00 31 39 2E 70 63 6D 00 00 00 14 1D 00 00 55 28 00 30 32 30 2E 70 63 6D 40 00 00 15 1D 00 01 06 01 74 30 32 31 2E 70 63 00 6D 00 F7
 </p>
 
-<div class="FIXED" id="orga4a161c">
+<div class="FIXED" id="org2ed66cd">
 <p>
 F0 00 20 76 33 40 - Message Prologue
 76 - TO THE EP-133
@@ -1890,9 +1890,9 @@ I noticed ^A ^B ^C -&gt; ^U  in this response.
 </div>
 </div>
 </div>
-<div id="outline-container-org40def5e" class="outline-2">
-<h2 id="org40def5e">Areas of improvement.</h2>
-<div class="outline-text-2" id="text-org40def5e">
+<div id="outline-container-ID-52D8B2D3-D606-4059-A84F-3C56219F65A0" class="outline-2">
+<h2 id="ID-52D8B2D3-D606-4059-A84F-3C56219F65A0">Areas of improvement.</h2>
+<div class="outline-text-2" id="text-org0d0b061">
 <p>
 I could script the capture of the data, change one thing, turn it off
 regenerate the capture, compare the two to find what changed.
@@ -1903,17 +1903,17 @@ That'd be nice, but its not done yet.
 </p>
 </div>
 </div>
-<div id="outline-container-org4e6a57e" class="outline-2">
-<h2 id="org4e6a57e">Conclusion</h2>
-<div class="outline-text-2" id="text-org4e6a57e">
+<div id="outline-container-ID-221AE766-D0F3-4A0B-A267-52E0A36DE29A" class="outline-2">
+<h2 id="ID-221AE766-D0F3-4A0B-A267-52E0A36DE29A">Conclusion</h2>
+<div class="outline-text-2" id="text-orgb863c56">
 <p>
 Wrap it up here.
 </p>
 </div>
 </div>
-<div id="outline-container-org536e215" class="outline-2">
-<h2 id="org536e215">Resources:</h2>
-<div class="outline-text-2" id="text-org536e215">
+<div id="outline-container-ID-C9B80698-C34E-4046-866A-7CFCABD7D52C" class="outline-2">
+<h2 id="ID-C9B80698-C34E-4046-866A-7CFCABD7D52C">Resources:</h2>
+<div class="outline-text-2" id="text-orga89fb21">
 </div>
 </div>
 </div>

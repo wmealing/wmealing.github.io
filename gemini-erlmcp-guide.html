@@ -3,22 +3,22 @@
 "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
-<!-- 2026-08-25 Tue 23:57 -->
+<!-- 2026-12-04 Fri 02:19 -->
 <meta http-equiv="Content-Type" content="text/html;charset=utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Configuring gemini for erlang-mcp.</title>
+<title>Configuring Gemini CLI with erlmcp for Erlang development</title>
+<meta name="description" content="Setting up a project-specific erlmcp Model Context Protocol (MCP) server in Gemini CLI to help develop Erlang code." />
 <meta name="generator" content="Org Mode" />
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 <meta http-equiv="Content-Security-Policy" content="style-src-elem 'self' https://wmealing.bluegum.systems;">
 <link rel="stylesheet" href="index.css">
 <meta name="author" content="Wade Mealing" />
-<meta name="description" content="Configuring gemini for erlang-mcp" />
 <link rel="canonical" href="https://wmealing.bluegum.systems/gemini-erlmcp-guide.html" />
 </head>
 <body>
 <div id="content" class="content">
-<h1 class="title">Configuring gemini for erlang-mcp.</h1>
+<h1 class="title">Configuring Gemini CLI with erlmcp for Erlang development</h1>
 <nav class="navbar-custom">
     <div class="navbar-container">
         <div class="navbar-brand">
@@ -61,9 +61,9 @@
         </div>
     </div>
 </nav>
-<div id="outline-container-orga937aa7" class="outline-2">
-<h2 id="orga937aa7">Summary:</h2>
-<div class="outline-text-2" id="text-orga937aa7">
+<div id="outline-container-ID-0339B083-C379-49EB-8A9E-27A92C9D370A" class="outline-2">
+<h2 id="ID-0339B083-C379-49EB-8A9E-27A92C9D370A">Summary:</h2>
+<div class="outline-text-2" id="text-orgda56632">
 <p>
 Gemini CLI supports project-specific Model Context Protocol (MCP) server protocol,
 I've recently setup erlang-mcp.  This document explains how to use erlmcp to aid in the
@@ -71,9 +71,9 @@ development of your erlang code, not as an mcp tool for other mean.
 </p>
 </div>
 </div>
-<div id="outline-container-org6dbf713" class="outline-2">
-<h2 id="org6dbf713">Introduction</h2>
-<div class="outline-text-2" id="text-org6dbf713">
+<div id="outline-container-ID-1A3C7246-C1C6-43B8-AD82-5721BA52AF74" class="outline-2">
+<h2 id="ID-1A3C7246-C1C6-43B8-AD82-5721BA52AF74">Introduction</h2>
+<div class="outline-text-2" id="text-org0bb0f4b">
 <p>
 MCP's are the new hot thing for AI to interoperate with tooling running on either local or remote systems.
 </p>
@@ -84,17 +84,17 @@ MCP's which allow the AI to verify its beliefs, executing with a real system imm
 and hallucionations earlier in the progress, saving time and money.
 </p>
 </div>
-<div id="outline-container-orgf1b6705" class="outline-3">
-<h3 id="orgf1b6705">Projects and System wide.</h3>
-<div class="outline-text-3" id="text-orgf1b6705">
+<div id="outline-container-ID-9227A4A6-878E-457C-9DD7-C53D1734B3CD" class="outline-3">
+<h3 id="ID-9227A4A6-878E-457C-9DD7-C53D1734B3CD">Projects and System wide.</h3>
+<div class="outline-text-3" id="text-org55cb32a">
 <p>
 Gemini allows for MCP's to exist ia a 'per project' or 'system wide', This entry focuses on the 'per project'
 option,
 </p>
 </div>
-<div id="outline-container-org462ddf4" class="outline-4">
-<h4 id="org462ddf4">Project setup:</h4>
-<div class="outline-text-4" id="text-org462ddf4">
+<div id="outline-container-ID-F3BF9686-C5B7-4684-9BDE-B68CE69F26A1" class="outline-4">
+<h4 id="ID-F3BF9686-C5B7-4684-9BDE-B68CE69F26A1">Project setup:</h4>
+<div class="outline-text-4" id="text-org60f70b1">
 <p>
 As you would want to use MCP to write your erlang.
 </p>
@@ -107,9 +107,9 @@ As you would want to use MCP to write your erlang.
 </div>
 </div>
 </div>
-<div id="outline-container-org855f630" class="outline-4">
-<h4 id="org855f630">Per Project</h4>
-<div class="outline-text-4" id="text-org855f630">
+<div id="outline-container-ID-790F7808-A970-4554-A242-84FC3B240245" class="outline-4">
+<h4 id="ID-790F7808-A970-4554-A242-84FC3B240245">Per Project</h4>
+<div class="outline-text-4" id="text-orgf5a29b6">
 <p>
 Create the .gemini directory: In the root directory of your project.
 </p>
@@ -170,9 +170,9 @@ up your requirements within the erlang code itself.
 </div>
 </div>
 </div>
-<div id="outline-container-org2431729" class="outline-3">
-<h3 id="org2431729">Wrapping MCP in shell script.</h3>
-<div class="outline-text-3" id="text-org2431729">
+<div id="outline-container-ID-7062FAA2-262C-42CB-83DA-4AD9B4B0246B" class="outline-3">
+<h3 id="ID-7062FAA2-262C-42CB-83DA-4AD9B4B0246B">Wrapping MCP in shell script.</h3>
+<div class="outline-text-3" id="text-org0527b01">
 <p>
 If you have a lot of setup to do around your project, it might be worthwhile wrapping your MCP in a shell script.
 </p>
@@ -191,9 +191,9 @@ rebar3 as simple shell --eval 'code:load_file(simple_server_stdio), simple_serve
 </div>
 </div>
 </div>
-<div id="outline-container-org41cafca" class="outline-2">
-<h2 id="org41cafca">Conclusion</h2>
-<div class="outline-text-2" id="text-org41cafca">
+<div id="outline-container-ID-41860084-FE12-42DE-B529-A30E12F48FDC" class="outline-2">
+<h2 id="ID-41860084-FE12-42DE-B529-A30E12F48FDC">Conclusion</h2>
+<div class="outline-text-2" id="text-orgb3155f1">
 <p>
 You likely already have  of it or you wouldn't have come to this blog, I've given up trying to figure
 out why google wont index this, maybe it'll do it after I've already passed away.  At the time of writing
@@ -201,9 +201,9 @@ I can't find anything I've written on google.
 </p>
 </div>
 </div>
-<div id="outline-container-org67fc2f3" class="outline-2">
-<h2 id="org67fc2f3">Resources:</h2>
-<div class="outline-text-2" id="text-org67fc2f3">
+<div id="outline-container-ID-7BF418D6-1C1E-46A3-8B04-BC9B8795D965" class="outline-2">
+<h2 id="ID-7BF418D6-1C1E-46A3-8B04-BC9B8795D965">Resources:</h2>
+<div class="outline-text-2" id="text-org51c515c">
 </div>
 </div>
 </div>

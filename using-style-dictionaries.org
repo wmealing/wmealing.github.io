@@ -1,10 +1,10 @@
-#+TITLE: Using "style-dictionary" from Clojure.
+#+TITLE: Using Style Dictionary design tokens from Clojure
+#+DESCRIPTION: Consuming Style Dictionary design tokens from Clojure so styles are defined once and shared across platforms.
 #+FILETAGS: :tooling:clojure:
 
 #+OPTIONS: ^:nil num:nil toc:nil date:nil author:nil html-postamble:nil
 #+SETUPFILE: "./setupfile.org"
 #+INCLUDE: "navbar.html" export html
-#+HTML_HEAD: <meta name="description" content="using design tokens from Clojure" />
 
 * Summary:
 :PROPERTIES:

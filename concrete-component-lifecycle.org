@@ -1,11 +1,10 @@
-#+TITLE: CONCRETE 009: Component Lifecycles and Repeating Templates
-#+HTML_HEAD: <meta name="description" content="Giving <:component> a persistent identity, a mount/2 hook, and a real loop construct to render lists of them" />
+#+TITLE: Component lifecycles and repeating templates — Concrete 009
+#+DESCRIPTION: Giving <:component> a persistent identity, a mount/2 hook, and a real loop construct to render lists of them
 #+FILETAGS: :systems:erlang:concrete:
 
 #+OPTIONS: ^:nil num:nil toc:nil date:nil author:nil html-postamble:nil
 #+SETUPFILE: "./setupfile.org"
 #+INCLUDE: "navbar.html" export html
-#+HTML_HEAD: <meta name="description" content="Giving <:component> a persistent identity, a mount/2 hook, and a real loop construct to render lists of them" />
 
 * Summary:
 :PROPERTIES:

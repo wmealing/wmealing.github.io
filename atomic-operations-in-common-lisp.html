@@ -3,22 +3,22 @@
 "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
-<!-- 2026-08-25 Tue 23:56 -->
+<!-- 2026-12-04 Fri 02:19 -->
 <meta http-equiv="Content-Type" content="text/html;charset=utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Atomic operations in common lisp</title>
+<title>Atomic operations in Common Lisp</title>
+<meta name="description" content="Using a Clojure-style atom in Common Lisp for concurrency control without mutexes, inspired by Data-Oriented Programming." />
 <meta name="generator" content="Org Mode" />
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 <meta http-equiv="Content-Security-Policy" content="style-src-elem 'self' https://wmealing.bluegum.systems;">
 <link rel="stylesheet" href="index.css">
 <meta name="author" content="Wade Mealing" />
-<meta name="description" content="Using atomic operations in common lisp." />
 <link rel="canonical" href="https://wmealing.bluegum.systems/atomic-operations-in-common-lisp.html" />
 </head>
 <body>
 <div id="content" class="content">
-<h1 class="title">Atomic operations in common lisp</h1>
+<h1 class="title">Atomic operations in Common Lisp</h1>
 <nav class="navbar-custom">
     <div class="navbar-container">
         <div class="navbar-brand">
@@ -61,6 +61,8 @@
         </div>
     </div>
 </nav>
+
+
 <p>
 Summary: An example of how to use a clojure style "atom" in common lisp for concurrency control.
 </p>
@@ -181,9 +183,9 @@ This documention was confusing for me.  I think what they meant to say is.
 whose CAR is one of the following:
 </code></pre>
 </div>
-<div id="outline-container-orgc6bda2d" class="outline-2">
-<h2 id="orgc6bda2d">Non threaded example</h2>
-<div class="outline-text-2" id="text-orgc6bda2d">
+<div id="outline-container-ID-125DE240-1EF7-40EE-A654-4705A0D5E64D" class="outline-2">
+<h2 id="ID-125DE240-1EF7-40EE-A654-4705A0D5E64D">Non threaded example</h2>
+<div class="outline-text-2" id="text-org4d7bb3b">
 <p>
 Putting that knowledge into work, we can start by making a single-threaded / single process
 demonstration that mutates the list in place.
@@ -239,9 +241,9 @@ contending it may be run many times.
 </p>
 </div>
 </div>
-<div id="outline-container-org29c5d59" class="outline-2">
-<h2 id="org29c5d59">Multi-threaded example.</h2>
-<div class="outline-text-2" id="text-org29c5d59">
+<div id="outline-container-ID-7D7455E7-1800-45CD-9C83-02318F8AA0EC" class="outline-2">
+<h2 id="ID-7D7455E7-1800-45CD-9C83-02318F8AA0EC">Multi-threaded example.</h2>
+<div class="outline-text-2" id="text-orgc749061">
 <p>
 Lets now make a multi-threaded example,  We're going to cheat a little and create a harmless side effect
 of printing to the screen so that we can visualize each time the pure function is run.
@@ -363,9 +365,9 @@ I'll update this post if I find any more information, but I'm pleasently surpris
 </p>
 </div>
 </div>
-<div id="outline-container-orgfc641c9" class="outline-2">
-<h2 id="orgfc641c9">Resources:</h2>
-<div class="outline-text-2" id="text-orgfc641c9">
+<div id="outline-container-ID-7E1665E9-3E41-4ED6-8AA9-38CD3A7D52DE" class="outline-2">
+<h2 id="ID-7E1665E9-3E41-4ED6-8AA9-38CD3A7D52DE">Resources:</h2>
+<div class="outline-text-2" id="text-org169cd7f">
 </div>
 </div>
 </div>

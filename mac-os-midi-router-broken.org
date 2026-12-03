@@ -1,9 +1,9 @@
-#+TITLE: Mac OS X Sonoma midi router is broken.
+#+TITLE: MIDI routing on macOS Sonoma is broken
+#+DESCRIPTION: Connecting a USB MIDI keyboard (Arturia MiniLab 3) to a Teenage Engineering KO II through a Mac, and the MIDI router that actually works.
 
 #+OPTIONS: ^:nil num:nil toc:nil date:nil author:nil html-postamble:nil
 #+SETUPFILE: "./setupfile.org"
 #+INCLUDE: "navbar.html" export html
-#+HTML_HEAD: <meta name="description" content="Actual midi routing in osx." />
 
 * Summary:
 :PROPERTIES:

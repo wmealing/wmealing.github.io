@@ -1,7 +1,8 @@
-#+TITLE: Subcategory: Midi
+#+TITLE: MIDI posts
+#+DESCRIPTION: Articles by Wade Mealing about MIDI.
 #+SETUPFILE: "./setupfile.org"
 #+INCLUDE: "navbar.html" export html
 
 * Posts tagged with midi
 
-- [[file:KO2-EP-133-midi-sysex-messages.html][Decoding the KO2 Sysex messages.]]
+- [[file:KO2-EP-133-midi-sysex-messages.html][Decoding Teenage Engineering EP-133 KO II SysEx messages]]

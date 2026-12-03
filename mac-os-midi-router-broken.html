@@ -3,22 +3,22 @@
 "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
-<!-- 2026-08-25 Tue 23:57 -->
+<!-- 2026-12-04 Fri 02:20 -->
 <meta http-equiv="Content-Type" content="text/html;charset=utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Mac OS X Sonoma midi router is broken.</title>
+<title>MIDI routing on macOS Sonoma is broken</title>
+<meta name="description" content="Connecting a USB MIDI keyboard (Arturia MiniLab 3) to a Teenage Engineering KO II through a Mac, and the MIDI router that actually works." />
 <meta name="generator" content="Org Mode" />
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 <meta http-equiv="Content-Security-Policy" content="style-src-elem 'self' https://wmealing.bluegum.systems;">
 <link rel="stylesheet" href="index.css">
 <meta name="author" content="Wade Mealing" />
-<meta name="description" content="Actual midi routing in osx." />
 <link rel="canonical" href="https://wmealing.bluegum.systems/mac-os-midi-router-broken.html" />
 </head>
 <body>
 <div id="content" class="content">
-<h1 class="title">Mac OS X Sonoma midi router is broken.</h1>
+<h1 class="title">MIDI routing on macOS Sonoma is broken</h1>
 <nav class="navbar-custom">
     <div class="navbar-container">
         <div class="navbar-brand">
@@ -61,18 +61,18 @@
         </div>
     </div>
 </nav>
-<div id="outline-container-org96b492f" class="outline-2">
-<h2 id="org96b492f">Summary:</h2>
-<div class="outline-text-2" id="text-org96b492f">
+<div id="outline-container-ID-14241851-EE88-4C2D-B310-379309E2CCAF" class="outline-2">
+<h2 id="ID-14241851-EE88-4C2D-B310-379309E2CCAF">Summary:</h2>
+<div class="outline-text-2" id="text-orge4623d4">
 <p>
 How to connect a USB midi keyboard (Minilab3) to a synthesizer (KO2) using
 a USB MIDI host.
 </p>
 </div>
 </div>
-<div id="outline-container-orgff4b182" class="outline-2">
-<h2 id="orgff4b182">Introduction</h2>
-<div class="outline-text-2" id="text-orgff4b182">
+<div id="outline-container-ID-37935D01-DF04-4BCD-A890-709AC4E66E77" class="outline-2">
+<h2 id="ID-37935D01-DF04-4BCD-A890-709AC4E66E77">Introduction</h2>
+<div class="outline-text-2" id="text-orgd163fa5">
 <p>
 I believed there should be a method of connecting two digital musical instruments
 together via USB.  This shouldn't be too much to ask.  The Musical Instrument
@@ -94,18 +94,18 @@ technology.  A USB Midi standard happened, and that brings you to my recent
 two purchases:
 </p>
 </div>
-<div id="outline-container-org82e1976" class="outline-3">
-<h3 id="org82e1976">ARTURIA Minilab 3</h3>
-<div class="outline-text-3" id="text-org82e1976">
+<div id="outline-container-ID-6D146A2B-7805-48B0-9D18-061AD3EA1155" class="outline-3">
+<h3 id="ID-6D146A2B-7805-48B0-9D18-061AD3EA1155">ARTURIA Minilab 3</h3>
+<div class="outline-text-3" id="text-orgf7d59f5">
 <p>
 A compact MIDI controller known for its versatility and tactile feel, offering
 an array of pads, knobs, and keys for expressive performance.
 </p>
 </div>
 </div>
-<div id="outline-container-org80619f3" class="outline-3">
-<h3 id="org80619f3">KO2 Sampler Composer</h3>
-<div class="outline-text-3" id="text-org80619f3">
+<div id="outline-container-ID-FD3C8F0D-37F0-4586-B237-69AE33C46DBD" class="outline-3">
+<h3 id="ID-FD3C8F0D-37F0-4586-B237-69AE33C46DBD">KO2 Sampler Composer</h3>
+<div class="outline-text-3" id="text-org580271d">
 <p>
 A powerful sampler and composer, capable of transforming MIDI input into
 rich, textured soundscapes and melodies.  Its the new kid on the block.
@@ -152,7 +152,7 @@ Below is an example of the routing that I had expected to work (IT DOES NOT).
 </p>
 
 
-<div id="orgc721476" class="figure">
+<div id="figure1:not-working" class="figure">
 <p><img src="./images/apple-midi-studio-routing-broken.png" alt="apple-midi-studio-routing-broken.png" width="800px" />
 </p>
 <p><span class="figure-number">Figure 1: </span>Broken midi studio in osx.</p>
@@ -171,9 +171,9 @@ software companies in the world.  However I assure you that it appears that it d
 </div>
 </div>
 </div>
-<div id="outline-container-orgf8fd922" class="outline-2">
-<h2 id="orgf8fd922">What to do ?</h2>
-<div class="outline-text-2" id="text-orgf8fd922">
+<div id="outline-container-ID-B7701E22-AD18-4EB2-9F42-21433C3E4AB4" class="outline-2">
+<h2 id="ID-B7701E22-AD18-4EB2-9F42-21433C3E4AB4">What to do ?</h2>
+<div class="outline-text-2" id="text-orgb8b6a8d">
 <p>
 I was told that there was some software that may help.  It was spoken about in hushed tones.
 The software was named "MIDI PATCHBAY",  Which sounds like exactly what I needed.  I had an
@@ -214,7 +214,7 @@ You can add a route with the button named "Add New Route". Check out this beauti
 </p>
 
 
-<div id="org471a954" class="figure">
+<div id="figure2:midi-router-working" class="figure">
 <p><img src="./images/midi-router.png" alt="midi-router.png" width="800px" />
 </p>
 <p><span class="figure-number">Figure 2: </span>Working application to route midi.</p>
@@ -231,18 +231,18 @@ the midi events are sent through to the KO2 and it works.
 </p>
 </div>
 </div>
-<div id="outline-container-orgb3ef035" class="outline-2">
-<h2 id="orgb3ef035">Conclusion</h2>
-<div class="outline-text-2" id="text-orgb3ef035">
+<div id="outline-container-ID-9C45D55A-7ADB-460B-995B-2B841F379265" class="outline-2">
+<h2 id="ID-9C45D55A-7ADB-460B-995B-2B841F379265">Conclusion</h2>
+<div class="outline-text-2" id="text-org7b1e541">
 <p>
 Apple OSX midi configuration software is likely broken, I found "Midi router" that seems to route midi
 messages.  It works great.
 </p>
 </div>
 </div>
-<div id="outline-container-org2fee29c" class="outline-2">
-<h2 id="org2fee29c">Resources:</h2>
-<div class="outline-text-2" id="text-org2fee29c">
+<div id="outline-container-ID-169D157B-242B-4948-85DC-1D4E8719D2F3" class="outline-2">
+<h2 id="ID-169D157B-242B-4948-85DC-1D4E8719D2F3">Resources:</h2>
+<div class="outline-text-2" id="text-orge8b24f6">
 <p>
 <a href="https://github.com/yaros-eu/midi_router/tree/master">Midi Router</a>
 </p>

@@ -1,11 +1,11 @@
 
-#+TITLE: Parallel EUnit Testing
+#+TITLE: Running Erlang EUnit tests in parallel
+#+DESCRIPTION: How to run EUnit tests in parallel, either per test group in the test code or globally through build tool configuration.
 #+FILETAGS: :tooling:erlang:
 
 #+OPTIONS: ^:nil num:nil toc:nil date:nil author:nil html-postamble:nil
 #+SETUPFILE: "./setupfile.org"
 #+INCLUDE: "navbar.html" export html
-#+HTML_HEAD: <meta name="description" content="Wade Mealings documentation" />
 
 * Summary:
 :PROPERTIES:

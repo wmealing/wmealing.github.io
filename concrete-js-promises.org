@@ -1,11 +1,10 @@
-#+TITLE: CONCRETE 006: Catching JavaScript Promises.
-#+HTML_HEAD: <meta name="description" content="Awaiting a JavaScript Promise from Erlang, through a real process" />
+#+TITLE: Awaiting JavaScript Promises from Erlang — Concrete 006
+#+DESCRIPTION: Awaiting a JavaScript Promise from Erlang, through a real process
 #+FILETAGS: :systems:erlang:concrete:
 
 #+OPTIONS: ^:nil num:nil toc:nil date:nil author:nil html-postamble:nil
 #+SETUPFILE: "./setupfile.org"
 #+INCLUDE: "navbar.html" export html
-#+HTML_HEAD: <meta name="description" content="Awaiting a JavaScript Promise from Erlang, through a real process" />
 
 * Summary:
 :PROPERTIES:

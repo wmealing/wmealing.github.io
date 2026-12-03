@@ -1,7 +1,8 @@
-#+TITLE: Subcategory: CI/CD
+#+TITLE: CI/CD posts
+#+DESCRIPTION: Articles by Wade Mealing about CI/CD.
 #+SETUPFILE: "./setupfile.org"
 #+INCLUDE: "navbar.html" export html
 
 * Posts tagged with cicd
 
-- [[file:lfe-github-actions.html][Github actions (CI/CD) for LFE.]]
+- [[file:lfe-github-actions.html][GitHub Actions CI/CD for Lisp Flavored Erlang (LFE)]]

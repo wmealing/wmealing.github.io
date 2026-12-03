@@ -3,23 +3,22 @@
 "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
-<!-- 2026-08-25 Tue 23:57 -->
+<!-- 2026-12-04 Fri 02:19 -->
 <meta http-equiv="Content-Type" content="text/html;charset=utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>CONCRETE 004: Inside the .slab Parser.</title>
-<meta name="generator" content="Org Mode" />
+<title>Inside the .slab template parser — Concrete 004</title>
 <meta name="description" content="How a .slab template becomes HTML" />
+<meta name="generator" content="Org Mode" />
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 <meta http-equiv="Content-Security-Policy" content="style-src-elem 'self' https://wmealing.bluegum.systems;">
 <link rel="stylesheet" href="index.css">
 <meta name="author" content="Wade Mealing" />
-<meta name="description" content="How a .slab template becomes HTML" />
 <link rel="canonical" href="https://wmealing.bluegum.systems/concrete-templates.html" />
 </head>
 <body>
 <div id="content" class="content">
-<h1 class="title">CONCRETE 004: Inside the .slab Parser.</h1>
+<h1 class="title">Inside the .slab template parser — Concrete 004</h1>
 <nav class="navbar-custom">
     <div class="navbar-container">
         <div class="navbar-brand">
@@ -62,9 +61,9 @@
         </div>
     </div>
 </nav>
-<div id="outline-container-org749bca4" class="outline-2">
-<h2 id="org749bca4">Summary:</h2>
-<div class="outline-text-2" id="text-org749bca4">
+<div id="outline-container-ID-AF975281-1FCF-4E46-8FE1-154268715716" class="outline-2">
+<h2 id="ID-AF975281-1FCF-4E46-8FE1-154268715716">Summary:</h2>
+<div class="outline-text-2" id="text-orga189d70">
 <p>
 <a href="./concrete-pages.html">Concrete 003</a> traced a request from a URL to <code>concrete_renderer:render_page/2</code>. This post opens up the piece that
 call leans on: <code>concrete_template_parser</code>, the module that turns a <code>.slab</code> file into a tree of nodes, and
@@ -72,9 +71,9 @@ call leans on: <code>concrete_template_parser</code>, the module that turns a <c
 </p>
 </div>
 </div>
-<div id="outline-container-orgde20b8d" class="outline-2">
-<h2 id="orgde20b8d">Four Kinds of Nodes</h2>
-<div class="outline-text-2" id="text-orgde20b8d">
+<div id="outline-container-ID-935DBC8D-3AB3-4B89-A3AF-784221BA3F13" class="outline-2">
+<h2 id="ID-935DBC8D-3AB3-4B89-A3AF-784221BA3F13">Four Kinds of Nodes</h2>
+<div class="outline-text-2" id="text-org7803d19">
 <p>
 The parser turns a template into a list of four node shapes.
 </p>
@@ -92,9 +91,9 @@ Every <code>.slab</code> file becomes a list built out of these four shapes. Not
 </p>
 </div>
 </div>
-<div id="outline-container-org415a8e4" class="outline-2">
-<h2 id="org415a8e4">A Parser Without a Separate Lexer</h2>
-<div class="outline-text-2" id="text-org415a8e4">
+<div id="outline-container-ID-627A5536-11B9-432E-A2C2-14D0009CFCF5" class="outline-2">
+<h2 id="ID-627A5536-11B9-432E-A2C2-14D0009CFCF5">A Parser Without a Separate Lexer</h2>
+<div class="outline-text-2" id="text-orga5d9b1d">
 <p>
 <code>The concrete_template_parser</code> does not build a token list first and walk it later. It reads the input character
 by character, in one pass, as a plain Erlang string.
@@ -137,9 +136,9 @@ I might address this later, but this is how it works right now.
 </p>
 </div>
 </div>
-<div id="outline-container-orgf9a44b9" class="outline-2">
-<h2 id="orgf9a44b9">Attributes: Three Shapes</h2>
-<div class="outline-text-2" id="text-orgf9a44b9">
+<div id="outline-container-ID-AA0F9A59-446C-4A68-9EA6-4EC7B2AC331A" class="outline-2">
+<h2 id="ID-AA0F9A59-446C-4A68-9EA6-4EC7B2AC331A">Attributes: Three Shapes</h2>
+<div class="outline-text-2" id="text-org48e5361">
 <p>
 An attribute inside a tag takes one of three shapes.
 </p>
@@ -158,9 +157,9 @@ in any order.
 </p>
 </div>
 </div>
-<div id="outline-container-orgf951a92" class="outline-2">
-<h2 id="orgf951a92">The @name Trick</h2>
-<div class="outline-text-2" id="text-orgf951a92">
+<div id="outline-container-ID-BB34EBA0-D01A-4DD2-959A-1FC7B7E6CF78" class="outline-2">
+<h2 id="ID-BB34EBA0-D01A-4DD2-959A-1FC7B7E6CF78">The @name Trick</h2>
+<div class="outline-text-2" id="text-orga0b9ed4">
 <p>
 <code>{@count}</code> is not special syntax on its own. Before the text inside the braces reaches the
 Erlang parser, one line of code rewrites it.
@@ -188,9 +187,9 @@ rewritten too. Write <code>{&lt;&lt;"@count"&gt;&gt;}</code> carefully, or avoid
 </p>
 </div>
 </div>
-<div id="outline-container-org7ecbd83" class="outline-2">
-<h2 id="org7ecbd83">Expressions Keep Their Brace Depth</h2>
-<div class="outline-text-2" id="text-org7ecbd83">
+<div id="outline-container-ID-3EA278B8-434E-4415-AE94-98191CAD56E6" class="outline-2">
+<h2 id="ID-3EA278B8-434E-4415-AE94-98191CAD56E6">Expressions Keep Their Brace Depth</h2>
+<div class="outline-text-2" id="text-org26b76a0">
 <p>
 An expression inside <code>{...}</code> can itself contain braces, for a map or a nested call.
 <code>{maps:get(count, #{a =&gt; 1})}</code> is valid. The parser tracks brace depth while it reads, and
@@ -215,9 +214,9 @@ and every <code>}</code> after it lowers the depth back down, until the matching
 </p>
 </div>
 </div>
-<div id="outline-container-org387f841" class="outline-2">
-<h2 id="org387f841">Components Must Be Self-Closing</h2>
-<div class="outline-text-2" id="text-org387f841">
+<div id="outline-container-ID-6B044785-8F7F-49E5-987D-4AAF87D83F07" class="outline-2">
+<h2 id="ID-6B044785-8F7F-49E5-987D-4AAF87D83F07">Components Must Be Self-Closing</h2>
+<div class="outline-text-2" id="text-org4be4494">
 <div class="org-src-container">
 <pre class="src src-html"><code>&lt;:component module={counter_page} initial_value={5} /&gt;
 </code></pre>
@@ -232,9 +231,9 @@ not an element with a <code>module</code> attribute.
 </p>
 </div>
 </div>
-<div id="outline-container-org0e67f1e" class="outline-2">
-<h2 id="org0e67f1e">From Nodes to HTML</h2>
-<div class="outline-text-2" id="text-org0e67f1e">
+<div id="outline-container-ID-37AC4DFA-EBA4-4A53-AAE1-2BA35886359A" class="outline-2">
+<h2 id="ID-37AC4DFA-EBA4-4A53-AAE1-2BA35886359A">From Nodes to HTML</h2>
+<div class="outline-text-2" id="text-orga7ee3b7">
 <p>
 Parsing only builds the tree. <code>concrete_renderer</code> walks it.
 </p>
@@ -268,9 +267,9 @@ tag at all.
 </p>
 </div>
 </div>
-<div id="outline-container-orga9ee602" class="outline-2">
-<h2 id="orga9ee602">Try It Yourself</h2>
-<div class="outline-text-2" id="text-orga9ee602">
+<div id="outline-container-ID-B916130A-5D32-4391-BB89-319CC9BDB617" class="outline-2">
+<h2 id="ID-B916130A-5D32-4391-BB89-319CC9BDB617">Try It Yourself</h2>
+<div class="outline-text-2" id="text-org39b43af">
 <p>
 The project's test suite for this parser is <code>template_parser_SUITE</code>. A fixture template close to
 this post's examples already exists in the repository:
@@ -288,9 +287,9 @@ structure stick better than reading about it does.
 </p>
 </div>
 </div>
-<div id="outline-container-org0eb73a6" class="outline-2">
-<h2 id="org0eb73a6">One Thing This Post Did Not Cover</h2>
-<div class="outline-text-2" id="text-org0eb73a6">
+<div id="outline-container-ID-D5CBFD2B-30AF-4EAC-80B5-731AFC37A770" class="outline-2">
+<h2 id="ID-D5CBFD2B-30AF-4EAC-80B5-731AFC37A770">One Thing This Post Did Not Cover</h2>
+<div class="outline-text-2" id="text-orga9b4f40">
 <p>
 The same parsed tree also feeds a second path: <code>compile_render_fun/1</code> turns it into IR, for a
 <code>render/1</code> function that runs in the browser instead of on the server. That path calls into
@@ -299,9 +298,9 @@ its output into JavaScript, are their own posts, coming later in this series.
 </p>
 </div>
 </div>
-<div id="outline-container-orgcf76d01" class="outline-2">
-<h2 id="orgcf76d01">What Comes Next</h2>
-<div class="outline-text-2" id="text-orgcf76d01">
+<div id="outline-container-ID-81ABEAAC-60BB-4234-B798-8AFBD999C864" class="outline-2">
+<h2 id="ID-81ABEAAC-60BB-4234-B798-8AFBD999C864">What Comes Next</h2>
+<div class="outline-text-2" id="text-orgf056278">
 <p>
 This post covered how a <code>.slab</code> file becomes a tree, and how that tree becomes HTML on the server.
 The next post steps away from templates entirely: how compiled Erlang calls into an already-loaded
@@ -309,9 +308,9 @@ JavaScript library, like three.js, with almost no help from the compiler at all.
 </p>
 </div>
 </div>
-<div id="outline-container-org9b7bb93" class="outline-2">
-<h2 id="org9b7bb93">Resources:</h2>
-<div class="outline-text-2" id="text-org9b7bb93">
+<div id="outline-container-ID-52DF0CF0-AC24-40D1-9177-C0F10E1B836C" class="outline-2">
+<h2 id="ID-52DF0CF0-AC24-40D1-9177-C0F10E1B836C">Resources:</h2>
+<div class="outline-text-2" id="text-orgff2fbca">
 <p>
 <a href="https://github.com/wmealing/concrete">https://github.com/wmealing/concrete</a>
 </p>

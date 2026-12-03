@@ -1,9 +1,9 @@
-#+TITLE: Atomic operations in common lisp
+#+TITLE: Atomic operations in Common Lisp
+#+DESCRIPTION: Using a Clojure-style atom in Common Lisp for concurrency control without mutexes, inspired by Data-Oriented Programming.
 #+FILETAGS: :systems:lisp:
 #+OPTIONS: ^:nil num:nil toc:nil date:nil author:nil html-postamble:nil
 #+SETUPFILE: "./setupfile.org"
 #+INCLUDE: "navbar.html" export html
-#+HTML_HEAD: <meta name="description" content="Using atomic operations in common lisp." />
 
 
 Summary: An example of how to use a clojure style "atom" in common lisp for concurrency control.

@@ -3,23 +3,22 @@
 "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
-<!-- 2026-08-25 Tue 23:57 -->
+<!-- 2026-12-04 Fri 02:19 -->
 <meta http-equiv="Content-Type" content="text/html;charset=utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>CONCRETE 001: An introduction.</title>
-<meta name="generator" content="Org Mode" />
+<title>Concrete: compiling Erlang to JavaScript — Concrete 001</title>
 <meta name="description" content="Introduction to Concrete, a pure-Erlang port of Hologram" />
+<meta name="generator" content="Org Mode" />
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 <meta http-equiv="Content-Security-Policy" content="style-src-elem 'self' https://wmealing.bluegum.systems;">
 <link rel="stylesheet" href="index.css">
 <meta name="author" content="Wade Mealing" />
-<meta name="description" content="Introduction to Concrete, a pure-Erlang port of Hologram" />
 <link rel="canonical" href="https://wmealing.bluegum.systems/concrete-intro.html" />
 </head>
 <body>
 <div id="content" class="content">
-<h1 class="title">CONCRETE 001: An introduction.</h1>
+<h1 class="title">Concrete: compiling Erlang to JavaScript — Concrete 001</h1>
 <nav class="navbar-custom">
     <div class="navbar-container">
         <div class="navbar-brand">
@@ -62,17 +61,17 @@
         </div>
     </div>
 </nav>
-<div id="outline-container-orgcd659d5" class="outline-2">
-<h2 id="orgcd659d5">Summary:</h2>
-<div class="outline-text-2" id="text-orgcd659d5">
+<div id="outline-container-ID-BB1053BE-C2D6-428C-8232-F7A67836296C" class="outline-2">
+<h2 id="ID-BB1053BE-C2D6-428C-8232-F7A67836296C">Summary:</h2>
+<div class="outline-text-2" id="text-orgb699310">
 <p>
 I am building <a href="https://github.com/wmealing/concrete">Concrete</a>, a full-stack web framework for Erlang. Concrete compiles Erlang code to a JavaScript bundle at build time. A browser runtime then runs that bundle. Concrete does not use Elixir. Concrete does not use a JavaScript framework. This post explains the goal of Concrete and shows the basic shape of a component.
 </p>
 </div>
 </div>
-<div id="outline-container-org50017e2" class="outline-2">
-<h2 id="org50017e2">Why I Started This Project</h2>
-<div class="outline-text-2" id="text-org50017e2">
+<div id="outline-container-ID-6EAC6BE8-00FD-46A2-B904-4FDBEB4E5417" class="outline-2">
+<h2 id="ID-6EAC6BE8-00FD-46A2-B904-4FDBEB4E5417">Why I Started This Project</h2>
+<div class="outline-text-2" id="text-org347aa36">
 <p>
 I write Erlang for most of my work. I like Erlang for its process model and its fault tolerance. I do not like the standard split between a backend language and a frontend language. That split forces mee to write business logic twice: once on the server, once in JavaScript.
 </p>
@@ -95,9 +94,9 @@ only Erlang and a rebar3 build plugin.
 </p>
 </div>
 </div>
-<div id="outline-container-org3f18cae" class="outline-2">
-<h2 id="org3f18cae">The Basic Idea</h2>
-<div class="outline-text-2" id="text-org3f18cae">
+<div id="outline-container-ID-2112DA9E-F932-4D11-81E2-F0AA3A61CD57" class="outline-2">
+<h2 id="ID-2112DA9E-F932-4D11-81E2-F0AA3A61CD57">The Basic Idea</h2>
+<div class="outline-text-2" id="text-orgd00a72d">
 <p>
 Concrete works in two stages.
 </p>
@@ -142,9 +141,9 @@ Encoder      Call graph / dead-code removal
 </div>
 </div>
 </div>
-<div id="outline-container-orgdf64ffb" class="outline-2">
-<h2 id="orgdf64ffb">A Component in Concrete</h2>
-<div class="outline-text-2" id="text-orgdf64ffb">
+<div id="outline-container-ID-6CBED5CA-C9CF-4407-B7C1-B0823C3E4BAF" class="outline-2">
+<h2 id="ID-6CBED5CA-C9CF-4407-B7C1-B0823C3E4BAF">A Component in Concrete</h2>
+<div class="outline-text-2" id="text-org021d167">
 <p>
 A Concrete component is an Erlang module. The module implements the <code>concrete_component</code> <a href="https://metajack.im/2008/10/29/custom-behaviors-in-erlang/">behavior</a>. The behavior ensures each component defines three functions: <code>init/2</code> sets the starting state, <code>action/3</code> handles an event from the browser, and <code>template/0</code> names the <code>.slab</code> template file for the component.
 </p>
@@ -193,9 +192,9 @@ The build plugin compiles <code>counter.erl</code> to JavaScript. A user opens t
 </p>
 </div>
 </div>
-<div id="outline-container-orgcecaf69" class="outline-2">
-<h2 id="orgcecaf69">One Rule to Remember Now</h2>
-<div class="outline-text-2" id="text-orgcecaf69">
+<div id="outline-container-ID-EC6A7404-367E-4CB3-B2D6-CBE152CAC576" class="outline-2">
+<h2 id="ID-EC6A7404-367E-4CB3-B2D6-CBE152CAC576">One Rule to Remember Now</h2>
+<div class="outline-text-2" id="text-org62d9c10">
 <p>
 Write binaries for text in component code. Do not write plain strings.
 </p>
@@ -213,9 +212,9 @@ I will explain the reason for this rule in a later post about the wire format be
 </p>
 </div>
 </div>
-<div id="outline-container-orgf8360bb" class="outline-2">
-<h2 id="orgf8360bb">What Comes Next</h2>
-<div class="outline-text-2" id="text-orgf8360bb">
+<div id="outline-container-ID-CD34B17D-C11E-4BC9-86CC-A53184952510" class="outline-2">
+<h2 id="ID-CD34B17D-C11E-4BC9-86CC-A53184952510">What Comes Next</h2>
+<div class="outline-text-2" id="text-orgb3c044b">
 <p>
 This post gave a short view of Concrete. Later posts will cover each part in more detail:
 </p>
@@ -238,9 +237,9 @@ built yet. I will note the current state of each part as I write about it.
 </p>
 </div>
 </div>
-<div id="outline-container-org0b52027" class="outline-2">
-<h2 id="org0b52027">Resources:</h2>
-<div class="outline-text-2" id="text-org0b52027">
+<div id="outline-container-ID-B68C211C-B250-4643-821B-ADC57047BD18" class="outline-2">
+<h2 id="ID-B68C211C-B250-4643-821B-ADC57047BD18">Resources:</h2>
+<div class="outline-text-2" id="text-org6f4705e">
 <p>
 <a href="https://github.com/wmealing/concrete">https://github.com/wmealing/concrete</a>
 </p>

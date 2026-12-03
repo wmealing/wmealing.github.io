@@ -3,22 +3,22 @@
 "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
-<!-- 2026-08-25 Tue 23:57 -->
+<!-- 2026-12-04 Fri 02:19 -->
 <meta http-equiv="Content-Type" content="text/html;charset=utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Lfe Flavored Erlang Gen Server</title>
+<title>Writing a gen_server in Lisp Flavored Erlang (LFE)</title>
+<meta name="description" content="Building a simple OTP gen_server in Lisp Flavored Erlang using test-driven development." />
 <meta name="generator" content="Org Mode" />
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 <meta http-equiv="Content-Security-Policy" content="style-src-elem 'self' https://wmealing.bluegum.systems;">
 <link rel="stylesheet" href="index.css">
 <meta name="author" content="Wade Mealing" />
-<meta name="description" content="Lisp Flavored Erlang - A gen server story" />
 <link rel="canonical" href="https://wmealing.bluegum.systems/lfe-gen-server.html" />
 </head>
 <body>
 <div id="content" class="content">
-<h1 class="title">Lfe Flavored Erlang Gen Server</h1>
+<h1 class="title">Writing a gen_server in Lisp Flavored Erlang (LFE)</h1>
 <nav class="navbar-custom">
     <div class="navbar-container">
         <div class="navbar-brand">
@@ -61,6 +61,8 @@
         </div>
     </div>
 </nav>
+
+
 <p>
 Recently I’ve spent some time learning Lfe Flavored Erlang. So far I'm really enjoying it.  I've done
 quite a bit of erlang in my past and this is how I think i could branch out into something a little more
@@ -76,9 +78,9 @@ from erlang named <a href="https://www.erlang.org/doc/man/gen_server.html">gen_s
 Think of it like a 'program skeleton'.  There are other "x-server" relatives in erlang, but gen_server is the
 mac daddy of them all.
 </p>
-<div id="outline-container-org3415e80" class="outline-3">
-<h3 id="org3415e80">What is a gen server ?</h3>
-<div class="outline-text-3" id="text-org3415e80">
+<div id="outline-container-ID-72181B2D-C3D3-4BDD-8B92-B30A335FA6D4" class="outline-3">
+<h3 id="ID-72181B2D-C3D3-4BDD-8B92-B30A335FA6D4">What is a gen server ?</h3>
+<div class="outline-text-3" id="text-org1a2c5b6">
 <p>
 A "Generic Server" is a long running process within the BEAM virtual machine that expects the developer to create callbacks to fill in specific behavior.
 </p>
@@ -120,7 +122,7 @@ your deps to use lfe 2.0.1 and plugins to use rebar3_lfe 0.4.0.  This may be fix
 that you read this, you can find the bugreport <a href="https://github.com/lfe/rebar3_lfe/issues/72">here</a>.
 </p>
 
-<pre class="example" id="orgf91e694">
+<pre class="example" id="org6fda268">
 {deps, [
     {lfe, "2.0.1"},
     {ltest, "0.13.0"}
@@ -261,7 +263,7 @@ startup code used for any gen_server.
 Now when you run the test, we can see the test fails.
 </p>
 
-<pre class="example" id="org7ebd017">
+<pre class="example" id="org423dc54">
 module: pseudobank-tests
   module 'pseudobank-tests' ....................................... [fail]
 
@@ -311,7 +313,7 @@ If it returns #(error anything), thats a good sign that the initialization proce
 Now when we run the test again:
 </p>
 
-<pre class="example" id="org0301ccf">
+<pre class="example" id="org27af0c0">
 module: pseudobank-tests
   module 'pseudobank-tests' ......................................... [ok]
 </pre>
@@ -321,9 +323,9 @@ We can see the test passes.
 </p>
 </div>
 </div>
-<div id="outline-container-org858673b" class="outline-3">
-<h3 id="org858673b">Getting the balance</h3>
-<div class="outline-text-3" id="text-org858673b">
+<div id="outline-container-ID-FAA16C58-52A6-452B-8B52-733002F8473D" class="outline-3">
+<h3 id="ID-FAA16C58-52A6-452B-8B52-733002F8473D">Getting the balance</h3>
+<div class="outline-text-3" id="text-org7ae23b6">
 <p>
 Now, lets talk about money.  Lets check to see if it starts with zero balance.
 </p>
@@ -421,7 +423,7 @@ We can see the <code>CRASH REPORT</code> in the <code>undefined function account
 when the code is looking for handle_call, which we have not created.
 </p>
 
-<pre class="example" id="org6957a09">
+<pre class="example" id="orge989fef">
 =CRASH REPORT==== 22-Oct-2022::03:37:19.059020 ===
 crasher:
   initial call: account:init/1
@@ -460,7 +462,7 @@ Words that start with an underscore, means 'we dont care about it' so in this ca
 Now when we run the tests, we can see what it is returning.
 </p>
 
-<pre class="example" id="orge4be51d">
+<pre class="example" id="org64bcf17">
 account_server_starts_with_zero_balance ......................... [fail]
 
     Assertion failure:
@@ -505,9 +507,9 @@ test to deposit money into the account.
 </p>
 </div>
 </div>
-<div id="outline-container-orgc4f828f" class="outline-3">
-<h3 id="orgc4f828f">Making a deposit.</h3>
-<div class="outline-text-3" id="text-orgc4f828f">
+<div id="outline-container-ID-BA9183A3-C571-4983-AED6-CF6FC68F701F" class="outline-3">
+<h3 id="ID-BA9183A3-C571-4983-AED6-CF6FC68F701F">Making a deposit.</h3>
+<div class="outline-text-3" id="text-org6a8427a">
 <p>
 Back in <code>pseudobank-test.lfe</code> to add a new failing test for depositing money.
 </p>
@@ -574,7 +576,7 @@ The return value from this match is the same format, we're not going to tell the
 we need to update the state in the most naive method.  Lets check the test run output:
 </p>
 
-<pre class="example" id="org3406e72">
+<pre class="example" id="org5581ca0">
 module: pseudobank-tests
   account_server_starts ............................................. [ok]
   account_server_starts_with_zero_balance ........................... [ok]
@@ -612,9 +614,9 @@ I'd say we had desposits nailed.
 </p>
 </div>
 </div>
-<div id="outline-container-org0b4a6f1" class="outline-3">
-<h3 id="org0b4a6f1">Making a withdrawal</h3>
-<div class="outline-text-3" id="text-org0b4a6f1">
+<div id="outline-container-ID-8971B295-F6F9-4B2B-BCD8-ED6E331EDE31" class="outline-3">
+<h3 id="ID-8971B295-F6F9-4B2B-BCD8-ED6E331EDE31">Making a withdrawal</h3>
+<div class="outline-text-3" id="text-orgee392e4">
 <p>
 The withdrawal is removing money from your bank account.  Like the bank accounts of old, there will need to be
 logic to ensure that your account doesn't go into the negative (The bank wouldnt want any of their fictional
@@ -703,9 +705,9 @@ we can run after the test finishes to reset the state.
 </p>
 </div>
 </div>
-<div id="outline-container-org31e403f" class="outline-3">
-<h3 id="org31e403f">Withraw Interlude: gen_server shutdown.</h3>
-<div class="outline-text-3" id="text-org31e403f">
+<div id="outline-container-ID-5092B8C3-6721-48BE-B087-79C887199C81" class="outline-3">
+<h3 id="ID-5092B8C3-6721-48BE-B087-79C887199C81">Withraw Interlude: gen_server shutdown.</h3>
+<div class="outline-text-3" id="text-org0bbb577">
 <p>
 As the LFE gen-server piggy backs on the <code>erlang</code> implementation of gen_server the
 <a href="https://www.erlang.org/doc/man/gen_server.html">stdlib reference manual</a> includes a method to shut down the server.
@@ -716,7 +718,7 @@ The manual goes into return values for <a href="https://www.erlang.org/doc/man/g
 can be terminated if handle_call returns the right tuple.
 </p>
 
-<pre class="example" id="org14a06b9">
+<pre class="example" id="org0b798a6">
 {stop,Reason,NewState}
 </pre>
 
@@ -801,9 +803,9 @@ withdraw and its rules
 </p>
 </div>
 </div>
-<div id="outline-container-org3dee439" class="outline-3">
-<h3 id="org3dee439">Withdraw resumed:</h3>
-<div class="outline-text-3" id="text-org3dee439">
+<div id="outline-container-ID-9DB520DD-3351-4AB4-9439-AC333815F8C8" class="outline-3">
+<h3 id="ID-9DB520DD-3351-4AB4-9439-AC333815F8C8">Withdraw resumed:</h3>
+<div class="outline-text-3" id="text-org5a256b6">
 <p>
 Lets get back to withdraw, to fix it.. the next thing we need to implement is ensure that
 you cant withdraw can not put it the account balance into negative value. Here's the test.
@@ -877,9 +879,9 @@ link right here soon.
 </p>
 </div>
 </div>
-<div id="outline-container-orge9440b0" class="outline-2">
-<h2 id="orge9440b0">Resources:</h2>
-<div class="outline-text-2" id="text-orge9440b0">
+<div id="outline-container-ID-9EA39C61-FB11-40A8-8FBE-7CCE4D0C1E4F" class="outline-2">
+<h2 id="ID-9EA39C61-FB11-40A8-8FBE-7CCE4D0C1E4F">Resources:</h2>
+<div class="outline-text-2" id="text-orgb0f7504">
 <ul class="org-ul">
 <li><a href="https://www.erlang.org/doc/man/gen_server.html#Module:handle_call-3">https://www.erlang.org/doc/man/gen_server.html#Module:handle_call-3</a></li>
 <li><a href="https://www.erlang-factory.com/upload/presentations/523/EFSF2012-Implementinglanguages.pdf">https://www.erlang-factory.com/upload/presentations/523/EFSF2012-Implementinglanguages.pdf</a></li>

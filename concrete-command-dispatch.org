@@ -1,11 +1,10 @@
-#+TITLE: CONCRETE 007: Reporting to the Server from a Client Action.
-#+HTML_HEAD: <meta name="description" content="Sending data from a compiled action/3 to a server-side command/3, still written entirely in Erlang" />
+#+TITLE: Reporting client actions to the server in Erlang — Concrete 007
+#+DESCRIPTION: Sending data from a compiled action/3 to a server-side command/3, still written entirely in Erlang
 #+FILETAGS: :systems:erlang:concrete:
 
 #+OPTIONS: ^:nil num:nil toc:nil date:nil author:nil html-postamble:nil
 #+SETUPFILE: "./setupfile.org"
 #+INCLUDE: "navbar.html" export html
-#+HTML_HEAD: <meta name="description" content="Sending data from a compiled action/3 to a server-side command/3, still written entirely in Erlang" />
 
 * Summary:
 :PROPERTIES:

@@ -1,11 +1,11 @@
-#+TITLE: CELLIUM 003: progress bar 
+#+TITLE: A progress bar widget for Erlang TUIs — Cellium 003
+#+DESCRIPTION: Adding a progress_bar widget to Cellium, an Erlang terminal UI library, and how to use it.
 #+FILETAGS: :systems:cellium:
 #+DATE: [2025-10-28 Tue] 
 #+AUTHOR: W. Mealing 
 #+OPTIONS: ^:nil num:nil toc:nil date:nil author:nil html-postamble:nil
 #+SETUPFILE: "./setupfile.org"
 #+INCLUDE: "navbar.html" export html
-#+HTML_HEAD: <meta name="description" content="Cellium progress bar widget" />
 
 
 

@@ -1,11 +1,10 @@
-#+TITLE: CELLIUM BASIC THEORY
-#+HTML_HEAD: <meta name="description" content="Cellium first post" />
+#+TITLE: Cellium: a terminal UI (TUI) library for Erlang
+#+DESCRIPTION: Why I started Cellium, a text user interface library for Erlang/OTP, and the basic theory behind how it works.
 #+FILETAGS: :systems:cellium:
 
 #+OPTIONS: ^:nil num:nil toc:nil date:nil author:nil html-postamble:nil
 #+SETUPFILE: "./setupfile.org"
 #+INCLUDE: "navbar.html" export html
-#+HTML_HEAD: <meta name="description" content="Introduction to cellium concepts" />
 
 * Summary:
 :PROPERTIES:

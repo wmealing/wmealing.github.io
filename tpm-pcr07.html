@@ -3,22 +3,22 @@
 "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
-<!-- 2026-08-25 Tue 23:58 -->
+<!-- 2026-12-04 Fri 02:20 -->
 <meta http-equiv="Content-Type" content="text/html;charset=utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>PCRS on Red Hat Enterprise Linux.</title>
+<title>Using TPM PCR 7 on Red Hat Enterprise Linux</title>
+<meta name="description" content="How TPM Platform Configuration Registers work on RHEL, what PCR 7 measures about Secure Boot, and binding LUKS with Clevis." />
 <meta name="generator" content="Org Mode" />
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 <meta http-equiv="Content-Security-Policy" content="style-src-elem 'self' https://wmealing.bluegum.systems;">
 <link rel="stylesheet" href="index.css">
 <meta name="author" content="Wade Mealing" />
-<meta name="description" content="Using PCRS on RHEL" />
 <link rel="canonical" href="https://wmealing.bluegum.systems/tpm-pcr07.html" />
 </head>
 <body>
 <div id="content" class="content">
-<h1 class="title">PCRS on Red Hat Enterprise Linux.</h1>
+<h1 class="title">Using TPM PCR 7 on Red Hat Enterprise Linux</h1>
 <nav class="navbar-custom">
     <div class="navbar-container">
         <div class="navbar-brand">
@@ -72,9 +72,9 @@ TPM status is communicated with the operating system through “Trusted Platform
 <p>
 Some attacks may modify the boot process to gain additional privileges while the system is running.
 </p>
-<div id="outline-container-orgba7160a" class="outline-2">
-<h2 id="orgba7160a">Option 1 : LUKS decryption on PCRS validation.</h2>
-<div class="outline-text-2" id="text-orgba7160a">
+<div id="outline-container-ID-1DB1C693-70F0-42D6-9450-A9128D377D91" class="outline-2">
+<h2 id="ID-1DB1C693-70F0-42D6-9450-A9128D377D91">Option 1 : LUKS decryption on PCRS validation.</h2>
+<div class="outline-text-2" id="text-org59ffd82">
 <p>
 As the TPM is hardware it doesn’t have the ability to make intelligent decisions to interfere with the boot process.  If the system has booted in a modified state ( such as modified boot code), the PCR values will be different but the boot will proceed.  The TPM device can be configured to refuse to hand over internal secrets unless the values are accepted as correct.
 </p>
@@ -98,9 +98,9 @@ The device will fail to decrypt at boot time if the PCR has changed between the 
 </p>
 </div>
 </div>
-<div id="outline-container-org3952b18" class="outline-2">
-<h2 id="org3952b18">Option 2: Integrity Measurement Architecture (IMA).</h2>
-<div class="outline-text-2" id="text-org3952b18">
+<div id="outline-container-ID-8A37AA32-E2DC-4CE2-AB37-4F756A0BC700" class="outline-2">
+<h2 id="ID-8A37AA32-E2DC-4CE2-AB37-4F756A0BC700">Option 2: Integrity Measurement Architecture (IMA).</h2>
+<div class="outline-text-2" id="text-orgf3d7741">
 <p>
 The Linux Integrity Measurement Architecture (IMA) subsystem capable of attestation of modification of files by calculating checksums and comparing them against known good/trusted states.
 </p>
@@ -132,9 +132,9 @@ There may be a method to fail the boot on this aggregate being different but I d
 </p>
 </div>
 </div>
-<div id="outline-container-org546fcbe" class="outline-2">
-<h2 id="org546fcbe">Additional Information:</h2>
-<div class="outline-text-2" id="text-org546fcbe">
+<div id="outline-container-ID-177AE364-0D81-40C0-B2C6-7B081EAD6924" class="outline-2">
+<h2 id="ID-177AE364-0D81-40C0-B2C6-7B081EAD6924">Additional Information:</h2>
+<div class="outline-text-2" id="text-orga41e0f5">
 <p>
 [Wikipedia on TPM](<a href="https://en.wikipedia.org/wiki/Trusted_Platform_Module">https://en.wikipedia.org/wiki/Trusted_Platform_Module</a>)
 </p>

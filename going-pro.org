@@ -1,9 +1,9 @@
-#+TITLE: Going pro - ethics
+#+TITLE: Going pro: a work ethic for programmers
+#+DESCRIPTION: The core pillars of a programmer's work ethic, and why "move fast and break things" is the wrong mindset.
 
 #+OPTIONS: ^:nil num:nil toc:nil date:nil author:nil html-preamble:t html-postamble:nil
 #+SETUPFILE: "./setupfile.org"
 #+INCLUDE: "navbar.html" export html
-#+HTML_HEAD: <meta name="description" content="Erlang, TUI, Oldschool code" />
 
 
 Programmers like every profession should have a work ethic, even in these trying times

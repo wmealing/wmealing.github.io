@@ -1,11 +1,10 @@
-#+TITLE: CONCRETE 003: Pages, Routing, and Layouts.
-#+HTML_HEAD: <meta name="description" content="How a URL becomes a running Concrete page" />
+#+TITLE: Pages, routing and layouts in Erlang — Concrete 003
+#+DESCRIPTION: How a URL becomes a running Concrete page
 #+FILETAGS: :systems:erlang:concrete:
 
 #+OPTIONS: ^:nil num:nil toc:nil date:nil author:nil html-postamble:nil
 #+SETUPFILE: "./setupfile.org"
 #+INCLUDE: "navbar.html" export html
-#+HTML_HEAD: <meta name="description" content="How a URL becomes a running Concrete page" />
 
 * Summary:
 :PROPERTIES:

@@ -1,8 +1,9 @@
-#+TITLE: Subcategory: LFE
+#+TITLE: Lisp Flavored Erlang (LFE) posts
+#+DESCRIPTION: Articles by Wade Mealing about Lisp Flavored Erlang (LFE).
 #+SETUPFILE: "./setupfile.org"
 #+INCLUDE: "navbar.html" export html
 
 * Posts tagged with lfe
 
-- [[file:lfe-gen-server.html][Lfe Flavored Erlang Gen Server]]
-- [[file:lfe-github-actions.html][Github actions (CI/CD) for LFE.]]
+- [[file:lfe-gen-server.html][Writing a gen_server in Lisp Flavored Erlang (LFE)]]
+- [[file:lfe-github-actions.html][GitHub Actions CI/CD for Lisp Flavored Erlang (LFE)]]

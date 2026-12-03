@@ -1,11 +1,10 @@
-#+TITLE: CONCRETE 005: JavaScript Interop.
-#+HTML_HEAD: <meta name="description" content="Calling an already-loaded JavaScript library, like three.js, from compiled Erlang" />
+#+TITLE: Calling JavaScript libraries from Erlang — Concrete 005
+#+DESCRIPTION: Calling an already-loaded JavaScript library, like three.js, from compiled Erlang
 #+FILETAGS: :systems:erlang:concrete:
 
 #+OPTIONS: ^:nil num:nil toc:nil date:nil author:nil html-postamble:nil
 #+SETUPFILE: "./setupfile.org"
 #+INCLUDE: "navbar.html" export html
-#+HTML_HEAD: <meta name="description" content="Calling an already-loaded JavaScript library, like three.js, from compiled Erlang" />
 
 * Summary:
 :PROPERTIES:

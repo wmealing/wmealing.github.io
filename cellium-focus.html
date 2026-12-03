@@ -3,22 +3,22 @@
 "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
-<!-- 2026-08-25 Tue 23:56 -->
+<!-- 2026-12-04 Fri 02:19 -->
 <meta http-equiv="Content-Type" content="text/html;charset=utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>CELLIUM 002 - focus</title>
+<title>Widget focus in an Erlang TUI — Cellium 002</title>
+<meta name="description" content="How widget focus works in Cellium, an Erlang terminal UI library: tracking the active widget and moving focus between widgets." />
 <meta name="generator" content="Org Mode" />
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 <meta http-equiv="Content-Security-Policy" content="style-src-elem 'self' https://wmealing.bluegum.systems;">
 <link rel="stylesheet" href="index.css">
 <meta name="author" content="Wade Mealing" />
-<meta name="description" content="Introduction to cellium concepts" />
 <link rel="canonical" href="https://wmealing.bluegum.systems/cellium-focus.html" />
 </head>
 <body>
 <div id="content" class="content">
-<h1 class="title">CELLIUM 002 - focus</h1>
+<h1 class="title">Widget focus in an Erlang TUI — Cellium 002</h1>
 <nav class="navbar-custom">
     <div class="navbar-container">
         <div class="navbar-brand">
@@ -61,24 +61,24 @@
         </div>
     </div>
 </nav>
-<div id="outline-container-orgb03e90b" class="outline-2">
-<h2 id="orgb03e90b">Summary</h2>
-<div class="outline-text-2" id="text-orgb03e90b">
+<div id="outline-container-ID-813BE097-0909-46B2-B1AF-4B86DA7B5406" class="outline-2">
+<h2 id="ID-813BE097-0909-46B2-B1AF-4B86DA7B5406">Summary</h2>
+<div class="outline-text-2" id="text-org1a0ef2e">
 <p>
 I started building <a href="https://github.com/wmealing/cellium">Cellium</a>, an Erlang <b><b>Text-User Interface (TUI)</b></b> library, to simplify creating basic user interfaces for my Erlang tooling. This article details the concept and implementation of <b><b>widget focus</b></b> within Cellium.
 </p>
 </div>
 </div>
-<div id="outline-container-org7871939" class="outline-2">
-<h2 id="org7871939">Core Focus Concept</h2>
-<div class="outline-text-2" id="text-org7871939">
+<div id="outline-container-ID-FD1E81C8-ADF3-4026-9344-778E4904C0D4" class="outline-2">
+<h2 id="ID-FD1E81C8-ADF3-4026-9344-778E4904C0D4">Core Focus Concept</h2>
+<div class="outline-text-2" id="text-org6f639a4">
 <p>
 Widget focus is a standard design pattern in TUI and GUI development. It designates the currently active or target interactive <b><b>widget</b></b>, which must be distinguishable via a visual indicator.
 </p>
 </div>
-<div id="outline-container-orgb5393eb" class="outline-3">
-<h3 id="orgb5393eb">Visual Indication Examples:</h3>
-<div class="outline-text-3" id="text-orgb5393eb">
+<div id="outline-container-ID-0612617F-A38C-4433-B5EC-E83A4A2E6B4E" class="outline-3">
+<h3 id="ID-0612617F-A38C-4433-B5EC-E83A4A2E6B4E">Visual Indication Examples:</h3>
+<div class="outline-text-3" id="text-org3c71d21">
 <p>
 Different widgets will have different ways of displaying they have 'focus'.
 </p>
@@ -92,9 +92,9 @@ Different widgets will have different ways of displaying they have 'focus'.
 </ul>
 </div>
 </div>
-<div id="outline-container-org1b146d2" class="outline-3">
-<h3 id="org1b146d2">Navigation</h3>
-<div class="outline-text-3" id="text-org1b146d2">
+<div id="outline-container-ID-6BFD3902-5F6B-4F32-8516-D7EE47C2550C" class="outline-3">
+<h3 id="ID-6BFD3902-5F6B-4F32-8516-D7EE47C2550C">Navigation</h3>
+<div class="outline-text-3" id="text-org1ed0264">
 <p>
 Users typically navigate between focusable elements using standard key bindings:
 </p>
@@ -110,9 +110,9 @@ A navigation aid is sometimes in the 'footer (or status bar)' of the terminal, b
 </div>
 </div>
 </div>
-<div id="outline-container-orgfeea88a" class="outline-2">
-<h2 id="orgfeea88a">Focus Management Implementation</h2>
-<div class="outline-text-2" id="text-orgfeea88a">
+<div id="outline-container-ID-B3F8C7EE-27C4-4E0E-BCCC-EFA0ED77436D" class="outline-2">
+<h2 id="ID-B3F8C7EE-27C4-4E0E-BCCC-EFA0ED77436D">Focus Management Implementation</h2>
+<div class="outline-text-2" id="text-org016b779">
 <p>
 Cellium provides an <b><b>optional, built-in default focus handler</b></b> to improve the developer experience (DX).
 </p>
@@ -131,9 +131,9 @@ To disable the automatic focus handler, set `auto_focus` to `false` when startin
 </code></pre>
 </div>
 </div>
-<div id="outline-container-orgc4466cc" class="outline-3">
-<h3 id="orgc4466cc">Registering Focusable Widgets</h3>
-<div class="outline-text-3" id="text-orgc4466cc">
+<div id="outline-container-ID-D82BBC02-B036-42BA-9260-768D223F81F5" class="outline-3">
+<h3 id="ID-D82BBC02-B036-42BA-9260-768D223F81F5">Registering Focusable Widgets</h3>
+<div class="outline-text-3" id="text-org9dd4d7e">
 <p>
 The <b><b>`focus_manager`</b></b> gen server tracks the list of focusable widgets, the current focus, and handles focus changes.
 </p>
@@ -152,9 +152,9 @@ You must explicitly register a widget to include it in the focus chain using its
 </p>
 </div>
 </div>
-<div id="outline-container-orge1d2131" class="outline-3">
-<h3 id="orge1d2131">Navigation Functions</h3>
-<div class="outline-text-3" id="text-orge1d2131">
+<div id="outline-container-ID-7DBBC404-4894-446B-BEA9-3FA1A84A1209" class="outline-3">
+<h3 id="ID-7DBBC404-4894-446B-BEA9-3FA1A84A1209">Navigation Functions</h3>
+<div class="outline-text-3" id="text-org1b7afef">
 <p>
 With `auto_focus` enabled, Cellium automatically translates Tab and Shift + Tab key presses into calls to:
 </p>
@@ -176,16 +176,16 @@ You can also set focus explicitly:
 </div>
 </div>
 </div>
-<div id="outline-container-org9486b46" class="outline-2">
-<h2 id="org9486b46">Widget Rendering and Focus State</h2>
-<div class="outline-text-2" id="text-org9486b46">
+<div id="outline-container-ID-C1A73F01-6D87-45E0-820D-5AC604E9795D" class="outline-2">
+<h2 id="ID-C1A73F01-6D87-45E0-820D-5AC604E9795D">Widget Rendering and Focus State</h2>
+<div class="outline-text-2" id="text-org143d6aa">
 <p>
 To render a widget based on its focus state, you can query the <code>focus_manager</code> within your <code>render</code> function.
 </p>
 </div>
-<div id="outline-container-orgfba5ef4" class="outline-3">
-<h3 id="orgfba5ef4">Retrieving the Focused Widget</h3>
-<div class="outline-text-3" id="text-orgfba5ef4">
+<div id="outline-container-ID-D9BE5ACF-69DA-4A7D-A15A-B34FDB78C016" class="outline-3">
+<h3 id="ID-D9BE5ACF-69DA-4A7D-A15A-B34FDB78C016">Retrieving the Focused Widget</h3>
+<div class="outline-text-3" id="text-org8057dde">
 <p>
 Use <code>get_focused/0</code> to find the identifier of the currently focused widget:
 </p>
@@ -196,9 +196,9 @@ Use <code>get_focused/0</code> to find the identifier of the currently focused w
 </div>
 </div>
 </div>
-<div id="outline-container-orgf71f40d" class="outline-3">
-<h3 id="orgf71f40d">Checking Focusability</h3>
-<div class="outline-text-3" id="text-orgf71f40d">
+<div id="outline-container-ID-9074A32E-9FCB-44F8-86C6-4947523A0BAF" class="outline-3">
+<h3 id="ID-9074A32E-9FCB-44F8-86C6-4947523A0BAF">Checking Focusability</h3>
+<div class="outline-text-3" id="text-org96bdf7a">
 <p>
 Use <code>can_focus/1</code> to check if a widget is focusable:
 </p>
@@ -209,9 +209,9 @@ Use <code>can_focus/1</code> to check if a widget is focusable:
 </div>
 </div>
 </div>
-<div id="outline-container-orgf219a08" class="outline-3">
-<h3 id="orgf219a08">Setting the focus visual indication</h3>
-<div class="outline-text-3" id="text-orgf219a08">
+<div id="outline-container-ID-A4D75548-3F7A-4154-B1B3-55487F10AB01" class="outline-3">
+<h3 id="ID-A4D75548-3F7A-4154-B1B3-55487F10AB01">Setting the focus visual indication</h3>
+<div class="outline-text-3" id="text-org9afe673">
 <p>
 Widgets that have 'focus' should appear different. For example boxes typically changes their
 border style (e.g., from single to double lines).
@@ -235,9 +235,9 @@ The helper function, <b>view:maybe_set_focus(Widget)</b>, automatically checks t
 <code>has_focus</code> attribute if the widget is focused.
 </p>
 </div>
-<div id="outline-container-org6859dfa" class="outline-4">
-<h4 id="org6859dfa">Using the Focus Helper</h4>
-<div class="outline-text-4" id="text-org6859dfa">
+<div id="outline-container-ID-5BA7EF15-4DC5-4528-B1B2-0A1270894612" class="outline-4">
+<h4 id="ID-5BA7EF15-4DC5-4528-B1B2-0A1270894612">Using the Focus Helper</h4>
+<div class="outline-text-4" id="text-org177aad8">
 <p>
 By wrapping the widget in the <code>view:maybe_set_focus</code> function, it will query the <code>focus_manager</code> and set the has_focus attribute
 value if the widget has focus.  This function returns a widget map with the focus attribute set appropriately.
@@ -258,9 +258,9 @@ value if the widget has focus.  This function returns a widget map with the focu
 </div>
 </div>
 </div>
-<div id="outline-container-org5a7135d" class="outline-4">
-<h4 id="org5a7135d">Manual Setting of Focus (Direct Attribute Manipulation)</h4>
-<div class="outline-text-4" id="text-org5a7135d">
+<div id="outline-container-ID-9F32FA82-7B5F-453B-AD95-C284E94C0024" class="outline-4">
+<h4 id="ID-9F32FA82-7B5F-453B-AD95-C284E94C0024">Manual Setting of Focus (Direct Attribute Manipulation)</h4>
+<div class="outline-text-4" id="text-org4a4bb6e">
 <p>
 It is still possible to manually set the <code>has_focus</code> attribute of a widget, which will render the widget
 as if it had focused, however setting this value <b><b>does not</b></b> inform the <code>focus_manager</code> that this widget is
@@ -289,17 +289,17 @@ Changes to 'what has focus' should be done in the <code>update/2</code> function
 </div>
 </div>
 </div>
-<div id="outline-container-orgd880af5" class="outline-2">
-<h2 id="orgd880af5">Demo</h2>
-<div class="outline-text-2" id="text-orgd880af5">
+<div id="outline-container-ID-F2E653DB-3115-4868-81D3-7E45B0069FB8" class="outline-2">
+<h2 id="ID-F2E653DB-3115-4868-81D3-7E45B0069FB8">Demo</h2>
+<div class="outline-text-2" id="text-orgd937582">
 <p>
 
 </p>
 </div>
 </div>
-<div id="outline-container-org9705109" class="outline-2">
-<h2 id="org9705109">Conclusion</h2>
-<div class="outline-text-2" id="text-org9705109">
+<div id="outline-container-ID-5438FFEB-DDD8-4213-8DC7-77180255F4CA" class="outline-2">
+<h2 id="ID-5438FFEB-DDD8-4213-8DC7-77180255F4CA">Conclusion</h2>
+<div class="outline-text-2" id="text-org2a25ab3">
 <p>
 While not every TUI application will need focus management, having it there should save developers from having
 to write their own.  This same <code>has_focus</code> attribute should be added if you write custom widgets that could accept
@@ -307,9 +307,9 @@ focus.
 </p>
 </div>
 </div>
-<div id="outline-container-org004e81d" class="outline-2">
-<h2 id="org004e81d">Resources:</h2>
-<div class="outline-text-2" id="text-org004e81d">
+<div id="outline-container-ID-228FF1F7-94A8-4D60-96CC-53B1FC0376CA" class="outline-2">
+<h2 id="ID-228FF1F7-94A8-4D60-96CC-53B1FC0376CA">Resources:</h2>
+<div class="outline-text-2" id="text-org3e10394">
 <ul class="org-ul">
 <li><p>
 <b><b>TUI/GUI Design Patterns:</b></b>

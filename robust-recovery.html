@@ -3,17 +3,17 @@
 "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
-<!-- 2026-08-25 Tue 23:57 -->
+<!-- 2026-12-04 Fri 02:20 -->
 <meta http-equiv="Content-Type" content="text/html;charset=utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Robust Recovery of Erlang Crashes: Handling failures and Error Reporting</title>
+<meta name="description" content="Running batches of Erlang jobs, tracking which ones crash, and deciding later how to recover them: let it crash, let it heal, resolve it later." />
 <meta name="generator" content="Org Mode" />
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 <meta http-equiv="Content-Security-Policy" content="style-src-elem 'self' https://wmealing.bluegum.systems;">
 <link rel="stylesheet" href="index.css">
 <meta name="author" content="Wade Mealing" />
-<meta name="description" content="Wade Mealings documentation" />
 <link rel="canonical" href="https://wmealing.bluegum.systems/robust-recovery.html" />
 </head>
 <body>
@@ -61,9 +61,9 @@
         </div>
     </div>
 </nav>
-<div id="outline-container-org25d00ad" class="outline-2">
-<h2 id="org25d00ad">Let It Crash? Sure. But Also: Resolve the Failure.</h2>
-<div class="outline-text-2" id="text-org25d00ad">
+<div id="outline-container-ID-B75BBEEA-8AF4-4BF4-B5BB-3F18A7AA9362" class="outline-2">
+<h2 id="ID-B75BBEEA-8AF4-4BF4-B5BB-3F18A7AA9362">Let It Crash? Sure. But Also: Resolve the Failure.</h2>
+<div class="outline-text-2" id="text-org6a65afc">
 <p>
 Erlang’s “let it crash” mantra is great. Recently, its been reframed as “let it heal.”, I like adding a third concept: <b>propono postea</b> or
 “resolve it later.”
@@ -78,9 +78,9 @@ We’ll do it with standard erlang, message passing, and a little crash theatre.
 </p>
 </div>
 </div>
-<div id="outline-container-org8f20813" class="outline-2">
-<h2 id="org8f20813">The Pattern</h2>
-<div class="outline-text-2" id="text-org8f20813">
+<div id="outline-container-ID-3520A63E-29FA-44E0-AF28-BDE90A38DD6D" class="outline-2">
+<h2 id="ID-3520A63E-29FA-44E0-AF28-BDE90A38DD6D">The Pattern</h2>
+<div class="outline-text-2" id="text-orgb1d83e5">
 <p>
 We have three functions:
 </p>
@@ -92,10 +92,10 @@ We have three functions:
 </ol>
 </div>
 </div>
-<div id="outline-container-org88592e1" class="outline-2">
-<h2 id="org88592e1">Process/Information Flow Diagram</h2>
-<div class="outline-text-2" id="text-org88592e1">
-<pre class="example" id="org046c21b">
+<div id="outline-container-ID-89F79ACE-DAF1-4911-866F-3CAD722C853F" class="outline-2">
+<h2 id="ID-89F79ACE-DAF1-4911-866F-3CAD722C853F">Process/Information Flow Diagram</h2>
+<div class="outline-text-2" id="text-org239aed3">
+<pre class="example" id="org7df02b8">
           +-------------+
           | run/0       |
           | (Coordinator|
@@ -133,15 +133,15 @@ We have three functions:
 </pre>
 </div>
 </div>
-<div id="outline-container-org4c7f538" class="outline-2">
-<h2 id="org4c7f538">Worker Decision Logic</h2>
-<div class="outline-text-2" id="text-org4c7f538">
+<div id="outline-container-ID-66518732-E2B8-407F-8344-37AC858C83A0" class="outline-2">
+<h2 id="ID-66518732-E2B8-407F-8344-37AC858C83A0">Worker Decision Logic</h2>
+<div class="outline-text-2" id="text-org26b6143">
 <p>
 The worker itself is a basic random choice to crash, The code manually crashes, but this same behavior occurs when erlang
 normally fails.
 </p>
 
-<pre class="example" id="org6559eb1">
+<pre class="example" id="orgf7073c2">
  [worker/2]
     |
     v
@@ -158,9 +158,9 @@ Crash   Send {ok, Num, Sum}
 </pre>
 </div>
 </div>
-<div id="outline-container-orgcbea9e2" class="outline-2">
-<h2 id="orgcbea9e2">How It Works</h2>
-<div class="outline-text-2" id="text-orgcbea9e2">
+<div id="outline-container-ID-38174AF1-FEC7-44F1-9F1F-3B80245B5147" class="outline-2">
+<h2 id="ID-38174AF1-FEC7-44F1-9F1F-3B80245B5147">How It Works</h2>
+<div class="outline-text-2" id="text-org9d8e64f">
 <ul class="org-ul">
 <li>Spawn 30 workers, each with a unique ID.</li>
 <li>Use <code>spawn_monitor</code> so the parent gets a `'DOWN'` message when a worker dies.</li>
@@ -193,9 +193,9 @@ I will get around to that sometime.
 </p>
 </div>
 </div>
-<div id="outline-container-org9ab0ea7" class="outline-2">
-<h2 id="org9ab0ea7">Example Code</h2>
-<div class="outline-text-2" id="text-org9ab0ea7">
+<div id="outline-container-ID-EF5506E3-7049-4442-AE0C-C640FD17D665" class="outline-2">
+<h2 id="ID-EF5506E3-7049-4442-AE0C-C640FD17D665">Example Code</h2>
+<div class="outline-text-2" id="text-orgc1c4766">
 <div class="org-src-container">
 <pre class="src src-erlang"><code>-module(batch_jobs).
 -export([run/0, worker/2]).
@@ -252,9 +252,9 @@ worker(Parent, Num) -&gt;
 </div>
 </div>
 </div>
-<div id="outline-container-org8a98a0f" class="outline-2">
-<h2 id="org8a98a0f">Wrap-Up</h2>
-<div class="outline-text-2" id="text-org8a98a0f">
+<div id="outline-container-ID-1EEF0D17-0F50-4A0A-8553-B0FA8E4D221F" class="outline-2">
+<h2 id="ID-1EEF0D17-0F50-4A0A-8553-B0FA8E4D221F">Wrap-Up</h2>
+<div class="outline-text-2" id="text-org4e7d5ed">
 <p>
 Once you’ve captured the failures, you can retry, log, email, file Jira tickets — whatever fits your pipeline.
 </p>

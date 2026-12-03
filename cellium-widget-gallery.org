@@ -1,10 +1,10 @@
-#+TITLE: CELLIUM 005 - Apr 2026
+#+TITLE: Erlang TUI widget gallery — Cellium 005
+#+DESCRIPTION: A tour of Cellium's built-in terminal UI widgets for Erlang: buttons, checkboxes, radio buttons and tabs.
 
 #+OPTIONS: ^:nil num:nil toc:nil date:nil author:nil html-postamble:nil
 #+SETUPFILE: "./setupfile.org"
 #+INCLUDE: "navbar.html" export html
 #+FILETAGS: :systems:cellium:
-#+HTML_HEAD: <meta name="description" content="Wade Mealings documentation" />
 
 * Summary: Widget Gallery
 :PROPERTIES:

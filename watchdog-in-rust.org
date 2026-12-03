@@ -1,4 +1,5 @@
-#+TITLE: Mirai's Watchdog in rust.
+#+TITLE: Mirai's watchdog trick, rewritten in Rust
+#+DESCRIPTION: How Mirai disables the Linux hardware watchdog with an ioctl so the device never reboots, reimplemented in Rust.
 #+FILETAGS: :security:rust:
 #+INCLUDE: "navbar.html" export html
 #+ROAM_ALIAS: Mirais watchdog in rust.

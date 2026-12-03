@@ -1,9 +1,9 @@
-#+TITLE: CELLIUM 007 - State Injection 007 
+#+TITLE: Stateless rendering with the Elm Architecture in Erlang — Cellium 007
+#+DESCRIPTION: Keeping computed view state in the model so Cellium's Elm Architecture renderer in Erlang stays stateless and simple.
 
 #+OPTIONS: ^:nil num:nil toc:nil date:nil author:nil html-postamble:nil
 #+SETUPFILE: "./setupfile.org"
 #+INCLUDE: "navbar.html" export html
-#+HTML_HEAD: <meta name="description" content="Stateless Rendering In cellium / tuis" />
 #+FILETAGS: :systems:cellium:
 
 * Summary:

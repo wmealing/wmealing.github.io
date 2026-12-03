@@ -1,11 +1,11 @@
 #+TITLE: Wade Mealing 
+#+DESCRIPTION: Wade Mealing's notes on Erlang/OTP, terminal UIs, Linux kernel security, malware analysis, Common Lisp, COBOL and Emacs.
 #+SUBTITLE: Problem solver, Software Engineer, Human.
 
 #+OPTIONS: ^:nil num:nil toc:nil date:nil author:nil html-preamble:t html-postamble:nil
 #+SETUPFILE: "./setupfile.org"
 #+INCLUDE: "navbar.html" export html
 #+INCLUDE: "projects.html" export html
-#+HTML_HEAD: <meta name="description" content="Erlang, TUI, Oldschool code" />
 
 * Recent Blog Posts
 

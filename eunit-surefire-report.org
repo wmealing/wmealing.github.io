@@ -1,10 +1,10 @@
-#+TITLE: Consuming eunit surefire xml reports.
+#+TITLE: EUnit surefire XML reports with rebar3
+#+DESCRIPTION: Generating surefire-style XML from Erlang EUnit tests with rebar3 and turning it into an HTML test report.
 #+FILETAGS: :tooling:erlang:
 
 #+OPTIONS: ^:nil num:nil toc:nil date:nil author:nil html-postamble:nil
 #+SETUPFILE: "./setupfile.org"
 #+INCLUDE: "navbar.html" export html
-#+HTML_HEAD: <meta name="description" content="rebar3 erlang eunit surefire report" />
 
 * Introduction
 :PROPERTIES:

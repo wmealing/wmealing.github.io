@@ -1,10 +1,10 @@
-#+TITLE: WXerlang simple example
+#+TITLE: A simple wxErlang GUI example
+#+DESCRIPTION: Building a basic wxErlang desktop application with wxFrame, wxButton and wxTextCtrl.
 #+FILETAGS: :systems:erlang:
 
 #+OPTIONS: ^:nil num:nil toc:nil date:nil author:nil html-preamble:t html-postamble:nil
 #+SETUPFILE: "./setupfile.org"
 #+INCLUDE: "navbar.html" export html
-#+HTML_HEAD: <meta name="description" content="Erlang, TUI, Oldschool code" />
 
 
 

@@ -1,9 +1,9 @@
-#+TITLE: CELLIUM 002 - focus
+#+TITLE: Widget focus in an Erlang TUI — Cellium 002
+#+DESCRIPTION: How widget focus works in Cellium, an Erlang terminal UI library: tracking the active widget and moving focus between widgets.
 #+FILETAGS: :systems:cellium:
 #+OPTIONS: ^:nil num:nil toc:nil date:nil author:nil html-postamble:nil
 #+SETUPFILE: "./setupfile.org"
 #+INCLUDE: "navbar.html" export html
-#+HTML_HEAD: <meta name="description" content="Introduction to cellium concepts" />
 
 * Summary
 :PROPERTIES:

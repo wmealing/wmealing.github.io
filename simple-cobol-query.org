@@ -1,9 +1,9 @@
-#+TITLE: GNUCOBOL "SCREEN" and keyboard input.
+#+TITLE: GnuCOBOL SCREEN SECTION and keyboard input
+#+DESCRIPTION: A complete GnuCOBOL program that uses SCREEN SECTION for curses-style labels and keyboard input in the terminal.
 #+FILETAGS: :systems:cobol:
 #+OPTIONS: ^:nil num:nil toc:nil
 #+SETUPFILE: "./setupfile.org"
 #+INCLUDE: "navbar.html" export html
-#+HTML_HEAD: <meta name="description" content="basic gnucobol screen and keyboard input" />
 
 
 This example below uses gnuCOBOL's idea of "SCREENS".  Screens are method of displaying

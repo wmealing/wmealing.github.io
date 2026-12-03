@@ -1,19 +1,26 @@
-#+TITLE: Subcategory: Erlang
+#+TITLE: Erlang/OTP posts
+#+DESCRIPTION: Articles by Wade Mealing about Erlang/OTP.
 #+SETUPFILE: "./setupfile.org"
 #+INCLUDE: "navbar.html" export html
 
 * Posts tagged with erlang
 
-- [[file:cellium-remote-shell.html][Using erlangs remote shell during devel.]]
-- [[file:concrete-counter.html][CONCRETE 002: Hello, Counter.]]
-- [[file:concrete-intro.html][CONCRETE 001: An introduction.]]
-- [[file:concrete-js-interop.html][CONCRETE 005: JavaScript Interop.]]
-- [[file:concrete-pages.html][CONCRETE 003: Pages, Routing, and Layouts.]]
-- [[file:concrete-templates.html][CONCRETE 004: Inside the .slab Parser.]]
+- [[file:cellium-remote-shell.html][Using Erlang's remote shell during development]]
+- [[file:concrete-command-dispatch.html][Reporting client actions to the server in Erlang — Concrete 007]]
+- [[file:concrete-component-lifecycle.html][Component lifecycles and repeating templates — Concrete 009]]
+- [[file:concrete-counter.html][Hello, Counter: a first Concrete component in Erlang — Concrete 002]]
+- [[file:concrete-intro.html][Concrete: compiling Erlang to JavaScript — Concrete 001]]
+- [[file:concrete-js-interop.html][Calling JavaScript libraries from Erlang — Concrete 005]]
+- [[file:concrete-js-promises.html][Awaiting JavaScript Promises from Erlang — Concrete 006]]
+- [[file:concrete-live-chat.html][A live chat across two Erlang nodes — Concrete 008]]
+- [[file:concrete-live-reload.html][Live reload for Erlang web development — Concrete 010]]
+- [[file:concrete-pages.html][Pages, routing and layouts in Erlang — Concrete 003]]
+- [[file:concrete-templates.html][Inside the .slab template parser — Concrete 004]]
+- [[file:distributed-fizzbuzz.html][Distributed FizzBuzz: When Does Distribution Actually Pay Off?]]
 - [[file:erlang-emacs-2025.html][Setting up Emacs for Erlang in 2025]]
-- [[file:eunit-parallel.html][Parallel EUnit Testing]]
-- [[file:eunit-surefire-report.html][Consuming eunit surefire xml reports.]]
-- [[file:gemini-erlmcp-guide.html][Configuring gemini for erlang-mcp.]]
+- [[file:eunit-parallel.html][Running Erlang EUnit tests in parallel]]
+- [[file:eunit-surefire-report.html][EUnit surefire XML reports with rebar3]]
+- [[file:gemini-erlmcp-guide.html][Configuring Gemini CLI with erlmcp for Erlang development]]
 - [[file:raft-webserver.html][Building a 3-Node Cluster with Erlang and 'ra']]
 - [[file:robust-recovery.html][Robust Recovery of Erlang Crashes: Handling failures and Error Reporting]]
-- [[file:wx-erlang-example.html][WXerlang simple example]]
+- [[file:wx-erlang-example.html][A simple wxErlang GUI example]]

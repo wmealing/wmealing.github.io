@@ -1,11 +1,10 @@
-#+TITLE: CONCRETE 001: An introduction.
-#+HTML_HEAD: <meta name="description" content="Introduction to Concrete, a pure-Erlang port of Hologram" />
+#+TITLE: Concrete: compiling Erlang to JavaScript — Concrete 001
+#+DESCRIPTION: Introduction to Concrete, a pure-Erlang port of Hologram
 #+FILETAGS: :systems:erlang:concrete:
 
 #+OPTIONS: ^:nil num:nil toc:nil date:nil author:nil html-postamble:nil
 #+SETUPFILE: "./setupfile.org"
 #+INCLUDE: "navbar.html" export html
-#+HTML_HEAD: <meta name="description" content="Introduction to Concrete, a pure-Erlang port of Hologram" />
 
 * Summary:
 :PROPERTIES:

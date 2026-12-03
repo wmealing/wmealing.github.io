@@ -1,15 +1,17 @@
-#+TITLE: Category: Tooling
+#+TITLE: Developer tooling posts
+#+DESCRIPTION: Articles by Wade Mealing about Developer tooling.
 #+SETUPFILE: "./setupfile.org"
 #+INCLUDE: "navbar.html" export html
 
-* Posts in Tooling
+* Posts tagged with tooling
 
-- [[file:custom-software-errors.html][Higher quality errors for custom software.]]
-- [[file:emacs-org-babel-analysis.html][ Emacs and Org-babel for flaw analysis.]]
+- [[file:custom-software-errors.html][Writing useful error messages for in-house software]]
+- [[file:emacs-org-babel-analysis.html][Using Emacs org-babel for kernel vulnerability analysis]]
 - [[file:erlang-emacs-2025.html][Setting up Emacs for Erlang in 2025]]
-- [[file:eunit-parallel.html][Parallel EUnit Testing]]
-- [[file:eunit-surefire-report.html][Consuming eunit surefire xml reports.]]
-- [[file:feed-llm-janet.html][Feed and caring of your LLM for janet lang.]]
-- [[file:github-not-connecting.html][Rebar3 not connecting to github.]]
-- [[file:lfe-github-actions.html][Github actions (CI/CD) for LFE.]]
-- [[file:using-style-dictionaries.html][Using "style-dictionary" from Clojure.]]
+- [[file:eunit-parallel.html][Running Erlang EUnit tests in parallel]]
+- [[file:eunit-surefire-report.html][EUnit surefire XML reports with rebar3]]
+- [[file:feed-llm-janet.html][Feeding and caring for your LLM when writing Janet]]
+- [[file:github-not-connecting.html][rebar3 not fetching dependencies from GitHub]]
+- [[file:google-hates-my-site.html][Google hates my site]]
+- [[file:lfe-github-actions.html][GitHub Actions CI/CD for Lisp Flavored Erlang (LFE)]]
+- [[file:using-style-dictionaries.html][Using Style Dictionary design tokens from Clojure]]

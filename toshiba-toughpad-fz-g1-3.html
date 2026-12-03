@@ -3,22 +3,22 @@
 "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
-<!-- 2026-08-25 Tue 23:58 -->
+<!-- 2026-12-04 Fri 02:20 -->
 <meta http-equiv="Content-Type" content="text/html;charset=utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Toshiba Toughpad FZ-G1 mk3</title>
+<title>Linux on the Panasonic Toughpad FZ-G1 mk3</title>
+<meta name="description" content="Fixing brightness and hardware buttons under Fedora and RHEL 8 on the Panasonic Toughpad FZ-G1 mk3 rugged tablet." />
 <meta name="generator" content="Org Mode" />
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 <meta http-equiv="Content-Security-Policy" content="style-src-elem 'self' https://wmealing.bluegum.systems;">
 <link rel="stylesheet" href="index.css">
 <meta name="author" content="Wade Mealing" />
-<meta name="description" content="Toshiba Toughpad FZ-G1 mk3" />
 <link rel="canonical" href="https://wmealing.bluegum.systems/toshiba-toughpad-fz-g1-3.html" />
 </head>
 <body>
 <div id="content" class="content">
-<h1 class="title">Toshiba Toughpad FZ-G1 mk3</h1>
+<h1 class="title">Linux on the Panasonic Toughpad FZ-G1 mk3</h1>
 <nav class="navbar-custom">
     <div class="navbar-container">
         <div class="navbar-brand">
@@ -61,12 +61,14 @@
         </div>
     </div>
 </nav>
+
+
 <p>
 I've got <b>Fedora 32</b> installed on this system. The advice below may work on other distributions. I'd be happy to do more of these if anyone wanted to throw a few Toughpads my way.
 </p>
-<div id="outline-container-orgd58caa8" class="outline-2">
-<h2 id="orgd58caa8">Brightness:</h2>
-<div class="outline-text-2" id="text-orgd58caa8">
+<div id="outline-container-ID-7109DEEC-1481-4924-8A72-18638CD64025" class="outline-2">
+<h2 id="ID-7109DEEC-1481-4924-8A72-18638CD64025">Brightness:</h2>
+<div class="outline-text-2" id="text-orgc8c3cf6">
 <p>
 The brightness controls in <b>Gnome 3 / Fedora 32</b> do not work out of the box. These instructions have also been tested on <b>Red Hat Enterprise Linux 8</b>.
 </p>
@@ -120,9 +122,9 @@ There should only be a single directory in <code>/sys/class/backlight</code> and
 </p>
 </div>
 </div>
-<div id="outline-container-orga55e48f" class="outline-2">
-<h2 id="orga55e48f">DOCK PINOUT</h2>
-<div class="outline-text-2" id="text-orga55e48f">
+<div id="outline-container-ID-1D34FF0B-40D8-4502-B9C9-D05914671368" class="outline-2">
+<h2 id="ID-1D34FF0B-40D8-4502-B9C9-D05914671368">DOCK PINOUT</h2>
+<div class="outline-text-2" id="text-org779ba75">
 <p>
 I'm interested in building a dock for this laptop. There are a lot of docks available for it, some as expensive as 1.5k, which are well beyond the acceptable price range that I'm willing to pay for a dock.
 </p>
@@ -308,48 +310,48 @@ I have to assume that the system can also be charged through the dock, I just do
 </p>
 </div>
 </div>
-<div id="outline-container-orgb5522bf" class="outline-2">
-<h2 id="orgb5522bf">Front facing buttons.</h2>
-<div class="outline-text-2" id="text-orgb5522bf">
+<div id="outline-container-ID-D2D2549D-9777-4B96-A56F-384EC3041728" class="outline-2">
+<h2 id="ID-D2D2549D-9777-4B96-A56F-384EC3041728">Front facing buttons.</h2>
+<div class="outline-text-2" id="text-org96c6c6b">
 <p>
 The front facing buttons on the Toughpad mostly worked out of the box. I had done some initial setup (implied).
 </p>
 </div>
-<div id="outline-container-orgf193984" class="outline-3">
-<h3 id="orgf193984">A1 and A2</h3>
-<div class="outline-text-3" id="text-orgf193984">
+<div id="outline-container-ID-06F6FF4C-E83F-45AF-9BAC-8AC0B247F6D2" class="outline-3">
+<h3 id="ID-06F6FF4C-E83F-45AF-9BAC-8AC0B247F6D2">A1 and A2</h3>
+<div class="outline-text-3" id="text-org24b120e">
 <p>
 Currently have only <b>A1 working</b>, <b>A2 is not working</b>. I've started <a href="./toughpad-fz-g1-buttons-acpi.md">chronicaling my investigation</a>.
 </p>
 </div>
 </div>
-<div id="outline-container-org3f41e2c" class="outline-3">
-<h3 id="org3f41e2c">Volume up and volume down</h3>
-<div class="outline-text-3" id="text-org3f41e2c">
+<div id="outline-container-ID-8B7CDF83-AFFD-4CCB-BCC3-B618E3A78A7B" class="outline-3">
+<h3 id="ID-8B7CDF83-AFFD-4CCB-BCC3-B618E3A78A7B">Volume up and volume down</h3>
+<div class="outline-text-3" id="text-org04420e8">
 <p>
 Status: <b>working</b>
 </p>
 </div>
 </div>
-<div id="outline-container-org65c1059" class="outline-3">
-<h3 id="org65c1059">Windows key</h3>
-<div class="outline-text-3" id="text-org65c1059">
+<div id="outline-container-ID-A86B829B-7831-479E-972C-722AA2027597" class="outline-3">
+<h3 id="ID-A86B829B-7831-479E-972C-722AA2027597">Windows key</h3>
+<div class="outline-text-3" id="text-org9e5a576">
 <p>
 Status: <b>working</b> (Looks like it's working&hellip; not sure what it sends)
 </p>
 </div>
 </div>
-<div id="outline-container-orgfebc647" class="outline-3">
-<h3 id="orgfebc647">Rotate key</h3>
-<div class="outline-text-3" id="text-orgfebc647">
+<div id="outline-container-ID-0F933DF8-E9FE-46F8-9D0F-074DA6C29231" class="outline-3">
+<h3 id="ID-0F933DF8-E9FE-46F8-9D0F-074DA6C29231">Rotate key</h3>
+<div class="outline-text-3" id="text-org05aee73">
 <p>
 Status: <b>working</b> (Screen doesn't rotate, not sure what it sends)
 </p>
 </div>
 </div>
-<div id="outline-container-orgf5e005f" class="outline-3">
-<h3 id="orgf5e005f">Power button</h3>
-<div class="outline-text-3" id="text-orgf5e005f">
+<div id="outline-container-ID-64027B8A-A1C6-416D-9BB3-15A5D496C337" class="outline-3">
+<h3 id="ID-64027B8A-A1C6-416D-9BB3-15A5D496C337">Power button</h3>
+<div class="outline-text-3" id="text-org003a2bf">
 <p>
 Status: <b>working</b> (This can power off system)
 </p>

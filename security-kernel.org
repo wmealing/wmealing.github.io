@@ -1,8 +1,9 @@
-#+TITLE: Subcategory: Kernel
+#+TITLE: Linux kernel security posts
+#+DESCRIPTION: Articles by Wade Mealing about Linux kernel security.
 #+SETUPFILE: "./setupfile.org"
 #+INCLUDE: "navbar.html" export html
 
 * Posts tagged with kernel
 
-- [[file:signed-kernel-modules.html][Signed kernel modules]]
-- [[file:tpm-pcr07.html][PCRS on Red Hat Enterprise Linux.]]
+- [[file:signed-kernel-modules.html][Signed Linux kernel modules and Secure Boot]]
+- [[file:tpm-pcr07.html][Using TPM PCR 7 on Red Hat Enterprise Linux]]

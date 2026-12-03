@@ -1,10 +1,10 @@
-#+TITLE: Using erlangs remote shell during devel.
+#+TITLE: Using Erlang's remote shell during development
+#+DESCRIPTION: Shorten the Erlang edit-compile-test loop by attaching a remote shell to a running node and reloading code without restarting it.
 #+FILETAGS: :systems:erlang:
 
 #+OPTIONS: ^:nil num:nil toc:nil date:nil author:nil html-preamble:t html-postamble:nil
 #+SETUPFILE: "./setupfile.org"
 #+INCLUDE: "navbar.html" export html
-#+HTML_HEAD: <meta name="description" content="Using erlangs repl and remote shell during development" />
 
 * Summary:
 :PROPERTIES:

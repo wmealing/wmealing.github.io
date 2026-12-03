@@ -1,4 +1,5 @@
-#+TITLE: PCRS on Red Hat Enterprise Linux.
+#+TITLE: Using TPM PCR 7 on Red Hat Enterprise Linux
+#+DESCRIPTION: How TPM Platform Configuration Registers work on RHEL, what PCR 7 measures about Secure Boot, and binding LUKS with Clevis.
 #+FILETAGS: :security:kernel:
 #+SETUPFILE: "./setupfile.org"
 #+INCLUDE: "navbar.html" export html
@@ -7,7 +8,6 @@
 #+OPTIONS: date:nil
 #+OPTIONS: author:nil date:nil
 #+OPTIONS: html-postamble:nil
-#+HTML_HEAD: <meta name="description" content="Using PCRS on RHEL" />
 
 
 Most modern systems have a TPM implemented in hardware of the system that is frequently used as a method to ensure platform integrity of system level components.

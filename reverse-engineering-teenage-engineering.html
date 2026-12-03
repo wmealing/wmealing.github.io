@@ -3,22 +3,22 @@
 "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
-<!-- 2026-08-25 Tue 23:57 -->
+<!-- 2026-12-04 Fri 02:20 -->
 <meta http-equiv="Content-Type" content="text/html;charset=utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Getting firmware from teenage engineering.</title>
+<title>Downloading Teenage Engineering EP-133 firmware</title>
+<meta name="description" content="Finding and downloading the Teenage Engineering EP-133 KO II firmware from the web updater using browser developer tools." />
 <meta name="generator" content="Org Mode" />
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 <meta http-equiv="Content-Security-Policy" content="style-src-elem 'self' https://wmealing.bluegum.systems;">
 <link rel="stylesheet" href="index.css">
 <meta name="author" content="Wade Mealing" />
-<meta name="description" content="EP-133 teenage engineering firmware " />
 <link rel="canonical" href="https://wmealing.bluegum.systems/reverse-engineering-teenage-engineering.html" />
 </head>
 <body>
 <div id="content" class="content">
-<h1 class="title">Getting firmware from teenage engineering.</h1>
+<h1 class="title">Downloading Teenage Engineering EP-133 firmware</h1>
 <nav class="navbar-custom">
     <div class="navbar-container">
         <div class="navbar-brand">
@@ -61,17 +61,17 @@
         </div>
     </div>
 </nav>
-<div id="outline-container-org627fedd" class="outline-2">
-<h2 id="org627fedd">Summary:</h2>
-<div class="outline-text-2" id="text-org627fedd">
+<div id="outline-container-ID-5B95BA4C-81B9-447D-8BD3-08A4AF7EAE20" class="outline-2">
+<h2 id="ID-5B95BA4C-81B9-447D-8BD3-08A4AF7EAE20">Summary:</h2>
+<div class="outline-text-2" id="text-org821aaf5">
 <p>
 A nobody like me, getting firmware from teenage engineerings website.
 </p>
 </div>
 </div>
-<div id="outline-container-org1c3bc18" class="outline-2">
-<h2 id="org1c3bc18">Introduction</h2>
-<div class="outline-text-2" id="text-org1c3bc18">
+<div id="outline-container-ID-973E92AD-34AB-4E63-AF83-6D97C48CDFB8" class="outline-2">
+<h2 id="ID-973E92AD-34AB-4E63-AF83-6D97C48CDFB8">Introduction</h2>
+<div class="outline-text-2" id="text-orge520a2a">
 <p>
 Teenage engineering direct people to their website updater <a href="https://teenage.engineering/apps/update">https://teenage.engineering/apps/update</a>
 which can update a number of Teenage Engineering devices.
@@ -83,7 +83,7 @@ I fire up developer tools and go to the network table, while loading the page:
 </p>
 
 
-<div id="orgc01608c" class="figure">
+<div id="orgf907190" class="figure">
 <p><img src="images/te-download-1.png" alt="te-download-1.png" width="800px" />
 </p>
 </div>
@@ -104,7 +104,7 @@ of twisted obfustication process to minimise the js.
 If i download the js, its not the entire file:
 </p>
 
-<pre class="example" id="orgd5a394f">
+<pre class="example" id="org7482dc2">
 ()=&gt;{var Mp=Object.create;var Uo=Object.defineProperty;var Np=Object.getOwnPropertyDescriptor;var
 Op=Object.getOwnPropertyNames;var Lp=Object.getPrototypeOf,zp=Object.prototype.hasOwnProperty;var
 pr=(e,t)=&gt;()=&gt;(t||e((t={exports:{}}).exports,t),t.exports),Tu=(e,t)=&gt;{for(var r in t)Uo(e,r,
@@ -124,9 +124,9 @@ Unfortunately, its a mess of react and minification has stripped useful names fr
 and variables, so I'm going to have to take another direction. Great.
 </p>
 </div>
-<div id="outline-container-orga494d49" class="outline-3">
-<h3 id="orga494d49">The midi diversion.</h3>
-<div class="outline-text-3" id="text-orga494d49">
+<div id="outline-container-ID-8A5E2750-256B-4517-A524-AD3ECE588EC1" class="outline-3">
+<h3 id="ID-8A5E2750-256B-4517-A524-AD3ECE588EC1">The midi diversion.</h3>
+<div class="outline-text-3" id="text-org43d74a0">
 <p>
 So, I noticed that when I visit the page, a prompt appears in chrome asking for permission
 to access a midi device.  So I assume that this means the browser needed to support
@@ -143,9 +143,9 @@ I see 97 mentions of "MIDI" in the javascript, so i'll try another idea.
 </p>
 </div>
 </div>
-<div id="outline-container-org9514277" class="outline-3">
-<h3 id="org9514277">Tracking the download.</h3>
-<div class="outline-text-3" id="text-org9514277">
+<div id="outline-container-ID-3BC13F96-B4FF-4D49-9738-E61CBABE6EED" class="outline-3">
+<h3 id="ID-3BC13F96-B4FF-4D49-9738-E61CBABE6EED">Tracking the download.</h3>
+<div class="outline-text-3" id="text-org2b119df">
 <p>
 I found there were, many, many uses of the word, "url" so checking that was going to be painful.
 </p>
@@ -177,7 +177,7 @@ beginning the update.
 So I look for another fetch
 </p>
 
-<pre class="example" id="orga4f0110">
+<pre class="example" id="orgc9cb327">
 let r = (await fetch("/_software/releases.json").then(i=&gt;i.json()).then(i=&gt;i).catch(i=&gt;i)).devices;
 </pre>
 
@@ -274,7 +274,7 @@ I wont upload all three.
 </p>
 
 
-<div id="orgca821ce" class="figure">
+<div id="org183dc8f" class="figure">
 <p><img src="images/133-randomness.png" alt="133-randomness.png" width="800px" />
 </p>
 </div>
@@ -319,9 +319,9 @@ need to buy hardware to to do it.
 </div>
 </div>
 </div>
-<div id="outline-container-orgc3dcf16" class="outline-2">
-<h2 id="orgc3dcf16">Conclusion</h2>
-<div class="outline-text-2" id="text-orgc3dcf16">
+<div id="outline-container-ID-435BFD8B-B914-4792-93AB-EEB702B1D09F" class="outline-2">
+<h2 id="ID-435BFD8B-B914-4792-93AB-EEB702B1D09F">Conclusion</h2>
+<div class="outline-text-2" id="text-orgaae9e73">
 <p>
 Sadly, Teenage Engineering ships encrypted firmware, which I have shown that you
 can get a copy of.  None of the verisons have unencrypted data, so the key to
@@ -338,9 +338,9 @@ and code, that'd be nice, please contact me.
 </p>
 </div>
 </div>
-<div id="outline-container-orga7df427" class="outline-2">
-<h2 id="orga7df427">Resources:</h2>
-<div class="outline-text-2" id="text-orga7df427">
+<div id="outline-container-ID-6F1F5655-A2C9-4798-9C8A-85C37D22D3F1" class="outline-2">
+<h2 id="ID-6F1F5655-A2C9-4798-9C8A-85C37D22D3F1">Resources:</h2>
+<div class="outline-text-2" id="text-orgd90ff3c">
 <ul class="org-ul">
 <li>Teenage engineering update utility  - <a href="https://teenage.engineering/apps/update">https://teenage.engineering/apps/update</a></li>
 <li>Binwalk (firwmare analysis tool) - <a href="https://github.com/ReFirmLabs/binwalk">https://github.com/ReFirmLabs/binwalk</a></li>

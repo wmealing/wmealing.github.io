@@ -3,22 +3,22 @@
 "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
-<!-- 2026-08-25 Tue 23:58 -->
+<!-- 2026-12-04 Fri 02:20 -->
 <meta http-equiv="Content-Type" content="text/html;charset=utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Using "style-dictionary" from Clojure.</title>
+<title>Using Style Dictionary design tokens from Clojure</title>
+<meta name="description" content="Consuming Style Dictionary design tokens from Clojure so styles are defined once and shared across platforms." />
 <meta name="generator" content="Org Mode" />
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 <meta http-equiv="Content-Security-Policy" content="style-src-elem 'self' https://wmealing.bluegum.systems;">
 <link rel="stylesheet" href="index.css">
 <meta name="author" content="Wade Mealing" />
-<meta name="description" content="using design tokens from Clojure" />
 <link rel="canonical" href="https://wmealing.bluegum.systems/using-style-dictionaries.html" />
 </head>
 <body>
 <div id="content" class="content">
-<h1 class="title">Using "style-dictionary" from Clojure.</h1>
+<h1 class="title">Using Style Dictionary design tokens from Clojure</h1>
 <nav class="navbar-custom">
     <div class="navbar-container">
         <div class="navbar-brand">
@@ -61,9 +61,9 @@
         </div>
     </div>
 </nav>
-<div id="outline-container-org0a801dd" class="outline-2">
-<h2 id="org0a801dd">Summary:</h2>
-<div class="outline-text-2" id="text-org0a801dd">
+<div id="outline-container-ID-6391C0C9-41C7-4B41-AB2B-6C611FEA13F1" class="outline-2">
+<h2 id="ID-6391C0C9-41C7-4B41-AB2B-6C611FEA13F1">Summary:</h2>
+<div class="outline-text-2" id="text-org408c85d">
 <p>
 A Style Dictionary is a system that allows you to define styles once, in a way for any platform or language to consume.
 A single place to create and edit your styles, and a single command exports these rules to all the places you need them - iOS,
@@ -71,9 +71,9 @@ Android, CSS, JS, HTML, sketch files, style documentation, etc.
 </p>
 </div>
 </div>
-<div id="outline-container-orgfd8ddb1" class="outline-2">
-<h2 id="orgfd8ddb1">Introduction</h2>
-<div class="outline-text-2" id="text-orgfd8ddb1">
+<div id="outline-container-ID-6782BDFB-3877-4DC4-BE09-71876AD6EA5E" class="outline-2">
+<h2 id="ID-6782BDFB-3877-4DC4-BE09-71876AD6EA5E">Introduction</h2>
+<div class="outline-text-2" id="text-orge548733">
 <p>
 I'm working on a tool to update slack with details from the goings on from jira.  I am
 the interest of theming things along with the corporate style, I found out that 'style-dictionaries'
@@ -88,7 +88,7 @@ I don't write clojurescript, I render my html serverside, so I'm documenting wha
 According to the official <a href="https://amzn.github.io/style-dictionary/#/README">style dictionary site</a>:
 </p>
 
-<pre class="example" id="org4dc8590">
+<pre class="example" id="org25adc41">
 
 A style dictionary consists of:
 
@@ -117,9 +117,9 @@ explain what the complexities here easily, please drop me a line.
 </p>
 </div>
 </div>
-<div id="outline-container-org1ece3ab" class="outline-2">
-<h2 id="org1ece3ab">Getting the 'design tokens' / 'style dictionary'.</h2>
-<div class="outline-text-2" id="text-org1ece3ab">
+<div id="outline-container-ID-52B50D9E-D179-436F-9865-0FDEEB1CAA2C" class="outline-2">
+<h2 id="ID-52B50D9E-D179-436F-9865-0FDEEB1CAA2C">Getting the 'design tokens' / 'style dictionary'.</h2>
+<div class="outline-text-2" id="text-orgf757fd5">
 <p>
 Git clone the repository into your 'resources' folder.  This is the location where we expect to see all non clojure / resources in a clojure project.
 </p>
@@ -165,9 +165,9 @@ The files it generated were created in the ./json
 </code></pre>
 </div>
 </div>
-<div id="outline-container-org17c2c76" class="outline-3">
-<h3 id="org17c2c76">Using the token json files.</h3>
-<div class="outline-text-3" id="text-org17c2c76">
+<div id="outline-container-ID-3B58426C-DFEC-47F4-B425-39258ABB5286" class="outline-3">
+<h3 id="ID-3B58426C-DFEC-47F4-B425-39258ABB5286">Using the token json files.</h3>
+<div class="outline-text-3" id="text-orga2a845e">
 <p>
 Its so easy, I barely think it worth writing a library for it.  Here is how I did it:
 </p>
@@ -323,17 +323,17 @@ Along with its 'dark sibling'
 </div>
 </div>
 </div>
-<div id="outline-container-org2e87bcb" class="outline-2">
-<h2 id="org2e87bcb">Conclusion</h2>
-<div class="outline-text-2" id="text-org2e87bcb">
+<div id="outline-container-ID-FD15E65B-E639-41BD-93BF-B9A2BB094DE9" class="outline-2">
+<h2 id="ID-FD15E65B-E639-41BD-93BF-B9A2BB094DE9">Conclusion</h2>
+<div class="outline-text-2" id="text-org0aa1d92">
 <p>
 Its not hard to use these themes in clojure for your server side rendering.
 </p>
 </div>
 </div>
-<div id="outline-container-org1236602" class="outline-2">
-<h2 id="org1236602">Resources:</h2>
-<div class="outline-text-2" id="text-org1236602">
+<div id="outline-container-ID-A6CBA6D2-1FB3-4151-8658-80021223CE64" class="outline-2">
+<h2 id="ID-A6CBA6D2-1FB3-4151-8658-80021223CE64">Resources:</h2>
+<div class="outline-text-2" id="text-org844e859">
 <p>
 <a href="https://amzn.github.io/style-dictionary/#/README">https://amzn.github.io/style-dictionary/#/README</a>
 </p>

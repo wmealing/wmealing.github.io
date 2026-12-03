@@ -1,11 +1,10 @@
-#+TITLE: CONCRETE 002: Hello, Counter.
-#+HTML_HEAD: <meta name="description" content="Build and run your first Concrete component" />
+#+TITLE: Hello, Counter: a first Concrete component in Erlang — Concrete 002
+#+DESCRIPTION: Build and run your first Concrete component
 #+FILETAGS: :systems:erlang:concrete:
 
 #+OPTIONS: ^:nil num:nil toc:nil date:nil author:nil html-postamble:nil
 #+SETUPFILE: "./setupfile.org"
 #+INCLUDE: "navbar.html" export html
-#+HTML_HEAD: <meta name="description" content="Build and run your first Concrete component" />
 
 * Summary:
 :PROPERTIES:

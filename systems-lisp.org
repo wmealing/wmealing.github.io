@@ -1,11 +1,12 @@
-#+TITLE: Subcategory: Lisp
+#+TITLE: Common Lisp posts
+#+DESCRIPTION: Articles by Wade Mealing about Common Lisp.
 #+SETUPFILE: "./setupfile.org"
 #+INCLUDE: "navbar.html" export html
 
 * Posts tagged with lisp
 
-- [[file:atomic-operations-in-common-lisp.html][Atomic operations in common lisp]]
-- [[file:caveman2-with-ai.html][CAVEMAN 2 - peer programming with claude.ai in common lisp.]]
-- [[file:htmx-common-lisp.html][HTMX in common lisp.]]
-- [[file:lisp-range.html][Python range operator in lisp.]]
-- [[file:sending-email-in-common-lisp.html][Sending email in common-lisp]]
+- [[file:atomic-operations-in-common-lisp.html][Atomic operations in Common Lisp]]
+- [[file:caveman2-with-ai.html][Pair programming Caveman2 (Common Lisp) with Claude]]
+- [[file:htmx-common-lisp.html][HTMX in Common Lisp]]
+- [[file:lisp-range.html][A Python-style range function in Common Lisp]]
+- [[file:sending-email-in-common-lisp.html][Sending email from Common Lisp with cl-smtp and Gmail]]

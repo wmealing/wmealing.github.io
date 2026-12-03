@@ -1,10 +1,10 @@
 #+TITLE: Abstraction vs Transformation
+#+DESCRIPTION: How layers of abstraction hide real performance costs, and why thinking in data transformations scales better as data grows.
 #+FILETAGS: :systems:
 
 #+OPTIONS: ^:nil num:nil toc:nil date:nil author:nil html-postamble:nil
 #+SETUPFILE: "./setupfile.org"
 #+INCLUDE: "navbar.html" export html
-#+HTML_HEAD: <meta name="description" content="Why abstractions sucks and trasnformation doesnt" />
 
 * Summary:
 :PROPERTIES:

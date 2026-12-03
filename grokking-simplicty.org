@@ -1,4 +1,5 @@
-#+TITLE: Grokking simplicty notes
+#+TITLE: Grokking Simplicity: reading notes
+#+DESCRIPTION: My notes from Grokking Simplicity: separating actions, calculations and data in functional programming.
 #+FILETAGS: :systems:
 #+INCLUDE: "navbar.html" export html
 #+OPTIONS: ^:nil num:nil

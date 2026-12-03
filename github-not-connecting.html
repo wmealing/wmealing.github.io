@@ -3,22 +3,22 @@
 "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
-<!-- 2026-08-25 Tue 23:57 -->
+<!-- 2026-12-04 Fri 02:19 -->
 <meta http-equiv="Content-Type" content="text/html;charset=utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Rebar3 not connecting to github.</title>
+<title>rebar3 not fetching dependencies from GitHub</title>
+<meta name="description" content="rebar3 failing to fetch Erlang and LFE dependencies from GitHub while HTTPS works: tracking down the git-over-SSH problem." />
 <meta name="generator" content="Org Mode" />
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 <meta http-equiv="Content-Security-Policy" content="style-src-elem 'self' https://wmealing.bluegum.systems;">
 <link rel="stylesheet" href="index.css">
 <meta name="author" content="Wade Mealing" />
-<meta name="description" content="Rebar3 not downloading from github" />
 <link rel="canonical" href="https://wmealing.bluegum.systems/github-not-connecting.html" />
 </head>
 <body>
 <div id="content" class="content">
-<h1 class="title">Rebar3 not connecting to github.</h1>
+<h1 class="title">rebar3 not fetching dependencies from GitHub</h1>
 <nav class="navbar-custom">
     <div class="navbar-container">
         <div class="navbar-brand">
@@ -61,6 +61,7 @@
         </div>
     </div>
 </nav>
+
 <p>
 When trying to setup a new <a href="https://lfe.io/">Lisp Flavored Erlang</a> project, I was going throught he usual steps of
 adding an erlang dependency to the rebar.config file. This fix isnt specific to LFE it applies to
@@ -87,7 +88,7 @@ Here is the top of the rebar.config file:
 Whenever I'd ask rebar to get dependancies "rebar3 get-deps", i'd have rebar3 fail
 </p>
 
-<pre class="example" id="org7f040a7">
+<pre class="example" id="org23299fb">
 ✗ rebar3 get-deps
 ===&gt; Verifying dependencies...
 ===&gt; Fetching ljson (from {git,"git://github.com/lfex/ljson.git",{tag,"0.4.0"}})

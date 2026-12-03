@@ -1,7 +1,8 @@
-#+TITLE: Subcategory: Cobol
+#+TITLE: COBOL posts
+#+DESCRIPTION: Articles by Wade Mealing about COBOL.
 #+SETUPFILE: "./setupfile.org"
 #+INCLUDE: "navbar.html" export html
 
 * Posts tagged with cobol
 
-- [[file:simple-cobol-query.html][GNUCOBOL "SCREEN" and keyboard input.]]
+- [[file:simple-cobol-query.html][GnuCOBOL SCREEN SECTION and keyboard input]]

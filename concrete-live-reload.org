@@ -1,11 +1,10 @@
-#+TITLE: CONCRETE 010: Live Reload While You Edit
-#+HTML_HEAD: <meta name="description" content="Save a file, watch the demo refresh itself -- and see the real compiler error in the browser when it doesn't" />
+#+TITLE: Live reload for Erlang web development — Concrete 010
+#+DESCRIPTION: Save a file, watch the demo refresh itself -- and see the real compiler error in the browser when it doesn't
 #+FILETAGS: :systems:erlang:concrete:
 
 #+OPTIONS: ^:nil num:nil toc:nil date:nil author:nil html-postamble:nil
 #+SETUPFILE: "./setupfile.org"
 #+INCLUDE: "navbar.html" export html
-#+HTML_HEAD: <meta name="description" content="Save a file, watch the demo refresh itself -- and see the real compiler error in the browser when it doesn't" />
 
 * Summary:
 :PROPERTIES:

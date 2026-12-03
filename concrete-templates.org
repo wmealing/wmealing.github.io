@@ -1,11 +1,10 @@
-#+TITLE: CONCRETE 004: Inside the .slab Parser.
-#+HTML_HEAD: <meta name="description" content="How a .slab template becomes HTML" />
+#+TITLE: Inside the .slab template parser — Concrete 004
+#+DESCRIPTION: How a .slab template becomes HTML
 #+FILETAGS: :systems:erlang:concrete:
 
 #+OPTIONS: ^:nil num:nil toc:nil date:nil author:nil html-postamble:nil
 #+SETUPFILE: "./setupfile.org"
 #+INCLUDE: "navbar.html" export html
-#+HTML_HEAD: <meta name="description" content="How a .slab template becomes HTML" />
 
 * Summary:
 :PROPERTIES:

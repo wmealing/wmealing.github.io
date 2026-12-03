@@ -1,9 +1,9 @@
 #+TITLE: Building a 3-Node Cluster with Erlang and 'ra'
+#+DESCRIPTION: Building a highly available key-value store in Erlang with ra, the Raft consensus library, using native OTP 27 JSON.
 #+FILETAGS: :systems:erlang:
 #+OPTIONS: ^:nil num:nil toc:nil date:nil author:nil html-postamble:nil
 #+SETUPFILE: "./setupfile.org"
 #+INCLUDE: "navbar.html" export html
-#+HTML_HEAD: <meta name="description" content="Using RA for clustering with native OTP 27+ JSON" />
 
 * Summary
 :PROPERTIES:

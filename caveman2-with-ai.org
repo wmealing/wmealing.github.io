@@ -1,10 +1,10 @@
-#+TITLE: CAVEMAN 2 - peer programming with claude.ai in common lisp.
+#+TITLE: Pair programming Caveman2 (Common Lisp) with Claude
+#+DESCRIPTION: Building a Caveman2 web app in Common Lisp with Claude as a pair programmer, and keeping score of the mistakes it makes.
 #+FILETAGS: :systems:lisp:
 
 #+OPTIONS: ^:nil num:nil toc:nil date:nil author:nil html-postamble:nil
 #+SETUPFILE: "./setupfile.org"
 #+INCLUDE: "navbar.html" export html
-#+HTML_HEAD: <meta name="description" content="Caveman2 claud.ai peer programming" />
 
 * Summary:
 :PROPERTIES:
