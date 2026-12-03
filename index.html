@@ -3,7 +3,7 @@
 "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
-<!-- 2026-12-04 Fri 03:22 -->
+<!-- 2026-12-04 Fri 03:53 -->
 <meta http-equiv="Content-Type" content="text/html;charset=utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Wade Mealing</title>
@@ -105,10 +105,21 @@
         </a>
     </div>
 </div>
-<div id="outline-container-orga841e6d" class="outline-2">
-<h2 id="orga841e6d">Recent Blog Posts</h2>
+<div id="outline-container-orge80a153" class="outline-2">
+<h2 id="orge80a153">Recent Blog Posts</h2>
 </div>
 
+<div id="outline-container-post-5d0e2b71" class="outline-2">
+<h2 id="post-5d0e2b71"><a href="./distributed-fizzbuzz.html">Distributed FizzBuzz: When Does Distribution Pay Off? - Dec 2026</a></h2>
+<div class="outline-text-2" id="text-post-5d0e2b71">
+<p>
+I spread FizzBuzz across a handful of Erlang nodes. Nobody needed this, it's an interview
+question, but it's a handy excuse to find out what shipping work over the network really costs.
+On gigabit you need at least ~1,500 numbers per chunk before another node beats just doing it
+yourself, and below about 42 Mbps it never wins at all. Use your local cores first.
+</p>
+</div>
+</div>
 <div id="outline-container-post-076c129a" class="outline-2">
 <h2 id="post-076c129a"><a href="./hunting-in-fnq.html">Growing Up Hunting in the Australian Bush - Dec 2026</a></h2>
 <div class="outline-text-2" id="text-post-076c129a">
@@ -122,9 +133,9 @@ species only, all of it legal. Fair warning, some of it is grim.
 </p>
 </div>
 </div>
-<div id="outline-container-orgec84c89" class="outline-2">
-<h2 id="orgec84c89"><a href="./habits.html">Habits - William James 1890</a></h2>
-<div class="outline-text-2" id="text-orgec84c89">
+<div id="outline-container-org52ce41d" class="outline-2">
+<h2 id="org52ce41d"><a href="./habits.html">Habits - William James 1890</a></h2>
+<div class="outline-text-2" id="text-org52ce41d">
 <p>
 Back in 1890, psychologist William James laid out a blunt truth about how we operate:
 we aren't driven by grand bursts of willpower nearly as much as we are by the quiet,
@@ -141,7 +152,7 @@ quietly builds true mastery in the background.
 <h2 id="post-39594c1c"><a href="./google-hates-my-site.html">Google Hates My Site - Aug 2026</a></h2>
 <div class="outline-text-2" id="text-post-39594c1c">
 
-<div id="org73e0393" class="figure">
+<div id="org2a73d10" class="figure">
 <p><img src="./images/gsc-sitemap-before-after.png" alt="gsc-sitemap-before-after.png" />
 </p>
 </div>
@@ -183,7 +194,7 @@ templates a real way to render one of them per element of a runtime list.
 <h2 id="post-9e2d1af4"><a href="./concrete-live-chat.html">Concrete 008: A Live Chat Across Two Nodes - Aug 2026</a></h2>
 <div class="outline-text-2" id="text-post-9e2d1af4">
 
-<div id="org1b6b6dc" class="figure">
+<div id="org7d56b00" class="figure">
 <p><img src="./images/concrete-chat.png" alt="concrete-chat.png" />
 </p>
 </div>
@@ -272,9 +283,9 @@ series, covering why it exists and what a component looks like.
 </p>
 </div>
 </div>
-<div id="outline-container-orgff5c5e1" class="outline-2">
-<h2 id="orgff5c5e1"><a href="./row-level-security.html">Headless IoT Auth with Postgres RLS - May 2026</a></h2>
-<div class="outline-text-2" id="text-orgff5c5e1">
+<div id="outline-container-org2cba4e2" class="outline-2">
+<h2 id="org2cba4e2"><a href="./row-level-security.html">Headless IoT Auth with Postgres RLS - May 2026</a></h2>
+<div class="outline-text-2" id="text-org2cba4e2">
 <p>
 I got tired of writing the same device-authentication middleware for every IoT project. This post walks
 through how Postgres Row Level Security and PostgREST let each device authenticate directly at the
@@ -282,17 +293,17 @@ database layer using a per-device secret, with no auth server in the middle to b
 </p>
 </div>
 </div>
-<div id="outline-container-org4226047" class="outline-2">
-<h2 id="org4226047"><a href="./cellium-stateless-render.html">Cellium 007 - State Injection</a> - Apr 2026</h2>
-<div class="outline-text-2" id="text-org4226047">
+<div id="outline-container-orge60f5ab" class="outline-2">
+<h2 id="orge60f5ab"><a href="./cellium-stateless-render.html">Cellium 007 - State Injection</a> - Apr 2026</h2>
+<div class="outline-text-2" id="text-orge60f5ab">
 <p>
 I've been working on a way to simplify working with widgets in Cellium. Instead of passing every UI detail down through a massive chain of functions, I’m keeping a set of computed values in the model. When it’s time to draw the widget, the draw code looks up the state and grafts it back on right before the draw.
 </p>
 </div>
 </div>
-<div id="outline-container-org90ae39c" class="outline-2">
-<h2 id="org90ae39c"><a href="./cellium-css.html">Cellium 006 - CSS Support</a> - Apr 2026</h2>
-<div class="outline-text-2" id="text-org90ae39c">
+<div id="outline-container-org79fdf78" class="outline-2">
+<h2 id="org79fdf78"><a href="./cellium-css.html">Cellium 006 - CSS Support</a> - Apr 2026</h2>
+<div class="outline-text-2" id="text-org79fdf78">
 <p>
 I haven't talked abotu this yet, but there is basic "styling" support of text widgets in cellium, it makes theming it
 a little easier.  Its 'somewhat' working right now.. i'll need to have support for multiple style sheets, i'll address
@@ -300,339 +311,339 @@ that in the future.
 </p>
 </div>
 </div>
-<div id="outline-container-org9dd8a53" class="outline-2">
-<h2 id="org9dd8a53"><a href="./cellium-widget-gallery.html">Cellium 005 - Aint nobody Reading this - Apr 2026</a></h2>
-<div class="outline-text-2" id="text-org9dd8a53">
+<div id="outline-container-orgfb5614d" class="outline-2">
+<h2 id="orgfb5614d"><a href="./cellium-widget-gallery.html">Cellium 005 - Aint nobody Reading this - Apr 2026</a></h2>
+<div class="outline-text-2" id="text-orgfb5614d">
 <p>
 I've updated the widget gallery to demonstrate two new widgets.. There are screenshots in here of cellium of the current state.
 All screenshots were taken using any other terminal than apples terminal, because it cant render more than 16 colors well.
 </p>
 </div>
 </div>
-<div id="outline-container-orgd62d796" class="outline-2">
-<h2 id="orgd62d796"><a href="./cellium-updates.html">Cellium 004 - A non Umbrella Project - Apr 2026</a></h2>
-<div class="outline-text-2" id="text-orgd62d796">
+<div id="outline-container-org671fcad" class="outline-2">
+<h2 id="org671fcad"><a href="./cellium-updates.html">Cellium 004 - A non Umbrella Project - Apr 2026</a></h2>
+<div class="outline-text-2" id="text-org671fcad">
 <p>
 A user of my library suggested they couldn't use the cellium application in a project as a dependency in rebar, I've had to
 migrate the project from an umbrella to a standard application to make it happen, now it works, thats a win.
 </p>
 </div>
 </div>
-<div id="outline-container-org23df5d2" class="outline-2">
-<h2 id="org23df5d2"><a href="./abstraction-vs-transformation.html">Abstraction vs Transformation - Mar 2026</a></h2>
-<div class="outline-text-2" id="text-org23df5d2">
+<div id="outline-container-org028d435" class="outline-2">
+<h2 id="org028d435"><a href="./abstraction-vs-transformation.html">Abstraction vs Transformation - Mar 2026</a></h2>
+<div class="outline-text-2" id="text-org028d435">
 <p>
 Performance and efficiency weigh heavy on my mind lately. I've spent enough time in the world of Lisp to see how abstractions can mask the implementation details that actually matter for speed. This is a bit of a rant on why transformation is often a better path than building layers that just get in the way.
 </p>
 </div>
 </div>
-<div id="outline-container-orgb137514" class="outline-2">
-<h2 id="orgb137514"><a href="./gemini-erlmcp-guide.html">Configuring Gemini for Erlang-MCP - Mar 2026</a></h2>
-<div class="outline-text-2" id="text-orgb137514">
+<div id="outline-container-org90e7f36" class="outline-2">
+<h2 id="org90e7f36"><a href="./gemini-erlmcp-guide.html">Configuring Gemini for Erlang-MCP - Mar 2026</a></h2>
+<div class="outline-text-2" id="text-org90e7f36">
 <p>
 I've been setting up the Gemini CLI with the Model Context Protocol (MCP) server. Specifically, I've got erlang-mcp working to help out with development. This guide walks through the setup and how it can actually be useful when you're working on Erlang code.
 </p>
 </div>
 </div>
-<div id="outline-container-org7338c49" class="outline-2">
-<h2 id="org7338c49"><a href="./KO2-EP-133-midi-sysex-messages.html">Decoding the KO2 EP-133 SYSEX messages - Mar 2026</a></h2>
-<div class="outline-text-2" id="text-org7338c49">
+<div id="outline-container-orgf676eca" class="outline-2">
+<h2 id="orgf676eca"><a href="./KO2-EP-133-midi-sysex-messages.html">Decoding the KO2 EP-133 SYSEX messages - Mar 2026</a></h2>
+<div class="outline-text-2" id="text-orgf676eca">
 <p>
 Teenage Engineering released the EP-133, and I've been digging into the USB MIDI stream to see what's actually going on. This is a massive dump of the SYSEX messages I've managed to decode so far. If you're into MIDI hacking or just want to see how this hardware talks, check it out.
 </p>
 </div>
 </div>
-<div id="outline-container-orgf39df4c" class="outline-2">
-<h2 id="orgf39df4c"><a href="./raft-webserver.html">Highly Durable execution in Erlang - Mar 2026</a></h2>
-<div class="outline-text-2" id="text-orgf39df4c">
+<div id="outline-container-org45af611" class="outline-2">
+<h2 id="org45af611"><a href="./raft-webserver.html">Highly Durable execution in Erlang - Mar 2026</a></h2>
+<div class="outline-text-2" id="text-org45af611">
 <p>
 Have you ever wonder what happens after an Erlang supervisor tries to "let it crash" but realizes it can't magically restore the data lost in the process? This post investigates the practice of building a 3-node cluster using the ra library to handle the Raft consensus protocol.
 </p>
 </div>
 </div>
-<div id="outline-container-org37d93eb" class="outline-2">
-<h2 id="org37d93eb"><a href="./caveman2-with-ai.html">Caveman2 and AI Peer Programming - Mar 2026</a></h2>
-<div class="outline-text-2" id="text-org37d93eb">
+<div id="outline-container-org146d8c0" class="outline-2">
+<h2 id="org146d8c0"><a href="./caveman2-with-ai.html">Caveman2 and AI Peer Programming - Mar 2026</a></h2>
+<div class="outline-text-2" id="text-org146d8c0">
 <p>
 Everyone keeps saying AI is going to take our jobs. I decided to take the opposite approach and try to take Claude's job by finding all the mistakes it makes when trying to write Common Lisp. Peer programming with an LLM is a weird experience.
 </p>
 </div>
 </div>
-<div id="outline-container-orgd544326" class="outline-2">
-<h2 id="orgd544326"><a href="./trickbot-persistence.html">Trickbot Persistence and Evasion - Mar 2026</a></h2>
-<div class="outline-text-2" id="text-orgd544326">
+<div id="outline-container-org6e869ae" class="outline-2">
+<h2 id="org6e869ae"><a href="./trickbot-persistence.html">Trickbot Persistence and Evasion - Mar 2026</a></h2>
+<div class="outline-text-2" id="text-org6e869ae">
 <p>
 A system reboot usually clears things out, but malware like Trickbot has plenty of tricks to stay around. I've looked into the persistence mechanisms it uses to survive reboots and kernel updates. It's an interesting dive into how these things hide in plain sight.
 </p>
 </div>
 </div>
-<div id="outline-container-org1246018" class="outline-2">
-<h2 id="org1246018"><a href="https://wmealing.bluegum.systems/cellium-remote-shell.html">Erlang Remote Shell for Rapid Development - Nov 2025</a></h2>
-<div class="outline-text-2" id="text-org1246018">
+<div id="outline-container-org5c3699c" class="outline-2">
+<h2 id="org5c3699c"><a href="https://wmealing.bluegum.systems/cellium-remote-shell.html">Erlang Remote Shell for Rapid Development - Nov 2025</a></h2>
+<div class="outline-text-2" id="text-org5c3699c">
 <p>
 Tired of the compile-restart-cycle anti-pattern in Erlang development? It sacrifices the core advantage of OTP: continuous introspection. Using the remote shell workflow is the answer, transforming your text editor into a dynamic window directly into your running Erlang system.
 </p>
 </div>
 </div>
-<div id="outline-container-org9a183e7" class="outline-2">
-<h2 id="org9a183e7"><a href="./feed-llm-janet.html">Care and Feeding of your LLM for Janet - Oct 2025</a></h2>
-<div class="outline-text-2" id="text-org9a183e7">
+<div id="outline-container-orga711fd0" class="outline-2">
+<h2 id="orga711fd0"><a href="./feed-llm-janet.html">Care and Feeding of your LLM for Janet - Oct 2025</a></h2>
+<div class="outline-text-2" id="text-orga711fd0">
 <p>
 It's unlikely that LLMs will ever spend much time parsing my blog, but I figured I'd write down some notes on how to help them understand Janet. It's a great language that deserves better representation in the training sets.
 </p>
 </div>
 </div>
-<div id="outline-container-org4cabb38" class="outline-2">
-<h2 id="org4cabb38"><a href="./eunit-parallel.html">Running Eunit Tests in Parallel - Oct 2025</a></h2>
-<div class="outline-text-2" id="text-org4cabb38">
+<div id="outline-container-org32e2f55" class="outline-2">
+<h2 id="org32e2f55"><a href="./eunit-parallel.html">Running Eunit Tests in Parallel - Oct 2025</a></h2>
+<div class="outline-text-2" id="text-org32e2f55">
 <p>
 Waiting for tests is a waste of time. I've been looking into how to get Eunit tests running in parallel to speed up the feedback loop. It's not always straightforward, but the time saved is worth the effort.
 </p>
 </div>
 </div>
-<div id="outline-container-org2e131cd" class="outline-2">
-<h2 id="org2e131cd"><a href="./grokking-simplicty.html">Grokking Simplicity - Notes and Rants - Oct 2025</a></h2>
-<div class="outline-text-2" id="text-org2e131cd">
+<div id="outline-container-orgf64b57a" class="outline-2">
+<h2 id="orgf64b57a"><a href="./grokking-simplicty.html">Grokking Simplicity - Notes and Rants - Oct 2025</a></h2>
+<div class="outline-text-2" id="text-orgf64b57a">
 <p>
 I'm trying to keep better notes on the books I'm reading. Grokking Simplicity is a good one, and I've compiled my thoughts and some useful bits from the text. Hopefully it ends up being useful to someone else too.
 </p>
 </div>
 </div>
-<div id="outline-container-org39357d9" class="outline-2">
-<h2 id="org39357d9"><a href="./going-pro.html">Going Pro with Handy and Bryant - Oct 2025</a></h2>
-<div class="outline-text-2" id="text-org39357d9">
+<div id="outline-container-org5c2b27d" class="outline-2">
+<h2 id="org5c2b27d"><a href="./going-pro.html">Going Pro with Handy and Bryant - Oct 2025</a></h2>
+<div class="outline-text-2" id="text-org5c2b27d">
 <p>
 Just some notes and reflections on professional development, specifically looking at some advice from Handy and Bryant. It's good to step back from the code sometimes and think about the bigger picture of how we work.
 </p>
 </div>
 </div>
-<div id="outline-container-org7e6a62b" class="outline-2">
-<h2 id="org7e6a62b"><a href="./cellium-progressbar.html">Cellium 003 - Progress Bar Widget - Oct 2025</a></h2>
-<div class="outline-text-2" id="text-org7e6a62b">
+<div id="outline-container-orgf4ac983" class="outline-2">
+<h2 id="orgf4ac983"><a href="./cellium-progressbar.html">Cellium 003 - Progress Bar Widget - Oct 2025</a></h2>
+<div class="outline-text-2" id="text-orgf4ac983">
 <p>
 Sometimes a simple text percentage isn't enough, you need bars. The progress bar provides a clean, terminal-friendly bar that you can update dynamically. We'll dive into the Erlang source and look at how the percentage is clamped to a valid range.
 </p>
 </div>
 </div>
-<div id="outline-container-org90fa66e" class="outline-2">
-<h2 id="org90fa66e"><a href="./cellium-focus.html">Cellium 002 - Widget Focus - Oct 2025</a></h2>
-<div class="outline-text-2" id="text-org90fa66e">
+<div id="outline-container-orgd1862c5" class="outline-2">
+<h2 id="orgd1862c5"><a href="./cellium-focus.html">Cellium 002 - Widget Focus - Oct 2025</a></h2>
+<div class="outline-text-2" id="text-orgd1862c5">
 <p>
 I have wanted some helpers built into my TUI libraries that help differentiate when a widget has focus. I've made a rudimentary attempt at adding focus to the 'cellium' behavior, which you can use to your advantage.
 </p>
 </div>
 </div>
-<div id="outline-container-org38554d2" class="outline-2">
-<h2 id="org38554d2"><a href="./cellium-first.html">Cellium 001 - A TUI Library for Erlang - Oct 2025</a></h2>
-<div class="outline-text-2" id="text-org38554d2">
+<div id="outline-container-orgd759216" class="outline-2">
+<h2 id="orgd759216"><a href="./cellium-first.html">Cellium 001 - A TUI Library for Erlang - Oct 2025</a></h2>
+<div class="outline-text-2" id="text-orgd759216">
 <p>
 In an attempt to make my erlang code a little less complex, I've been convinced that I must drop the web and all the complexity that entails. I've written a TUI library called cellium which uses the popular TEA architecture.
 </p>
 </div>
 </div>
-<div id="outline-container-org0776d98" class="outline-2">
-<h2 id="org0776d98"><a href="https://wmealing.bluegum.systems/github-not-connecting.html">Rebar3 / git not connecting to github - Oct 2025</a></h2>
-<div class="outline-text-2" id="text-org0776d98">
+<div id="outline-container-orgddca15b" class="outline-2">
+<h2 id="orgddca15b"><a href="https://wmealing.bluegum.systems/github-not-connecting.html">Rebar3 / git not connecting to github - Oct 2025</a></h2>
+<div class="outline-text-2" id="text-orgddca15b">
 <p>
 Rebar3 was failing to fetch dependencies from github when I was setting up a new LFE project. I found a simple fix using git's url rewriting feature. One config command later and rebar3 can fetch dependencies without complaint.
 </p>
 </div>
 </div>
-<div id="outline-container-orgc408576" class="outline-2">
-<h2 id="orgc408576"><a href="https://wmealing.bluegum.systems/eunit-surefire-report.html">Consuming eunit surefire xml reports - Oct 2025</a></h2>
-<div class="outline-text-2" id="text-orgc408576">
+<div id="outline-container-orgc2ba7e1" class="outline-2">
+<h2 id="orgc2ba7e1"><a href="https://wmealing.bluegum.systems/eunit-surefire-report.html">Consuming eunit surefire xml reports - Oct 2025</a></h2>
+<div class="outline-text-2" id="text-orgc2ba7e1">
 <p>
 Eunit spits out test results to the console, but sometimes you want something a bit more presentable. I'll show you how to wire up rebar.config and create a basic pom.xml to get surefire style XML output turned into HTML.
 </p>
 </div>
 </div>
-<div id="outline-container-org7ad833b" class="outline-2">
-<h2 id="org7ad833b"><a href="https://wmealing.bluegum.systems/erlang-emacs-2025.html">Setting up Emacs and Erlang - Sep 2025</a></h2>
-<div class="outline-text-2" id="text-org7ad833b">
+<div id="outline-container-orgc6f3b85" class="outline-2">
+<h2 id="orgc6f3b85"><a href="https://wmealing.bluegum.systems/erlang-emacs-2025.html">Setting up Emacs and Erlang - Sep 2025</a></h2>
+<div class="outline-text-2" id="text-orgc6f3b85">
 <p>
 Using Erlang in Emacs, I'll show you to wire up OTP, tree-sitter, Flycheck, rebar3, and WhatsApp’s new LSP into a usable setup in 2025. It's simpler than you think.
 </p>
 </div>
 </div>
-<div id="outline-container-org15eaac6" class="outline-2">
-<h2 id="org15eaac6"><a href="./robust-recovery.html">Robust Recovery in Erlang - Aug 2025</a></h2>
-<div class="outline-text-2" id="text-org15eaac6">
+<div id="outline-container-org95574fd" class="outline-2">
+<h2 id="org95574fd"><a href="./robust-recovery.html">Robust Recovery in Erlang - Aug 2025</a></h2>
+<div class="outline-text-2" id="text-org95574fd">
 <p>
 Managing failure is a common challenge. This post dives into a practical example of how to orchestrate jobs, monitor each one for success or failure, and compile a report on the outcomes using Erlang's unique approach to fault tolerance.
 </p>
 </div>
 </div>
-<div id="outline-container-org0068bb4" class="outline-2">
-<h2 id="org0068bb4"><a href="./lfe-gen-server.html">Lisp Flavored Erlang Gen Server - 2024</a></h2>
-<div class="outline-text-2" id="text-org0068bb4">
+<div id="outline-container-org2118fb0" class="outline-2">
+<h2 id="org2118fb0"><a href="./lfe-gen-server.html">Lisp Flavored Erlang Gen Server - 2024</a></h2>
+<div class="outline-text-2" id="text-org2118fb0">
 <p>
 I decided to collapse two of my interests, lisp and erlang. Lisp flavored erlang isn't going to win any popularity contests, but it's something I don't entirely hate working on. Here's a quick tutorial on gen_server.
 </p>
 </div>
 </div>
-<div id="outline-container-orga090db1" class="outline-2">
-<h2 id="orga090db1"><a href="https://wmealing.bluegum.systems/using-style-dictionaries.html">Using Style Dictionaries from Clojure - Oct 2024</a></h2>
-<div class="outline-text-2" id="text-orga090db1">
+<div id="outline-container-orgcd2930b" class="outline-2">
+<h2 id="orgcd2930b"><a href="https://wmealing.bluegum.systems/using-style-dictionaries.html">Using Style Dictionaries from Clojure - Oct 2024</a></h2>
+<div class="outline-text-2" id="text-orgcd2930b">
 <p>
 Unify your design system and codebase the functional way. In this post, I'll show you how to harness the power of Style Dictionary from Clojure, turning token files for use in your clojure code with minimal fuss.
 </p>
 </div>
 </div>
-<div id="outline-container-orgb18af89" class="outline-2">
-<h2 id="orgb18af89"><a href="http://wmealing.bluegum.systems/sending-email-in-common-lisp.html">Sending email in Common Lisp - Sep 2024</a></h2>
-<div class="outline-text-2" id="text-orgb18af89">
+<div id="outline-container-orga88b01e" class="outline-2">
+<h2 id="orga88b01e"><a href="http://wmealing.bluegum.systems/sending-email-in-common-lisp.html">Sending email in Common Lisp - Sep 2024</a></h2>
+<div class="outline-text-2" id="text-orga88b01e">
 <p>
 Want to integrate email functionality into your Common Lisp applications? The cl-smtp library can help. We'll walk through the process of using cl-smtp to send emails via Google's mail servers.
 </p>
 </div>
 </div>
-<div id="outline-container-orge15302d" class="outline-2">
-<h2 id="orge15302d"><a href="https://wmealing.bluegum.systems/custom-software-errors.html">The best error messages I've ever seen - Sep 2024</a></h2>
-<div class="outline-text-2" id="text-orge15302d">
+<div id="outline-container-org825158b" class="outline-2">
+<h2 id="org825158b"><a href="https://wmealing.bluegum.systems/custom-software-errors.html">The best error messages I've ever seen - Sep 2024</a></h2>
+<div class="outline-text-2" id="text-org825158b">
 <p>
 Writing clear and effective error messages is a crucial skill. A good error message not only informs the user about what went wrong but also suggests potential solutions. I've expanded on the principles of user-friendly errors here.
 </p>
 </div>
 </div>
-<div id="outline-container-orga2e85c1" class="outline-2">
-<h2 id="orga2e85c1"><a href="http://wmealing.bluegum.systems/mac-os-midi-router-broken.html">Apple Mac OS Midi routing is broken</a></h2>
-<div class="outline-text-2" id="text-orga2e85c1">
+<div id="outline-container-org281472c" class="outline-2">
+<h2 id="org281472c"><a href="http://wmealing.bluegum.systems/mac-os-midi-router-broken.html">Apple Mac OS Midi routing is broken</a></h2>
+<div class="outline-text-2" id="text-org281472c">
 <p>
 I have some new music making hardware and wanted to try to get them to talk together. Mac OS Midi routing is definitely not as seamless as people say, but I did find a workaround for routing USB MIDI hosts.
 </p>
 </div>
 </div>
-<div id="outline-container-orge996e23" class="outline-2">
-<h2 id="orge996e23"><a href="http://wmealing.bluegum.systems/minimise.html">Minimise</a></h2>
-<div class="outline-text-2" id="text-orge996e23">
+<div id="outline-container-org27e7d75" class="outline-2">
+<h2 id="org27e7d75"><a href="http://wmealing.bluegum.systems/minimise.html">Minimise</a></h2>
+<div class="outline-text-2" id="text-org27e7d75">
 <p>
 In the interest of not polluting the internet with my ill-informed opinion, I've deleted a bunch of social media and messenger accounts. Less of me on the internet can only be a net win for society.
 </p>
 </div>
 </div>
-<div id="outline-container-org6463ea6" class="outline-2">
-<h2 id="org6463ea6"><a href="./reverse-engineering-teenage-engineering.html">Downloading the EP133 firmware from Teenage Engineering</a></h2>
-<div class="outline-text-2" id="text-org6463ea6">
+<div id="outline-container-org3fe122e" class="outline-2">
+<h2 id="org3fe122e"><a href="./reverse-engineering-teenage-engineering.html">Downloading the EP133 firmware from Teenage Engineering</a></h2>
+<div class="outline-text-2" id="text-org3fe122e">
 <p>
 Teenage Engineering released the EP-133, a mid range sampler/synth. I looked into the updater to find out as much as I can. The firmware is encrypted, but I've documented what I've found so far.
 </p>
 </div>
 </div>
-<div id="outline-container-orge028a3c" class="outline-2">
-<h2 id="orge028a3c"><a href="https://wmealing.bluegum.systems/atomic-operations-in-common-lisp.html">Atom(ic) Operations in Common Lisp - 2023</a></h2>
-<div class="outline-text-2" id="text-orge028a3c">
+<div id="outline-container-org2e2aa8d" class="outline-2">
+<h2 id="org2e2aa8d"><a href="https://wmealing.bluegum.systems/atomic-operations-in-common-lisp.html">Atom(ic) Operations in Common Lisp - 2023</a></h2>
+<div class="outline-text-2" id="text-org2e2aa8d">
 <p>
 This entry talks about using Clojure like "atoms" to simplify management of shared, synchronous, independent state in Common Lisp. It turns out it is easier than I thought.
 </p>
 </div>
 </div>
-<div id="outline-container-orgae8c76d" class="outline-2">
-<h2 id="orgae8c76d"><a href="https://wmealing.bluegum.systems/lfe-github-actions.html">Setting up GitHub Actions for LFE CI/CD - 2023</a></h2>
-<div class="outline-text-2" id="text-orgae8c76d">
+<div id="outline-container-orge79a71d" class="outline-2">
+<h2 id="orge79a71d"><a href="https://wmealing.bluegum.systems/lfe-github-actions.html">Setting up GitHub Actions for LFE CI/CD - 2023</a></h2>
+<div class="outline-text-2" id="text-orge79a71d">
 <p>
 I'm involved in competing with spawnfest this weekend, so I figured it's time to setup LFE for CI/CD with GitHub Actions. It's a simple setup that runs tests and handles containers.
 </p>
 </div>
 </div>
-<div id="outline-container-org542fb50" class="outline-2">
-<h2 id="org542fb50"><a href="https://wmealing.bluegum.systems/htmx-common-lisp.html">Common Lisp and HTMX - 2023</a></h2>
-<div class="outline-text-2" id="text-org542fb50">
+<div id="outline-container-orgf0f2127" class="outline-2">
+<h2 id="orgf0f2127"><a href="https://wmealing.bluegum.systems/htmx-common-lisp.html">Common Lisp and HTMX - 2023</a></h2>
+<div class="outline-text-2" id="text-orgf0f2127">
 <p>
 Common Lisp and HTMX provide a sane platform to develop basic applications. I outline the reasons that I have chosen them and the new voice I plan to use while blogging.
 </p>
 </div>
 </div>
-<div id="outline-container-orgcd0d1bc" class="outline-2">
-<h2 id="orgcd0d1bc"><a href="./emacs-org-babel-analysis.html">Supercharge your workflow with Emacs and org-babel</a></h2>
-<div class="outline-text-2" id="text-orgcd0d1bc">
+<div id="outline-container-org896e9e6" class="outline-2">
+<h2 id="org896e9e6"><a href="./emacs-org-babel-analysis.html">Supercharge your workflow with Emacs and org-babel</a></h2>
+<div class="outline-text-2" id="text-org896e9e6">
 <p>
 I do kernel flaw analysis for a living, and someone asked me for a write up on how I use org-babel to do my work. I've documented the whole workflow in this rant.
 </p>
 </div>
 </div>
-<div id="outline-container-orgc8e8848" class="outline-2">
-<h2 id="orgc8e8848"><a href="./less-than-optimistic.html">Choosing the wrong roads</a></h2>
-<div class="outline-text-2" id="text-orgc8e8848">
+<div id="outline-container-org5e706de" class="outline-2">
+<h2 id="org5e706de"><a href="./less-than-optimistic.html">Choosing the wrong roads</a></h2>
+<div class="outline-text-2" id="text-org5e706de">
 <p>
 I've spent the last week reflecting on some poor programming life choices I've made. If you disagree with the majority, perhaps you are wrong. I've written about it to clear my mind.
 </p>
 </div>
 </div>
-<div id="outline-container-org3ff7c0a" class="outline-2">
-<h2 id="org3ff7c0a"><a href="./simple-cobol-query.html">COBOL - Simple screen for keyboard input</a></h2>
-<div class="outline-text-2" id="text-org3ff7c0a">
+<div id="outline-container-org49da3cd" class="outline-2">
+<h2 id="org49da3cd"><a href="./simple-cobol-query.html">COBOL - Simple screen for keyboard input</a></h2>
+<div class="outline-text-2" id="text-org49da3cd">
 <p>
 One of the effectively powerful things that gnuCOBOL can do is a TUI. It's not fancy but it gets the job done much quicker than most webapps. Here is a simple example for Linux and Mac OS X.
 </p>
 </div>
 </div>
-<div id="outline-container-orge07bf6f" class="outline-2">
-<h2 id="orge07bf6f"><a href="http://wmealing.bluegum.systems/lisp-range.html">Python Range function in Lisp - Aug 2022</a></h2>
-<div class="outline-text-2" id="text-orge07bf6f">
+<div id="outline-container-org2537dfd" class="outline-2">
+<h2 id="org2537dfd"><a href="http://wmealing.bluegum.systems/lisp-range.html">Python Range function in Lisp - Aug 2022</a></h2>
+<div class="outline-text-2" id="text-org2537dfd">
 <p>
 I have wanted a quick way to do something similar to the python range function in Common Lisp. Sometimes I just want immediate list creation without the boilerplate.
 </p>
 </div>
 </div>
-<div id="outline-container-org6065b29" class="outline-2">
-<h2 id="org6065b29"><a href="http://wmealing.bluegum.systems/wx-erlang-example.html">Simple WX example in Erlang - July 2022</a></h2>
-<div class="outline-text-2" id="text-org6065b29">
+<div id="outline-container-org7ef8696" class="outline-2">
+<h2 id="org7ef8696"><a href="http://wmealing.bluegum.systems/wx-erlang-example.html">Simple WX example in Erlang - July 2022</a></h2>
+<div class="outline-text-2" id="text-org7ef8696">
 <p>
 I don't always write a gui for my apps, but when I do, I use wx because I'm not one for complaining about pixel perfect pedantry. This is what works for me.
 </p>
 </div>
 </div>
-<div id="outline-container-org3964248" class="outline-2">
-<h2 id="org3964248"><a href="https://wmealing.bluegum.systems/mirai-delete-yourself.html">MIRAI analysis - evasion by deleting code - Nov 2020</a></h2>
-<div class="outline-text-2" id="text-org3964248">
+<div id="outline-container-orgb855d8d" class="outline-2">
+<h2 id="orgb855d8d"><a href="https://wmealing.bluegum.systems/mirai-delete-yourself.html">MIRAI analysis - evasion by deleting code - Nov 2020</a></h2>
+<div class="outline-text-2" id="text-orgb855d8d">
 <p>
 The MIRAI malware deletes itself from disk to make it harder to analyse. This post goes into detail on how it works, a rust implementation, and a few improvements.
 </p>
 </div>
 </div>
-<div id="outline-container-orgda50aae" class="outline-2">
-<h2 id="orgda50aae"><a href="https://wmealing.bluegum.systems/watchdog-in-rust.html">MIRAI analysis - watchdog access in Rust - Nov 2020</a></h2>
-<div class="outline-text-2" id="text-orgda50aae">
+<div id="outline-container-org5546212" class="outline-2">
+<h2 id="org5546212"><a href="https://wmealing.bluegum.systems/watchdog-in-rust.html">MIRAI analysis - watchdog access in Rust - Nov 2020</a></h2>
+<div class="outline-text-2" id="text-org5546212">
 <p>
 The MIRAI malware uses a technique to prevent the systems watchdog from rebooting the machine. I share what I learned about this and ported the logic to Rust.
 </p>
 </div>
 </div>
-<div id="outline-container-org7d897aa" class="outline-2">
-<h2 id="org7d897aa"><a href="./ebpf-disabled-for-users.html">Userspace eBPF - Sep 2020</a></h2>
-<div class="outline-text-2" id="text-org7d897aa">
+<div id="outline-container-org7c97077" class="outline-2">
+<h2 id="org7c97077"><a href="./ebpf-disabled-for-users.html">Userspace eBPF - Sep 2020</a></h2>
+<div class="outline-text-2" id="text-org7c97077">
 <p>
 A few distros have users allowed to insert eBPF programs, but it's disabled in others. I've documented my findings after talking to the decision holders who made these choices.
 </p>
 </div>
 </div>
-<div id="outline-container-org2f5fad1" class="outline-2">
-<h2 id="org2f5fad1"><a href="./signed-kernel-modules.html">Anatomy of kernel module signing - Aug 2020</a></h2>
-<div class="outline-text-2" id="text-org2f5fad1">
+<div id="outline-container-org709f468" class="outline-2">
+<h2 id="org709f468"><a href="./signed-kernel-modules.html">Anatomy of kernel module signing - Aug 2020</a></h2>
+<div class="outline-text-2" id="text-org709f468">
 <p>
 I decided to take a look at the Linux kernel modules signing process, specifically regarding its implementations on Red Hat Enterprise Linux and the misinformation in recent malware.
 </p>
 </div>
 </div>
-<div id="outline-container-org6d00adc" class="outline-2">
-<h2 id="org6d00adc"><a href="./tpm-pcr07.html">Encrypting a disk for specific system boot - Aug 2020</a></h2>
-<div class="outline-text-2" id="text-org6d00adc">
+<div id="outline-container-org4aba981" class="outline-2">
+<h2 id="org4aba981"><a href="./tpm-pcr07.html">Encrypting a disk for specific system boot - Aug 2020</a></h2>
+<div class="outline-text-2" id="text-org4aba981">
 <p>
 Recent research into flaws in thunderbolt and secureboot piqued my interest. I've written about what can be done to prevent a compromised system from being abused using TPM PCRs.
 </p>
 </div>
 </div>
-<div id="outline-container-org0555c3e" class="outline-2">
-<h2 id="org0555c3e"><a href="./panasonic-toughpad-fz-g1-3.html">Panasonic Toughpad FZ-G1-3 - Jul 2020</a></h2>
-<div class="outline-text-2" id="text-org0555c3e">
+<div id="outline-container-orgc8e50ca" class="outline-2">
+<h2 id="orgc8e50ca"><a href="./panasonic-toughpad-fz-g1-3.html">Panasonic Toughpad FZ-G1-3 - Jul 2020</a></h2>
+<div class="outline-text-2" id="text-orgc8e50ca">
 <p>
 I recently purchased one of these machines in an auction and I am very impressed with its build quality. Here are the customizations I've done to make it work for me.
 </p>
 </div>
 </div>
-<div id="outline-container-org667154b" class="outline-2">
-<h2 id="org667154b">Kernel SecuriTea</h2>
-<div class="outline-text-2" id="text-org667154b">
+<div id="outline-container-org5255484" class="outline-2">
+<h2 id="org5255484">Kernel SecuriTea</h2>
+<div class="outline-text-2" id="text-org5255484">
 <p>
 I work on a small youtube channel where I talk about kernel security issues that interest me. I work on quite a lot of these in my work so i'm limited to what I can cover.
 </p>

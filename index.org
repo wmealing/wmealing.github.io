@@ -9,6 +9,16 @@
 
 * Recent Blog Posts
 
+* [[./distributed-fizzbuzz.html][Distributed FizzBuzz: When Does Distribution Pay Off? - Dec 2026]]
+:PROPERTIES:
+:CUSTOM_ID: post-5d0e2b71
+:END:
+
+I spread FizzBuzz across a handful of Erlang nodes. Nobody needed this, it's an interview
+question, but it's a handy excuse to find out what shipping work over the network really costs.
+On gigabit you need at least ~1,500 numbers per chunk before another node beats just doing it
+yourself, and below about 42 Mbps it never wins at all. Use your local cores first.
+
 * [[./hunting-in-fnq.html][Growing Up Hunting in the Australian Bush - Dec 2026]]
 :PROPERTIES:
 :CUSTOM_ID: post-076c129a

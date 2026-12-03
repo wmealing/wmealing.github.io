@@ -3,17 +3,18 @@
 "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
-<!-- 2026-12-04 Fri 03:47 -->
+<!-- 2026-12-04 Fri 03:53 -->
 <meta http-equiv="Content-Type" content="text/html;charset=utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Distributed FizzBuzz: When Does Distribution Actually Pay Off?</title>
+<meta name="description" content="Benchmarking FizzBuzz spread across Erlang nodes: when sending work over the network beats using local cores, and the breakeven chunk size by link speed." />
 <meta name="generator" content="Org Mode" />
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 <meta http-equiv="Content-Security-Policy" content="style-src-elem 'self' https://wmealing.bluegum.systems;">
 <link rel="stylesheet" href="index.css">
 <meta name="author" content="Wade Mealing" />
-<meta name="description" content="Wade Mealings documentation" />
+<link rel="canonical" href="https://wmealing.bluegum.systems/distributed-fizzbuzz.html" />
 </head>
 <body>
 <div id="content" class="content">
@@ -57,7 +58,7 @@
 </nav>
 <div id="outline-container-ID-2FA3E730-4884-48AC-B4AE-EBB8865555DF" class="outline-2">
 <h2 id="ID-2FA3E730-4884-48AC-B4AE-EBB8865555DF">Summary:</h2>
-<div class="outline-text-2" id="text-orgdc01614">
+<div class="outline-text-2" id="text-org98f06bd">
 <p>
 I wrote a small Erlang program that spreads the 'interview challenge' of FizzBuzz across
 multiple nodes, mostly to explore distribution mechanics rather than to solve anything real.
@@ -84,7 +85,7 @@ which counts from 1 upward, it prints:
 So the output would be something like this:
 </p>
 
-<pre class="example" id="org0293b87">
+<pre class="example" id="orgd4e4678">
 1
 2
 fizz
@@ -107,7 +108,7 @@ the algorithm.  With AI now doing the bulk of the coding I expect to see it used
 </div>
 <div id="outline-container-ID-A0566254-291F-4A4F-AD8F-EC69409B15DB" class="outline-2">
 <h2 id="ID-A0566254-291F-4A4F-AD8F-EC69409B15DB">Introduction</h2>
-<div class="outline-text-2" id="text-orgcc1710e">
+<div class="outline-text-2" id="text-org6272004">
 <p>
 In this example we plan to 'distribute' the work across multiple processes, these can be run
 on the same computer, or across the network.
@@ -151,7 +152,7 @@ which lines, so the merged output can be traced back to the node that actually d
 </div>
 <div id="outline-container-ID-6B594676-1220-41F1-A09E-257EFAA9E02D" class="outline-2">
 <h2 id="ID-6B594676-1220-41F1-A09E-257EFAA9E02D">Benchmark: when is distributing actually worth it?</h2>
-<div class="outline-text-2" id="text-org547e629">
+<div class="outline-text-2" id="text-org18c7a7f">
 <p>
 Before knowing what to solve for, I benchmarked my local system:
 </p>
@@ -240,7 +241,7 @@ So we're looking at ~2500 µs before the first packet is received on the remote 
 to the time it takes to do the fizzbuzz processing and send the return the first packet (with no data in this measurement)
 </p>
 
-<pre class="example" id="orgdab3d48">
+<pre class="example" id="orgb1bdb71">
 |---------|----------------------------|--------------|
 | SEND    | PROCESSING                 | SEND         |
 |---------|----------------------------|--------------|
@@ -251,7 +252,7 @@ to the time it takes to do the fizzbuzz processing and send the return the first
 We can process on my machine about 1.8 µs per fizzbuzz number, so that means:
 </p>
 
-<pre class="example" id="org6e49090">
+<pre class="example" id="org9d43037">
 11.5 ms = 11,500 µs ÷ 1.8 µs/number ≈ 6,390 numbers
 </pre>
 
@@ -260,9 +261,9 @@ This is a rough first estimate: it treats the whole 11.5 ms as a fixed cost and 
 much data has to come back. The next two sections refine it.
 </p>
 </div>
-<div id="outline-container-org4346642" class="outline-3">
-<h3 id="org4346642">How big is the chunk actually being sent back?</h3>
-<div class="outline-text-3" id="text-org4346642">
+<div id="outline-container-orgadaf478" class="outline-3">
+<h3 id="orgadaf478">How big is the chunk actually being sent back?</h3>
+<div class="outline-text-3" id="text-orgadaf478">
 <p>
 The numbers above cover the <b>request</b> its a tuple of a Pid and three integers,
 effectively free to send.
@@ -345,16 +346,16 @@ dominant cost.
 </p>
 </div>
 </div>
-<div id="outline-container-org2650ae8" class="outline-3">
-<h3 id="org2650ae8">So when is it actually worth it?</h3>
-<div class="outline-text-3" id="text-org2650ae8">
+<div id="outline-container-orga301c44" class="outline-3">
+<h3 id="orga301c44">So when is it actually worth it?</h3>
+<div class="outline-text-3" id="text-orga301c44">
 <p>
 Putting the two costs together into one inequality: the fixed dispatch overhead (<code>T_fixed</code>),
 and the cost of shipping the results home (<code>N × b/BW</code>). Distributing a chunk of N numbers to
 a remote node beats computing it locally when:
 </p>
 
-<pre class="example" id="org58ed3a3">
+<pre class="example" id="orgd32f868">
 N * t_c  &gt;  T_fixed + N * (b / BW)
 </pre>
 
@@ -386,7 +387,7 @@ quoted in Mbps (megabits), throughput in MB/s (megabytes): Mbps = MB/s × 8.
 Solving for N gives the breakeven chunk size:
 </p>
 
-<pre class="example" id="orgf38f189">
+<pre class="example" id="org162315d">
 N  &gt;  T_fixed / (t_c - b/BW)
 </pre>
 
@@ -475,7 +476,7 @@ I did find that <a href="https://github.com/wmealing/distributed_fizzbuzz#distri
 </div>
 <div id="outline-container-ID-69E6BB41-AAD3-4364-AE38-1624A29F6FB4" class="outline-2">
 <h2 id="ID-69E6BB41-AAD3-4364-AE38-1624A29F6FB4">Thats a wrap</h2>
-<div class="outline-text-2" id="text-org2b978b2">
+<div class="outline-text-2" id="text-orgfb6b03d">
 <p>
 None of this was ever about making FizzBuzz fast, it's a toy exercise for getting a feel for
 Erlang's distribution primitives: how nodes actually find each other, what synchronous vs
@@ -501,7 +502,7 @@ The code lives at <a href="https://github.com/wmealing/distributed_fizzbuzz">dis
 </div>
 <div id="outline-container-ID-056123C6-2DB4-44D3-832E-9B2286DE53B9" class="outline-2">
 <h2 id="ID-056123C6-2DB4-44D3-832E-9B2286DE53B9">Resources:</h2>
-<div class="outline-text-2" id="text-orgd93ff29">
+<div class="outline-text-2" id="text-orga5f5255">
 <p>
 <a href="https://www.erlang.org/doc/apps/erts/erl_dist_protocol.html">Erlang Distribution Protocol</a>
 </p>
