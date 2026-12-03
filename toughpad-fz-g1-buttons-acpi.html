@@ -1,0 +1,471 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+"http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
+<head>
+<!-- 2026-12-04 Fri 03:23 -->
+<meta http-equiv="Content-Type" content="text/html;charset=utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Debugging the Panasonic Toughpad FZ-G1 A1/A2 buttons through ACPI</title>
+<meta name="description" content="Tracing why the A1 and A2 buttons on a Panasonic Toughpad FZ-G1 mk3 don't work in Linux: ACPI debug layers, the DSDT, and the MAT0019 HKEY device." />
+<meta name="generator" content="Org Mode" />
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+<meta http-equiv="Content-Security-Policy" content="style-src-elem 'self' https://wmealing.bluegum.systems;">
+<link rel="stylesheet" href="index.css">
+<meta name="author" content="Wade Mealing" />
+<link rel="canonical" href="https://wmealing.bluegum.systems/toughpad-fz-g1-buttons-acpi.html" />
+</head>
+<body>
+<div id="content" class="content">
+<h1 class="title">Debugging the Panasonic Toughpad FZ-G1 A1/A2 buttons through ACPI</h1>
+<nav class="navbar-custom">
+    <div class="navbar-container">
+        <div class="navbar-brand">
+            <a href="index.html">Wade Mealing</a>
+        </div>
+
+        <div class="navbar-grid">
+            <div class="navbar-section">
+                <a href="systems.html"><span class="navbar-heading">Systems</span></a>
+                <div class="navbar-tags">
+                    <a href="systems-erlang.html"><span class="navbar-tag">Erlang/OTP</span></a>
+                    <a href="systems-clojure.html"><span class="navbar-tag">Clojure</span></a>
+                    <a href="systems-lfe.html"><span class="navbar-tag">Lisp Flavored Erlang</span></a>
+                    <a href="systems-cellium.html"><span class="navbar-tag">Cellium (TUI Framework)</span></a>
+                </div>
+            </div>
+
+            <div class="navbar-section">
+                <a href="security.html"><span class="navbar-heading">Security</span></a>
+                <div class="navbar-tags">
+                    <a href="security-kernel.html"><span class="navbar-tag">Linux Kernel Analysis</span></a>
+                    <a href="security-ebpf.html"><span class="navbar-tag">eBPF</span></a>
+                    <a href="security-malware.html"><span class="navbar-tag">Malware Reversing</span></a>
+                    <a href="security-rust.html"><span class="navbar-tag">Rust</span></a>
+                </div>
+            </div>
+
+            <div class="navbar-section">
+                <a href="personal.html"><span class="navbar-heading">Personal</span></a>
+            </div>
+        </div>
+
+        <div class="navbar-utility">
+            <a href="rss.xml" class="rss-link">RSS</a>
+        </div>
+    </div>
+</nav>
+<div id="outline-container-orgc917c32" class="outline-2">
+<h2 id="orgc917c32">Purpose</h2>
+<div class="outline-text-2" id="text-orgc917c32">
+<p>
+The A1 and A2 buttons on the Panasonic Toughpad FZ-G1-mk3 that I have don't work in Linux. They are supposed to work and
+rumour has it that newer models have it working. I'm documenting the path that explains the path that I have had to take
+to get this working.
+</p>
+
+<p>
+The purpose of this document is to ouline what I have learned about this process, with an intent that it may also help
+someone else along their journey. I plan to map my path to understanding how to get the buttons to work on this device and
+all the steps that I have taken along the way.
+</p>
+</div>
+<div id="outline-container-org1193f7e" class="outline-3">
+<h3 id="org1193f7e">Existing work</h3>
+<div class="outline-text-3" id="text-org1193f7e">
+<p>
+A number of people have written a driver for 'panasonic-hbtn' for other toughbook and toughpad devices (see
+<a href="https://github.com/nagyrobi/panasonic-hbtn/network/members">https://github.com/nagyrobi/panasonic-hbtn/network/members</a>) although none of them seem to have something working for the
+FZ-G1 (Mk1 -&gt; mk3) family.
+</p>
+
+<p>
+The closest work appears to be the FZ-M1 repository (<a href="https://github.com/KaarelP2rtel/panasonic-hbtn">https://github.com/KaarelP2rtel/panasonic-hbtn</a>) this is the
+successor to the FZ-G1 family, but not the same.
+</p>
+</div>
+</div>
+<div id="outline-container-org026ec93" class="outline-3">
+<h3 id="org026ec93">Goal state</h3>
+<div class="outline-text-3" id="text-org026ec93">
+<p>
+Have libinput recognise this as a key:
+</p>
+
+<pre class="example" id="org2a1c5ad">
+$ libinput debug-events
+
+-event2   KEYBOARD_KEY     +4.976s	KEY_VOLUMEDOWN (114) pressed
+ event2   KEYBOARD_KEY     +5.259s	KEY_VOLUMEDOWN (114) released
+ event2   KEYBOARD_KEY     +7.129s	KEY_VOLUMEUP (115) pressed
+-event2   KEYBOARD_KEY     +7.374s	KEY_VOLUMEUP (115) released
+</pre>
+
+<p>
+^ These are the volume up and down on the front of the device.
+</p>
+
+<p>
+I'm expecting a new <code>KEY_SOMETHING</code> to happen.
+</p>
+</div>
+</div>
+<div id="outline-container-orgf34959c" class="outline-3">
+<h3 id="orgf34959c">Enabling ACPI events</h3>
+<div class="outline-text-3" id="text-orgf34959c">
+<p>
+As per (<a href="https://www.kernel.org/doc/Documentation/acpi/debug.txt">https://www.kernel.org/doc/Documentation/acpi/debug.txt</a>), it mentions that you must be booting a kernel
+with <code>CONFIG_ACPI_DEBUG=y</code> enabled. The standard fedora kernel does is not compiled with this parameter.
+</p>
+
+<div class="org-src-container">
+<pre class="src src-shell"><code># dnf install kernel-debug
+</code></pre>
+</div>
+
+<p>
+Reboot the system, and choose the debug kernel.
+</p>
+
+<pre class="example" id="org1535d48">
+[wmealing@toughpad ~]$ uname -a
+Linux toughpad.localdomain 5.6.14-300.fc32.x86_64+debug #1 SMP Wed May 20 20:26:12 UTC 2020 x86_64 x86_64 x86_64 GNU/Linux
+</pre>
+
+<p>
+When you're booting the right kernel, the acpi module should have this file created in sysfs.
+</p>
+
+<pre class="example" id="org2a4ecdc">
+/sys/module/acpi/parameters/debug_layer
+</pre>
+
+<p>
+The kernel acpi debug.txt above mentions that there are different layers that you can 'enable' debugging of,
+this is a 'button' so why not start there.
+</p>
+
+<p>
+What is in that file:
+</p>
+
+<pre class="example" id="orgdda3229">
+[wmealing@toughpad parameters]$ cat debug_layer
+Description              	Hex        SET
+ACPI_UTILITIES           	0x00000001 [ ]
+ACPI_HARDWARE            	0x00000002 [ ]
+ACPI_EVENTS              	0x00000004 [ ]
+ACPI_TABLES              	0x00000008 [ ]
+ACPI_NAMESPACE           	0x00000010 [ ]
+ACPI_PARSER              	0x00000020 [ ]
+ACPI_DISPATCHER          	0x00000040 [ ]
+ACPI_EXECUTER            	0x00000080 [ ]
+ACPI_RESOURCES           	0x00000100 [ ]
+ACPI_CA_DEBUGGER         	0x00000200 [ ]
+ACPI_OS_SERVICES         	0x00000400 [ ]
+ACPI_CA_DISASSEMBLER     	0x00000800 [ ]
+ACPI_COMPILER            	0x00001000 [ ]
+ACPI_TOOLS               	0x00002000 [ ]
+ACPI_BUS_COMPONENT       	0x00010000 [ ]
+ACPI_AC_COMPONENT        	0x00020000 [ ]
+ACPI_BATTERY_COMPONENT   	0x00040000 [ ]
+ACPI_BUTTON_COMPONENT    	0x00080000 [ ]
+ACPI_SBS_COMPONENT       	0x00100000 [ ]
+ACPI_FAN_COMPONENT       	0x00200000 [ ]
+ACPI_PCI_COMPONENT       	0x00400000 [ ]
+ACPI_POWER_COMPONENT     	0x00800000 [ ]
+ACPI_CONTAINER_COMPONENT 	0x01000000 [ ]
+ACPI_SYSTEM_COMPONENT    	0x02000000 [ ]
+ACPI_THERMAL_COMPONENT   	0x04000000 [ ]
+ACPI_MEMORY_DEVICE_COMPONENT	0x08000000 [ ]
+ACPI_VIDEO_COMPONENT     	0x10000000 [ ]
+ACPI_PROCESSOR_COMPONENT 	0x20000000 [ ]
+ACPI_ALL_DRIVERS         	0xFFFF0000 [ ]
+--
+debug_layer = 0x00000000 ( * = enabled)
+</pre>
+
+<p>
+Wow, thats kinda nice, a nice layout of the bitwise debugging. Lets enable the button (<code>0x00080000</code>)
+</p>
+
+<pre class="example" id="org71f51fe">
+# echo 0x00080000 &gt; /sys/module/acpi/parameters/debug_layer
+# cat  /sys/module/acpi/parameters/debug_layer  |grep BUTTON
+ACPI_BUTTON_COMPONENT    	0x00080000 [*]
+</pre>
+
+<p>
+The <code>*</code> implies that it is enabled.
+</p>
+
+<p>
+Lets watch the logs&hellip;
+</p>
+
+<div class="org-src-container">
+<pre class="src src-shell"><code># dmesg -c &amp;&gt; /dev/null
+# dmesg -w
+</code></pre>
+</div>
+
+<p>
+And press the physical button. And no debugging events appear.. Ok, so I infer that perhaps this is the 'kernel' side of
+the handler code that we'd be looking at and there are no 'kernel' style events that are executing, now perhaps lets look
+at the ACPI.
+</p>
+
+<p>
+The same debug.txt talks about "debug_level" file in the same module directory.
+</p>
+
+<pre class="example" id="org455cf7e">
+# cat /sys/module/acpi/parameters/debug_level
+Description              	Hex        SET
+ACPI_LV_INIT             	0x00000001 [ ]
+ACPI_LV_DEBUG_OBJECT     	0x00000002 [ ]
+ACPI_LV_INFO             	0x00000004 [*]
+ACPI_LV_REPAIR           	0x00000008 [*]
+ACPI_LV_TRACE_POINT      	0x00000010 [ ]
+ACPI_LV_INIT_NAMES       	0x00000020 [ ]
+ACPI_LV_PARSE            	0x00000040 [ ]
+ACPI_LV_LOAD             	0x00000080 [ ]
+ACPI_LV_DISPATCH         	0x00000100 [ ]
+ACPI_LV_EXEC             	0x00000200 [ ]
+ACPI_LV_NAMES            	0x00000400 [ ]
+ACPI_LV_OPREGION         	0x00000800 [ ]
+ACPI_LV_BFIELD           	0x00001000 [ ]
+ACPI_LV_TABLES           	0x00002000 [ ]
+ACPI_LV_VALUES           	0x00004000 [ ]
+ACPI_LV_OBJECTS          	0x00008000 [ ]
+ACPI_LV_RESOURCES        	0x00010000 [ ]
+ACPI_LV_USER_REQUESTS    	0x00020000 [ ]
+ACPI_LV_PACKAGE          	0x00040000 [ ]
+ACPI_LV_ALLOCATIONS      	0x00100000 [ ]
+ACPI_LV_FUNCTIONS        	0x00200000 [ ]
+ACPI_LV_OPTIMIZATIONS    	0x00400000 [ ]
+ACPI_LV_MUTEX            	0x01000000 [ ]
+ACPI_LV_THREADS          	0x02000000 [ ]
+ACPI_LV_IO               	0x04000000 [ ]
+ACPI_LV_INTERRUPTS       	0x08000000 [ ]
+ACPI_LV_AML_DISASSEMBLE  	0x10000000 [ ]
+ACPI_LV_VERBOSE_INFO     	0x20000000 [ ]
+ACPI_LV_FULL_TABLES      	0x40000000 [ ]
+ACPI_LV_EVENTS           	0x80000000 [ ]
+--
+debug_level = 0x0000000C (* = enabled)
+</pre>
+
+<p>
+By default there are a few, but from what I can see, there is nothing that happens with the current 'button press'.
+</p>
+
+<p>
+So, I choose some values from the internet:
+</p>
+
+<div class="org-src-container">
+<pre class="src src-shell"><code>echo 0x8400082 &gt; /sys/module/acpi/parameters/debug_layer
+echo 0x31000200 &gt; /sys/module/acpi/parameters/debug_level
+</code></pre>
+</div>
+
+<p>
+Now when pressed the system logs contain out a LOT of data. This at least confirms my suspicion that this is an ACPI
+related device. For the bulk of it, see here <a href="https://gist.github.com/wmealing/c050d23fd252667a2c420e2172bcefca">https://gist.github.com/wmealing/c050d23fd252667a2c420e2172bcefca</a>. I
+figured that a lot of that may be duplicated as it executes for 'up' and 'down' of the keypress.
+</p>
+
+<p>
+This is an 'opcode' and execution dump of the ACPI tables. I can't make much sense of this at the moment, however I think
+these might be important.
+</p>
+
+<pre class="example" id="org8e4c121">
+$ dmesg |grep Notify
+
+[ 3161.313553]    exdump-0603 ex_dump_operand       : 0000000077ead245 Namespace Node:  0  HKEY Device       0000000077ead245 001 Notify Object: 0000000037c289c4
+
+[ 3182.328379]    exdump-0603 ex_dump_operand       : 0000000077ead245 Namespace Node:  0  HKEY Device       0000000077ead245 001 Notify Object: 0000000037c289c4
+
+[ 3205.726665]    exdump-0603 ex_dump_operand       : 0000000077ead245 Namespace Node:  0  HKEY Device       0000000077ead245 001 Notify Object: 0000000037c289c4
+</pre>
+
+<p>
+So, if i'm reading the spec
+(<a href="https://www.intel.com/content/dam/www/public/us/en/documents/articles/acpi-config-power-interface-spec.pdf">https://www.intel.com/content/dam/www/public/us/en/documents/articles/acpi-config-power-interface-spec.pdf</a>)
+correctly, page 501. It says that "Notify" is notifying the OS that the event has happened.
+</p>
+
+<p>
+My initial theory is that the OS is ignoring it. How can I find out if that is the case ?
+</p>
+
+<p>
+There is a bunch of code within the drivers/acpi directory which includes the apci interpreter, this is likely where the
+dispatch takes place.. I assume that 'events' come in here, somehow and are matched to the handler.
+</p>
+</div>
+</div>
+<div id="outline-container-org8b993b3" class="outline-3">
+<h3 id="org8b993b3">ACPI tables</h3>
+<div class="outline-text-3" id="text-org8b993b3">
+<p>
+Grab the dstd from the system.
+</p>
+
+<div class="org-src-container">
+<pre class="src src-shell"><code>$ cat /sys/firmware/acpi/tables/DSDT &gt;&gt; /home/wmealing/DSTD
+</code></pre>
+</div>
+
+<p>
+Maybe.. I see "HKEY" being mentioned in the in the debugging code above, this might be related
+</p>
+
+<p>
+Decompile the code with the command.
+</p>
+
+<div class="org-src-container">
+<pre class="src src-shell"><code>$ iasl -d DSTD
+</code></pre>
+</div>
+
+<p>
+In an attempt to figure out what the hell this is I came across:
+</p>
+
+<pre class="example" id="org2c9ffb1">
+Scope (_SB) // system bus ?
+{
+    Device (HKEY) //  hardware key
+    {
+        Name (_HID, EisaId ("MAT0019"))  // _HID: Hardware ID
+                                         // &lt;-- hey this should be the MAT to be used for my
+                                         //modification of the driver
+
+        &lt;SNIP&gt;
+
+        Method (HINF, 0, Serialized) // I'm guessing this is like a method in C++ speak ?
+        {
+            Acquire (HDMX, 0xFFFF)
+            If ((HINP == HOUP)) // is this some kind of keyboard 'debounce' logic ?
+            {
+                Local0 = Zero
+            }
+            Else
+            {
+                Local0 = DerefOf (HDAT [HOUP])
+                HOUP++
+                HOUP %= 0x20
+            }
+
+            Local1 = (HINP != HOUP)
+            Release (HDMX)
+            If (Local1)
+            {
+                Notify (HKEY, 0x80) // Status Change , and notify the os.
+            }
+
+            Return (Local0)
+        }
+
+        &lt;SNIP&gt;
+
+ }
+</pre>
+
+<p>
+Unlike a real programming language, "Notify" isnt exacltly clear on what it does, i'm sure its clear to someone a lot more
+familiar with ACPI. In this case I can immediately see a problem, that the APCI code in the toshiba-laptop code doesn't
+deal with this <code>EisaId ("MAT0019")</code>.
+</p>
+
+<p>
+A simple test of just adding this to the list of supported drivers, recompiling, reloading the module did not prove
+fruitful.
+</p>
+
+<p>
+TBC.
+</p>
+</div>
+</div>
+</div>
+<div id="outline-container-org6decf5e" class="outline-2">
+<h2 id="org6decf5e">Writing the kernel driver</h2>
+<div class="outline-text-2" id="text-org6decf5e">
+<pre class="example" id="orgdc07d51">
+[root@toughpad dstd]# cat *.dsl |grep MAT0 -B
+--
+
+    Scope (_SB)
+    {
+        Device (MISC)
+        {
+            Name (_HID, EisaId ("MAT0021"))  // _HID: Hardware ID
+--
+
+    Scope (_SB)
+    {
+        Device (HKEY)
+        {
+            Name (_HID, EisaId ("MAT0019"))  // _HID: Hardware ID
+--
+    Scope (_SB)
+    {
+        Device (WLSW)
+        {
+            Mutex (HDMX, 0x00)
+            Name (_HID, EisaId ("MAT0028"))  // _HID: Hardware ID
+</pre>
+
+<p>
+Three possible "MAT0" devices, "HKEY"
+</p>
+</div>
+<div id="outline-container-org1079def" class="outline-3">
+<h3 id="org1079def">Name (_HID, EisaId ("MAT0021"))</h3>
+<div class="outline-text-3" id="text-org1079def">
+<p>
+"MISC" could be it, but
+</p>
+</div>
+</div>
+<div id="outline-container-org91324a4" class="outline-3">
+<h3 id="org91324a4">Name (_HID, EisaId ("MAT0019"))</h3>
+<div class="outline-text-3" id="text-org91324a4">
+<p>
+HKEY sounds more like keyboard.
+</p>
+</div>
+</div>
+<div id="outline-container-orgce1a5dd" class="outline-3">
+<h3 id="orgce1a5dd">Name (_HID, EisaId ("MAT0028"))</h3>
+<div class="outline-text-3" id="text-orgce1a5dd">
+<p>
+Is a child of "WLSW", after googling around I found that this is likely related to wifi and probaly related to the rfkill
+switch (<a href="https://lwn.net/Articles/358574/">https://lwn.net/Articles/358574/</a>)
+</p>
+</div>
+</div>
+</div>
+<div id="outline-container-org9ea90b8" class="outline-2">
+<h2 id="org9ea90b8">Resources</h2>
+<div class="outline-text-2" id="text-org9ea90b8">
+<ul class="org-ul">
+<li><a href="https://lwn.net/Articles/367630/">https://lwn.net/Articles/367630/</a></li>
+<li><a href="https://www.slideshare.net/suselab/acpi-debugging-from-linux-kernel">https://www.slideshare.net/suselab/acpi-debugging-from-linux-kernel</a></li>
+<li><a href="https://gist.github.com/wmealing/c050d23fd252667a2c420e2172bcefca">https://gist.github.com/wmealing/c050d23fd252667a2c420e2172bcefca</a></li>
+<li><a href="https://www.kernel.org/doc/Documentation/acpi/debug.txt">https://www.kernel.org/doc/Documentation/acpi/debug.txt</a></li>
+<li><a href="https://wiki.ubuntu.com/Kernel/Reference/ACPITricksAndTips">https://wiki.ubuntu.com/Kernel/Reference/ACPITricksAndTips</a></li>
+<li><a href="https://github.com/torvalds/linux/blob/9331b6740f86163908de69f4008e434fe0c27691/drivers/platform/x86/panasonic-laptop.c">https://github.com/torvalds/linux/blob/9331b6740f86163908de69f4008e434fe0c27691/drivers/platform/x86/panasonic-laptop.c</a></li>
+<li><a href="https://www.intel.com/content/dam/www/public/us/en/documents/articles/acpi-config-power-interface-spec.pdf">https://www.intel.com/content/dam/www/public/us/en/documents/articles/acpi-config-power-interface-spec.pdf</a></li>
+</ul>
+</div>
+</div>
+</div>
+</body>
+</html>

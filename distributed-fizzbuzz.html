@@ -1,0 +1,520 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+"http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
+<head>
+<!-- 2026-12-04 Fri 03:47 -->
+<meta http-equiv="Content-Type" content="text/html;charset=utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Distributed FizzBuzz: When Does Distribution Actually Pay Off?</title>
+<meta name="generator" content="Org Mode" />
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+<meta http-equiv="Content-Security-Policy" content="style-src-elem 'self' https://wmealing.bluegum.systems;">
+<link rel="stylesheet" href="index.css">
+<meta name="author" content="Wade Mealing" />
+<meta name="description" content="Wade Mealings documentation" />
+</head>
+<body>
+<div id="content" class="content">
+<h1 class="title">Distributed FizzBuzz: When Does Distribution Actually Pay Off?</h1>
+<nav class="navbar-custom">
+    <div class="navbar-container">
+        <div class="navbar-brand">
+            <a href="index.html">Wade Mealing</a>
+        </div>
+
+        <div class="navbar-grid">
+            <div class="navbar-section">
+                <a href="systems.html"><span class="navbar-heading">Systems</span></a>
+                <div class="navbar-tags">
+                    <a href="systems-erlang.html"><span class="navbar-tag">Erlang/OTP</span></a>
+                    <a href="systems-clojure.html"><span class="navbar-tag">Clojure</span></a>
+                    <a href="systems-lfe.html"><span class="navbar-tag">Lisp Flavored Erlang</span></a>
+                    <a href="systems-cellium.html"><span class="navbar-tag">Cellium (TUI Framework)</span></a>
+                </div>
+            </div>
+
+            <div class="navbar-section">
+                <a href="security.html"><span class="navbar-heading">Security</span></a>
+                <div class="navbar-tags">
+                    <a href="security-kernel.html"><span class="navbar-tag">Linux Kernel Analysis</span></a>
+                    <a href="security-ebpf.html"><span class="navbar-tag">eBPF</span></a>
+                    <a href="security-malware.html"><span class="navbar-tag">Malware Reversing</span></a>
+                    <a href="security-rust.html"><span class="navbar-tag">Rust</span></a>
+                </div>
+            </div>
+
+            <div class="navbar-section">
+                <a href="personal.html"><span class="navbar-heading">Personal</span></a>
+            </div>
+        </div>
+
+        <div class="navbar-utility">
+            <a href="rss.xml" class="rss-link">RSS</a>
+        </div>
+    </div>
+</nav>
+<div id="outline-container-ID-2FA3E730-4884-48AC-B4AE-EBB8865555DF" class="outline-2">
+<h2 id="ID-2FA3E730-4884-48AC-B4AE-EBB8865555DF">Summary:</h2>
+<div class="outline-text-2" id="text-orgdc01614">
+<p>
+I wrote a small Erlang program that spreads the 'interview challenge' of FizzBuzz across
+multiple nodes, mostly to explore distribution mechanics rather than to solve anything real.
+What I ended up doing was benchmarking whether distributing FizzBuzz is actually worth it.
+</p>
+
+<p>
+The Short answer is : only at huge scales then, local cores beat the sending anything over the network.
+</p>
+
+<p>
+For those who don't know, FizzBuzz is a test of programmer capability used in the interview process, it is an algorithm
+which counts from 1 upward, it prints:
+</p>
+
+<ul class="org-ul">
+<li>"fizz" for multiples of 3,</li>
+<li>"buzz" for multiples of 5,</li>
+<li>"fizzbuzz" for multiples of both</li>
+<li>Otherise prints number itself otherwise.</li>
+</ul>
+
+<p>
+So the output would be something like this:
+</p>
+
+<pre class="example" id="org0293b87">
+1
+2
+fizz
+4
+buzz
+fizz
+7
+8
+fizz
+buzz.
+
+etc etc..
+</pre>
+
+<p>
+It is not useful, as far as I can see it has no practical application, it is a test.  It is trivial to compute, which is exactly why it's a convenient stand-in here — the point isn't
+the algorithm.  With AI now doing the bulk of the coding I expect to see it used even less often.
+</p>
+</div>
+</div>
+<div id="outline-container-ID-A0566254-291F-4A4F-AD8F-EC69409B15DB" class="outline-2">
+<h2 id="ID-A0566254-291F-4A4F-AD8F-EC69409B15DB">Introduction</h2>
+<div class="outline-text-2" id="text-orgcc1710e">
+<p>
+In this example we plan to 'distribute' the work across multiple processes, these can be run
+on the same computer, or across the network.
+</p>
+
+<p>
+This <a href="https://github.com/wmealing/distributed_fizzbuzz">distributed_fizzbuzz</a> is deliberately a small toy: a single module, <code>fizzbuzz</code>, that chunks a range of
+numbers into equalish parts, hands one chunk to each node, and has each node compute FizzBuzz
+over its slice and hand the result back.
+</p>
+
+<div class="org-src-container">
+<pre class="src src-erlang"><code>distribute() -&gt;
+    Nodes = ['node1@localhost', 'node2@localhost', 'node3@localhost'],
+    Total = 10,
+    Count = length(Nodes),
+    ChunkSize = Total div Count,
+    Rem = Total rem Count,
+    Tasks = [{lists:nth(I, Nodes), I,
+              (I-1) * ChunkSize + min(I-1, Rem) + 1,
+              I * ChunkSize + min(I, Rem)}
+             || I &lt;- lists:seq(1, Count)],
+    %% dispatch Tasks to each node, collect, print
+</code></pre>
+</div>
+
+<p>
+Each 'erlang node' runs <code>fizzbuzz/4</code> over its assigned range and reports back which node produced
+which lines, so the merged output can be traced back to the node that actually did the work:
+</p>
+
+<div class="org-src-container">
+<pre class="src src-erlang"><code>fizzbuzz(Parent, Index, Start, End) -&gt;
+    NumberList = lists:seq(Start, End),
+    Solution = [solve(N) || N &lt;- NumberList],
+    Flattened = [lists:flatten(Sub) || Sub &lt;- Solution],
+    Parent ! {done, Index, node(), Flattened}.
+</code></pre>
+</div>
+</div>
+</div>
+<div id="outline-container-ID-6B594676-1220-41F1-A09E-257EFAA9E02D" class="outline-2">
+<h2 id="ID-6B594676-1220-41F1-A09E-257EFAA9E02D">Benchmark: when is distributing actually worth it?</h2>
+<div class="outline-text-2" id="text-org547e629">
+<p>
+Before knowing what to solve for, I benchmarked my local system:
+</p>
+
+<ul class="org-ul">
+<li>Single-core throughput for <code>solve/1</code> (turns out to be about: ~1.8us/number).</li>
+<li>To compute 100,000,000 numbers on one core: ~181 seconds.</li>
+<li>Same 100M numbers split across 8 local CPU schedulers (no network at all): ~23 seconds.</li>
+<li>RPC dispatch overhead per chunk (localhost or network) is a few ms, one-time, not per-item —
+negligible against minutes of compute at this scale.</li>
+</ul>
+
+<p>
+For a task to be worth distributing, the length of the task must be at LEAST as long as it would
+take to send the task to another node and send it back.  This doesn't consider the time
+that the actual 'work' task takes to run.  If its any shorter forget it.
+</p>
+
+<p>
+Here is the breakdown of time  from  'packet send()' to the other end recv() using my basic measurements and typical
+published figures for network stack latency.
+</p>
+
+<table border="2" cellspacing="0" cellpadding="6" rules="groups" frame="hsides">
+
+
+<colgroup>
+<col  class="org-left" />
+
+<col  class="org-left" />
+
+<col  class="org-left" />
+
+<col  class="org-left" />
+</colgroup>
+<thead>
+<tr>
+<th scope="col" class="org-left">Stage</th>
+<th scope="col" class="org-left">Operation / Component</th>
+<th scope="col" class="org-left">Standard Desktop OS</th>
+<th scope="col" class="org-left">Tuned Server OS</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="org-left">1. TX OS Processing</td>
+<td class="org-left">Syscalls, segmentation, &amp; buffering for 76 pkts</td>
+<td class="org-left">~1,500 to 3,000 µs</td>
+<td class="org-left">~200 to 500 µs</td>
+</tr>
+
+<tr>
+<td class="org-left">2. Bulk Transmission</td>
+<td class="org-left">110 KB data + headers pushed onto wire</td>
+<td class="org-left">~935 µs</td>
+<td class="org-left">~935 µs</td>
+</tr>
+
+<tr>
+<td class="org-left">3. Propagation Delay</td>
+<td class="org-left">Physical electrical travel time (60m total cable)</td>
+<td class="org-left">~0.3 µs</td>
+<td class="org-left">~0.3 µs</td>
+</tr>
+
+<tr>
+<td class="org-left">4. RX OS Processing</td>
+<td class="org-left">76 HW interrupts, stack traversal, recv() copies</td>
+<td class="org-left">~2,000 to 5,000 µs</td>
+<td class="org-left">~400 to 900 µs</td>
+</tr>
+</tbody>
+<tbody>
+<tr>
+<td class="org-left"><b>Total Batch Time</b></td>
+<td class="org-left"><b>Application send() start to final recv()</b></td>
+<td class="org-left"><b>~4.5 to 9.0+ ms</b></td>
+<td class="org-left"><b>~1.5 to 2.4 ms</b></td>
+</tr>
+</tbody>
+</table>
+
+
+<p>
+So we're looking at ~2500 µs before the first packet is received on the remote end and 11 ms in transmit time in addition
+to the time it takes to do the fizzbuzz processing and send the return the first packet (with no data in this measurement)
+</p>
+
+<pre class="example" id="orgdab3d48">
+|---------|----------------------------|--------------|
+| SEND    | PROCESSING                 | SEND         |
+|---------|----------------------------|--------------|
+0 ----------------------------------------------------&gt;  11ms + processing time.
+</pre>
+
+<p>
+We can process on my machine about 1.8 µs per fizzbuzz number, so that means:
+</p>
+
+<pre class="example" id="org6e49090">
+11.5 ms = 11,500 µs ÷ 1.8 µs/number ≈ 6,390 numbers
+</pre>
+
+<p>
+This is a rough first estimate: it treats the whole 11.5 ms as a fixed cost and ignores how
+much data has to come back. The next two sections refine it.
+</p>
+</div>
+<div id="outline-container-org4346642" class="outline-3">
+<h3 id="org4346642">How big is the chunk actually being sent back?</h3>
+<div class="outline-text-3" id="text-org4346642">
+<p>
+The numbers above cover the <b>request</b> its a tuple of a Pid and three integers,
+effectively free to send.
+</p>
+
+<p>
+What I didnt think about measuring was the <b>response</b>: the node has to end the
+computed strings back, and that's the part that actually scales with chunk size.
+</p>
+
+<p>
+Using erlangs built in <code>term_to_binary/1</code> on the <code>{done, Index, Node, Data}</code> tuple that
+comes back from each node, a chunk of 6,390 numbers (the rough estimate from above)
+serializes to about <b>60 KB</b> — roughly 9.4 bytes per number in Erlang's external term format.
+</p>
+
+<p>
+That's not free, and it's the same order of magnitude as the 110 KB / 76 packet example
+already used in the latency table above, so the "~9.0ms transmit" figure in that table
+isn't an arbitrary example, it is approximately the cost of shipping a chunk of that size.
+</p>
+
+<table border="2" cellspacing="0" cellpadding="6" rules="groups" frame="hsides">
+
+
+<colgroup>
+<col  class="org-left" />
+
+<col  class="org-left" />
+
+<col  class="org-left" />
+</colgroup>
+<thead>
+<tr>
+<th scope="col" class="org-left">Link</th>
+<th scope="col" class="org-left">Realistic throughput</th>
+<th scope="col" class="org-left">Transmit time</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="org-left">1 Gbps ethernet</td>
+<td class="org-left">~110 MB/s</td>
+<td class="org-left">~0.5 ms</td>
+</tr>
+
+<tr>
+<td class="org-left">802.11ac wifi</td>
+<td class="org-left">~30 MB/s</td>
+<td class="org-left">~2.0 ms</td>
+</tr>
+
+<tr>
+<td class="org-left">802.11n wifi</td>
+<td class="org-left">~10 MB/s</td>
+<td class="org-left">~6.0 ms</td>
+</tr>
+
+<tr>
+<td class="org-left">100 Mbps ethernet</td>
+<td class="org-left">~9 MB/s</td>
+<td class="org-left">~6.7 ms</td>
+</tr>
+</tbody>
+</table>
+
+<p>
+So for a chunk sized at that first estimate, the return trip alone can eat most of the
+budget that made the chunk "worth it" in the first place on a slower link - the 6.7ms return
+trip over 100 Mbps is more than half of the 11.5ms total this whole calculation was built on.
+The breakeven chunk size isn't fixed; it grows on slower links, because the return payload
+gets relatively more expensive as available bandwidth shrinks.
+</p>
+
+<p>
+This also means the earlier "negligible" claim about RPC overhead only holds for small chunks on fast links — scale the
+chunk up to, say, the 100M-number example above and the response payload swells to roughly a
+gigabyte, at which point transmit time stops being a rounding error and starts being the
+dominant cost.
+</p>
+</div>
+</div>
+<div id="outline-container-org2650ae8" class="outline-3">
+<h3 id="org2650ae8">So when is it actually worth it?</h3>
+<div class="outline-text-3" id="text-org2650ae8">
+<p>
+Putting the two costs together into one inequality: the fixed dispatch overhead (<code>T_fixed</code>),
+and the cost of shipping the results home (<code>N × b/BW</code>). Distributing a chunk of N numbers to
+a remote node beats computing it locally when:
+</p>
+
+<pre class="example" id="org58ed3a3">
+N * t_c  &gt;  T_fixed + N * (b / BW)
+</pre>
+
+<p>
+where N is the number of FizzBuzz items in the chunk, and:
+</p>
+
+<dl class="org-dl">
+<dt><code>t_c</code></dt><dd>local compute time per item (~1.8 µs, measured)</dd>
+<dt><code>T_fixed</code></dt><dd>fixed dispatch overhead, independent of chunk size: the ~2,500 µs from above
+for a request to reach the remote node</dd>
+<dt><code>b</code></dt><dd>size of the response per item (~9.4 bytes, from <code>term_to_binary/1</code>)</dd>
+<dt><code>BW</code></dt><dd>realistic link throughput, in bytes/µs (conveniently, 1 MB/s = 1 byte/µs)</dd>
+</dl>
+
+<p>
+This assumes the local node keeps working while the remote node computes, so the
+remote compute time runs in parallel and isn't on the critical path. <code>T_fixed</code> only counts
+the request's trip out, not the reply's own fixed overhead coming back, so treat the
+breakeven numbers below as a lower bound.
+</p>
+
+<p>
+The throughputs below are realistic guesses for each link, not measurements. Link speeds are
+quoted in Mbps (megabits), throughput in MB/s (megabytes): Mbps = MB/s × 8.
+</p>
+
+<p>
+Solving for N gives the breakeven chunk size:
+</p>
+
+<pre class="example" id="orgf38f189">
+N  &gt;  T_fixed / (t_c - b/BW)
+</pre>
+
+<p>
+This only has a solution if <code>t_c &gt; b/BW</code> — if the network can't move a number's worth of
+response data in less time than it takes to compute that number, no chunk size ever makes
+distributing worth it, because each additional number costs more to ship home than it saves
+in compute. That happens below a bandwidth floor of <code>b/t_c</code>, which works out to roughly
+<b>5.2 MB/s (~42 Mbps)</b> when each number's response is ~9.4 bytes. Below that, distributing is
+a net loss at any N.
+</p>
+
+<p>
+Above the floor, plugging in real link speeds gives the breakeven chunk size:
+</p>
+
+<table border="2" cellspacing="0" cellpadding="6" rules="groups" frame="hsides">
+<caption class="t-above"><span class="table-number">Table 1:</span> Breakeven chunk size by link (below this many numbers, don't bother distributing)</caption>
+
+<colgroup>
+<col  class="org-left" />
+
+<col  class="org-left" />
+
+<col  class="org-left" />
+</colgroup>
+<thead>
+<tr>
+<th scope="col" class="org-left">Link</th>
+<th scope="col" class="org-left">Realistic throughput</th>
+<th scope="col" class="org-left">Breakeven N</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="org-left">100 Mbps ethernet</td>
+<td class="org-left">~9 MB/s</td>
+<td class="org-left">~3,300</td>
+</tr>
+
+<tr>
+<td class="org-left">802.11n wifi</td>
+<td class="org-left">~10 MB/s</td>
+<td class="org-left">~2,900</td>
+</tr>
+
+<tr>
+<td class="org-left">802.11ac wifi</td>
+<td class="org-left">~30 MB/s</td>
+<td class="org-left">~1,700</td>
+</tr>
+
+<tr>
+<td class="org-left">1 Gbps ethernet</td>
+<td class="org-left">~110 MB/s</td>
+<td class="org-left">~1,500</td>
+</tr>
+</tbody>
+</table>
+
+<p>
+The counterintuitive part: breakeven N gets <b>smaller</b> on faster links, not larger. It's
+tempting to think a slow link needs a bigger chunk to "amortize" the trip, but the fixed
+dispatch overhead is the same regardless of link speed — what changes is how much of your
+per-number compute savings the return trip eats into. A faster link erodes less of that
+savings per number, so it takes fewer numbers to clear the fixed overhead. A slow link erodes
+more of it, so you need more numbers - right up until the bandwidth floor, past
+which no amount of numbers ever clears it.
+</p>
+
+<p>
+On the local machine, On the same erlang scheduler (no network involved) the transmit
+times are even lower, i'm down to 30 µs for the 'thread start' to work.
+</p>
+
+<p>
+As my machine is an 8 core system, it would make sense to have this algorithm spread
+out across all local CPU cores before sending to another node on the network.
+</p>
+
+<p>
+I did find that <a href="https://github.com/wmealing/distributed_fizzbuzz#distributed-mandelbrot">distributing mandelbrot</a> was a worthwhile activity, The original run time being 35.5s, cutting it down to 0.81s across multiple devices.  
+</p>
+</div>
+</div>
+</div>
+<div id="outline-container-ID-69E6BB41-AAD3-4364-AE38-1624A29F6FB4" class="outline-2">
+<h2 id="ID-69E6BB41-AAD3-4364-AE38-1624A29F6FB4">Thats a wrap</h2>
+<div class="outline-text-2" id="text-org2b978b2">
+<p>
+None of this was ever about making FizzBuzz fast, it's a toy exercise for getting a feel for
+Erlang's distribution primitives: how nodes actually find each other, what synchronous vs
+async RPC really costs, and how easy it is to end up with something that looks distributed
+without being concurrent.
+</p>
+
+<p>
+To be clear, nobody needs distributed FizzBuzz. It is a small, familiar problem you can
+use to explore Erlang distribution without the domain logic getting in the way. As a learning
+exercise it has real benefits.
+</p>
+
+<p>
+In an effort to understand performance issues, I wrote both <a href="https://github.com/wmealing/distributed_fizzbuzz/blob/main/src/fib.erl">fib</a> and <a href="https://github.com/wmealing/distributed_fizzbuzz/blob/main/src/mandel.erl">mandel</a> which allowed me
+me to better understand distribution problems.
+</p>
+
+<p>
+The code lives at <a href="https://github.com/wmealing/distributed_fizzbuzz">distributed_fizzbuzz</a> if you want to take a look at it yourself.
+</p>
+</div>
+</div>
+<div id="outline-container-ID-056123C6-2DB4-44D3-832E-9B2286DE53B9" class="outline-2">
+<h2 id="ID-056123C6-2DB4-44D3-832E-9B2286DE53B9">Resources:</h2>
+<div class="outline-text-2" id="text-orgd93ff29">
+<p>
+<a href="https://www.erlang.org/doc/apps/erts/erl_dist_protocol.html">Erlang Distribution Protocol</a>
+</p>
+
+<p>
+<a href="https://www.erlang.org/doc/apps/kernel/rpc.html">rpc module reference</a>
+</p>
+
+<p>
+<a href="https://www.erlang.org/doc/apps/kernel/net_adm.html">net_adm module reference</a>
+</p>
+</div>
+</div>
+</div>
+</body>
+</html>
