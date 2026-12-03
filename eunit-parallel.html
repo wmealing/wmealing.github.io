@@ -3,7 +3,7 @@
 "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
-<!-- 2026-12-04 Fri 02:32 -->
+<!-- 2026-12-04 Fri 03:22 -->
 <meta http-equiv="Content-Type" content="text/html;charset=utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Running Erlang EUnit tests in parallel</title>
@@ -47,15 +47,6 @@
             </div>
 
             <div class="navbar-section">
-                <a href="tooling.html"><span class="navbar-heading">Tooling</span></a>
-                <div class="navbar-tags">
-                    <a href="tooling-emacs.html"><span class="navbar-tag">Emacs / Elisp</span></a>
-                    <a href="tooling-cicd.html"><span class="navbar-tag">CI/CD Pipelines</span></a>
-                    <a href="tooling-openscad.html"><span class="navbar-tag">OpenSCAD</span></a>
-                </div>
-            </div>
-
-            <div class="navbar-section">
                 <a href="personal.html"><span class="navbar-heading">Personal</span></a>
             </div>
         </div>
@@ -67,7 +58,7 @@
 </nav>
 <div id="outline-container-ID-75DDFAB7-EC52-4996-8FBF-F4F146C8472B" class="outline-2">
 <h2 id="ID-75DDFAB7-EC52-4996-8FBF-F4F146C8472B">Summary:</h2>
-<div class="outline-text-2" id="text-orgc1a257e">
+<div class="outline-text-2" id="text-org1800def">
 <p>
 By default, EUnit runs tests sequentially. Large test suites benefit from parallel execution. You can enable this in the test code itself or globally via build tool configuration. 
 </p>
@@ -75,7 +66,7 @@ By default, EUnit runs tests sequentially. Large test suites benefit from parall
 </div>
 <div id="outline-container-ID-5F1C912C-FF81-49C6-A225-F6C763503FB8" class="outline-2">
 <h2 id="ID-5F1C912C-FF81-49C6-A225-F6C763503FB8">Introduction</h2>
-<div class="outline-text-2" id="text-org2ceec59">
+<div class="outline-text-2" id="text-orgb6e6da1">
 <p>
 Running tests in parallel reduces total execution time. EUnit provides a wrapper to dispatch tests to worker processes.
 </p>
@@ -100,7 +91,7 @@ Each test in the list runs in its own process. This is for independent unit test
 </div>
 <div id="outline-container-ID-A3B4512C-CC01-61D8-D437-H8E96523E021" class="outline-2">
 <h2 id="ID-A3B4512C-CC01-61D8-D437-H8E96523E021">Rebar3 Configuration</h2>
-<div class="outline-text-2" id="text-org4d0ca45">
+<div class="outline-text-2" id="text-org0cc1504">
 <p>
 You can enable parallel execution globally in your rebar.config file. This allows you to keep your test files
 clean of EUnit-specific parallel wrappers.
@@ -141,7 +132,7 @@ those limits into the repository.
 </div>
 <div id="outline-container-ID-B1A3212C-BB91-50D7-C336-G7D85412D910" class="outline-2">
 <h2 id="ID-B1A3212C-BB91-50D7-C336-G7D85412D910">Parallel Fixtures</h2>
-<div class="outline-text-2" id="text-org619e934">
+<div class="outline-text-2" id="text-org487b785">
 <p>
 Using setup or foreach with inparallel requires attention to process ownership. The setup and cleanup functions run in
 the main EUnit process, while the tests run in worker processes.
@@ -179,7 +170,7 @@ build/config on <a href="https://github.com/russor/crazierl/">Crazierl</a> which
 </div>
 <div id="outline-container-ID-C4FF59A5-10FB-4E35-99B7-2EB148157010" class="outline-2">
 <h2 id="ID-C4FF59A5-10FB-4E35-99B7-2EB148157010">Conclusion</h2>
-<div class="outline-text-2" id="text-org79c0d31">
+<div class="outline-text-2" id="text-orga7e7c54">
 <p>
 Parallel testing is a simple way to optimize your development loop. Choose between inline wrappers for specific suites or Rebar3 configuration for global application. 
 </p>
@@ -187,7 +178,7 @@ Parallel testing is a simple way to optimize your development loop. Choose betwe
 </div>
 <div id="outline-container-ID-056123C6-2DB4-44D3-832E-9B2286DE53B8" class="outline-2">
 <h2 id="ID-056123C6-2DB4-44D3-832E-9B2286DE53B8">Resources:</h2>
-<div class="outline-text-2" id="text-org9fa1979">
+<div class="outline-text-2" id="text-org1c72fe7">
 <p>
 <a href="https://www.erlang.org/doc/apps/eunit/chapter.html">EUnit User's Guide</a> 
 </p>

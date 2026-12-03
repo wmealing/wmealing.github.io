@@ -3,7 +3,7 @@
 "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
-<!-- 2026-12-04 Fri 02:32 -->
+<!-- 2026-12-04 Fri 03:22 -->
 <meta http-equiv="Content-Type" content="text/html;charset=utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Using Emacs org-babel for kernel vulnerability analysis</title>
@@ -47,15 +47,6 @@
             </div>
 
             <div class="navbar-section">
-                <a href="tooling.html"><span class="navbar-heading">Tooling</span></a>
-                <div class="navbar-tags">
-                    <a href="tooling-emacs.html"><span class="navbar-tag">Emacs / Elisp</span></a>
-                    <a href="tooling-cicd.html"><span class="navbar-tag">CI/CD Pipelines</span></a>
-                    <a href="tooling-openscad.html"><span class="navbar-tag">OpenSCAD</span></a>
-                </div>
-            </div>
-
-            <div class="navbar-section">
                 <a href="personal.html"><span class="navbar-heading">Personal</span></a>
             </div>
         </div>
@@ -67,7 +58,7 @@
 </nav>
 <div id="outline-container-ID-A438D073-90AD-40F7-91BC-13CA82931B0B" class="outline-2">
 <h2 id="ID-A438D073-90AD-40F7-91BC-13CA82931B0B">Introduction</h2>
-<div class="outline-text-2" id="text-org9ce2912">
+<div class="outline-text-2" id="text-org0e7293d">
 <p>
 I am a long time emacs user, and wanted to automate as much of my workflow as possible.  Just understanding flaws in C can be a time-consuming process, especially when working with large git trees like the kernel. However, Emacs offers a useful tool called org-babel (part of org-mode)  that can help speed up analysis workflows. Org-babel allows you to execute code blocks in Org mode files and capture the results, figures, and tables.  I will work through a fictional flaw in the kernel, because I’m not allowed to share the <b>exact</b> secret sauce of a flaw, but this should be a good starting point.
 </p>
@@ -91,7 +82,7 @@ Rather than switching between Emacs and your terminal, org-babel can run data pr
 </div>
 <div id="outline-container-ID-82507D3F-F6D8-4D82-B674-CE3B14A91018" class="outline-2">
 <h2 id="ID-82507D3F-F6D8-4D82-B674-CE3B14A91018">File metadata</h2>
-<div class="outline-text-2" id="text-org44968b5">
+<div class="outline-text-2" id="text-orgd687e77">
 <p>
 Each flaw that is analysed starts from a template, the template contains the a “Org-mode” tree-structured file which where headings can have subheadings.  This allows you to organize the output of my work hierarchically and fold/unfold sections of the tree.
 </p>
@@ -100,7 +91,7 @@ Each flaw that is analysed starts from a template, the template contains the a �
 Before any of the tree structure there is some file specific metadata:
 </p>
 
-<pre class="example" id="orgef7aa1d">
+<pre class="example" id="org8ccbb7f">
 #+TODO: [_] [✓] [x] [x] [NA]
 #+options: num:nil
 
@@ -137,7 +128,7 @@ To create a code block in org-babel, you use the #+BEGIN_SRC and #+END_SRC lines
 For example: 
 </p>
 
-<pre class="example" id="org05d59fb">
+<pre class="example" id="orgaaf7f70">
 #+BEGIN_SRC emacs-lisp
 (org-mode-restart)
 #+END_SRC
@@ -158,7 +149,7 @@ In our example, though when we put the cursor inside the code-block and hit <b><
 </div>
 <div id="outline-container-ID-9E4B350C-C468-4624-A7F7-AD0DAB2C2E66" class="outline-2">
 <h2 id="ID-9E4B350C-C468-4624-A7F7-AD0DAB2C2E66">The power of the checklist.</h2>
-<div class="outline-text-2" id="text-orgd77f789">
+<div class="outline-text-2" id="text-org8ba4dc9">
 <p>
 Its easy to forget things, I know as I do it all the time.  Many people [preach the power of checklists](<a href="http://atulgawande.com/book/the-checklist-manifesto/">http://atulgawande.com/book/the-checklist-manifesto/</a>) , it minimises mistakes because I need to ensure that each checklist item is at least acknowledged as being done, undone or invalid.  I use each item in org-modes tree structure as a checklist item, and checklists can have subchecklists, etc.   This reduced errors in my analysis by approximately 22.5% .  I know this because each flaw is being checked by another engineer inside the Red Hat product security group.
 </p>
@@ -171,7 +162,7 @@ I start by reading through the upstream commit that either fixes the flaw or the
 This is my first checklist item, did I read it and explain the flaw.
 </p>
 
-<pre class="example" id="org20672b9">
+<pre class="example" id="org3ae31ff">
 * [_] Briefly explain the flaw in your own words and discuss its severity.
 </pre>
 
@@ -179,7 +170,7 @@ This is my first checklist item, did I read it and explain the flaw.
 This is prefixed with the asterix as it s a heading, adn the [_] is one of the possible ‘states’ that this checklist item is in, it starts in the ‘unknown’ state.   This is a top-level tree element with no branches.  Usually I’d write a quick description like this below the checklist item.  
 </p>
 
-<pre class="example" id="orgdb68c52">
+<pre class="example" id="orgb2c2a5c">
 This flaw appears to be a flaw in the management of the multiplication overflow
 when a user can specify x,y,z in conditions m.  This can incorrectly create a
 condition where writes allocation may end up being less than expected, but when
@@ -200,7 +191,7 @@ The next thing we do is identify which part of the kernel source code that this 
 We should start of to see if this code is built for any of the released kernels.   I have each of the kernel sources for each release of the linux checked out on an NVME disk because I do often need to grep large chunks checkouts and NVME ends up making the interactions much faster.
 </p>
 
-<pre class="example" id="orgbcf067e">
+<pre class="example" id="orgf248ce8">
 * [_] Which kernels include this faulty code ?
 </pre>
 
@@ -212,7 +203,7 @@ The kernel build process uses CONFIG directives in build files to set which code
 The general rule of thumb is that if file exists in fs, you can see the CONFIG directive that builds it by looking in the Makekfile in the same directory.  This is not always the case, sometimes it may be the prent directory, but its frequently the case.
 </p>
 
-<pre class="example" id="org123651a">
+<pre class="example" id="org1bf2635">
 ** [_] Upstream
 :PROPERTIES:
 :header-args:sh+: :dir "/home/wmealing/fast/linux/"
@@ -223,7 +214,7 @@ The general rule of thumb is that if file exists in fs, you can see the CONFIG d
 This is a child node of the above, which usually right below it has the following org-babel block:
 </p>
 
-<pre class="example" id="orgb5af6c9">
+<pre class="example" id="org78e7cc8">
 #+BEGIN_SRC sh :exports both
 cat fs/Makefile | grep -B 2 -A 2 fake-read-only-no-block-device.c
 #+END_SRC
@@ -246,7 +237,7 @@ I then explicitly export the variable for use in future code blocks by execute a
 
 
 
-<pre class="example" id="org2150b4a">
+<pre class="example" id="orge0b3e23">
 #+name: CONFIG_DIRECTIVE
 #+BEGIN_SRC sh :exports none
 echo -n "CONFIG_SOMETHING"
@@ -260,7 +251,7 @@ CONFIG_SOMETHING
 Now we break this down into specific releases. I will cover fedora and rhel-9 as two examples, the other RHEL releases are similar but have different default settings that are more relevant to the lifecycle.
 </p>
 
-<pre class="example" id="org5784b3d">
+<pre class="example" id="org5c8c7ed">
 ** [_] Fedora
 :PROPERTIES:
 :header-args:sh+: :dir "/home/wmealing/fast/fedora/"
@@ -271,7 +262,7 @@ Now we break this down into specific releases. I will cover fedora and rhel-9 as
 This contains the current fedora kernel checked out from git, along with the “.config” files used to set build directives.  These files are ‘vendor driven’ which end up making the build time configuration of the kernel.  Fortunately they are pretty sanely set out so searching them isnt a big deal.
 </p>
 
-<pre class="example" id="org41fd91d">
+<pre class="example" id="org5a27054">
 #+BEGIN_SRC sh :results verbatim  :exports results :cache yes :var config=CONFIG_DIRECTIVE
 grep -R  "$config=" /home/wmealing/fast/fedora/redhat/configs/*  
 #+END_SRC
@@ -288,7 +279,7 @@ This will usually return a value if its set, these seem to be pretty consistent 
 If Fedora kernels include the build option, now it is time to check to see if it includes the bug.
 </p>
 
-<pre class="example" id="orgadc58b7">
+<pre class="example" id="orgb0d17f7">
 #+BEGIN_SRC sh :exports both :async :cache yes :var config=CONFIG_DIRECTIVE
 git grep -W 'broken_function_name' *.c 
 #+END_SRC
@@ -315,7 +306,7 @@ Now i would mark it affected or unaffected.  I use a tool which I’m not allowe
 
 
 
-<pre class="example" id="orgd9d6650">
+<pre class="example" id="org6fb8f38">
 #+BEGIN_SRC sh :exports both :async :cache yes :var config=CONFIG_DIRECTIVE
  sfm2 $FLAWBZ fedora/kernel=affected,fix
 #+END_SRC
@@ -329,7 +320,7 @@ Once I’m done i hit <b><b>C-c C-t</b></b>, and the tickbox in the “Fedora”
 And the same for Red Hat Enterprise LInux 9.
 </p>
 
-<pre class="example" id="org8e082a9">
+<pre class="example" id="org900f670">
 ** [_] Red Hat Enterprise Linux 9
 :PROPERTIES:
 :header-args:sh+: :dir "/home/wmealing/fast/rhel-9/"
@@ -344,7 +335,7 @@ The below shell is automatically run from within the :dir directory setting as s
 I dont include the result in the template, but an example is shown below so you can see what the output kinda would look like.
 </p>
 
-<pre class="example" id="org4016cf2">
+<pre class="example" id="org820df27">
 #+BEGIN_SRC sh :exports both :async :cache yes 
 git grep -W 'broken_function_name' *.c 
 #+END_SRC
@@ -374,7 +365,7 @@ Now usually, i’d write a reproducer that exercises this code, so that i can ma
 I also make the reproducer in org-babel, I did at one point have this “[tangling](<a href="https://orgmode.org/manual/Extracting-Source-Code.html">https://orgmode.org/manual/Extracting-Source-Code.html</a>)” but I had since changed back to the following bash snippet to get my reproducer.
 </p>
 
-<pre class="example" id="orge06fa0e">
+<pre class="example" id="orgbb8957b">
 #+BEGIN_SRC sh :exports both :var FLAWBZ=$FLAWBZ :cache yes 
 cat &lt;&lt; EOF &gt; ~/reproducers/$FLAWBZ.c
 
@@ -405,7 +396,7 @@ First I need to reserve a system.
 </p>
 
 
-<pre class="example" id="org54d5ee3">
+<pre class="example" id="orgbef7f87">
 #+NAME: reserved-system
 #+BEGIN_SRC sh :exports both :var FLAWBZ=$FLAWBZ  :cache yes 
 SYSTEM=`system-reserve rhel-9 5.14.0-162.6.1`
@@ -423,7 +414,7 @@ Finally, i mark the release affected.
 </p>
 
 
-<pre class="example" id="orgb74a833">
+<pre class="example" id="org8c8c961">
 #+BEGIN_SRC sh :exports both :var FLAWBZ=$FLAWBZ  :cache yes 
  sfm2 $FLAWBZ rhel-9/kernel=affected,fix
  sfm2 $FLAWBZ rhel-9/kernel-rt=affected,fix
@@ -441,7 +432,7 @@ Both kernel and kernel-rt have very similar -build- CONFIG_ directives, but if i
 </div>
 <div id="outline-container-ID-0A2CD10E-C6E8-4629-9602-958938C5F082" class="outline-2">
 <h2 id="ID-0A2CD10E-C6E8-4629-9602-958938C5F082">All other releases</h2>
-<div class="outline-text-2" id="text-orgab057a3">
+<div class="outline-text-2" id="text-orgb2d2d59">
 <p>
 Each release of Red Hat Enterprise Linux has a heading that points to a directory of the current git trees used to build that version of RHEL
 </p>
@@ -453,14 +444,14 @@ Some releases require special handling, as they are in different parts of the pr
 </div>
 <div id="outline-container-ID-49B0CAE6-9187-4694-B5D0-1799F032B751" class="outline-2">
 <h2 id="ID-49B0CAE6-9187-4694-B5D0-1799F032B751">Setting the CVSS.</h2>
-<div class="outline-text-2" id="text-org26d1a58">
+<div class="outline-text-2" id="text-orgc3e581f">
 <p>
 The CVSS score is commonly shared between different vulnerability databases, NVD/Mitre can often score flaws different to Red Hat, if there is a difference I should email them and explain why as they may not have the same understanding of the flaw.  I have disagreed with NVD approximately 32 times in my entire time, they have modified their flaws with this new rating 30 times.
 </p>
 
 
 
-<pre class="example" id="org74b8536">
+<pre class="example" id="org6d04daf">
 
 * [_] Setting the CVSS score
 
@@ -482,13 +473,13 @@ This shows the current cvssv3 score, and then you can set the score immediately 
 </div>
 <div id="outline-container-ID-515C624A-841A-4E2F-81FB-16538F20C3E4" class="outline-3">
 <h3 id="ID-515C624A-841A-4E2F-81FB-16538F20C3E4">Fixed in upstream:</h3>
-<div class="outline-text-3" id="text-org35d389f">
+<div class="outline-text-3" id="text-orgfa2e78b">
 <p>
 NVD for some reason ask Red Hat to submit where things are fixed in upstreams release (As a rule all fixes must be upstreamed before being included in the kernel, this way everyone wins) so for some reason it falls to me to chase that down, even though we never ship ‘upstream’ code.
 </p>
 
 
-<pre class="example" id="org95790b7">
+<pre class="example" id="org77384f4">
 ** [_] Upstream fixed in version.
 :PROPERTIES:
 :header-args:sh+: :dir "/home/wmealing/fast/linux/"
@@ -501,7 +492,7 @@ Once again we use the :dir option to infuence the children code-blocks (Think of
 </p>
 
 
-<pre class="example" id="orga1d2e92">
+<pre class="example" id="org2e26494">
 #+begin_src sh :dir ~/fast/linux :exports results
 git blame fs/fake-read-only-no-block-device.c  |grep -A5 -B5 'identifier'
 #+end_src
@@ -521,7 +512,7 @@ I did have some trickery written to pull the commit ID off the line, but it ende
 </p>
 
 
-<pre class="example" id="org8be6639">
+<pre class="example" id="orgd15552b">
 #+begin_src sh :exports results :dir ~/fast/linux
 git tag --contains 72FG2AF
 #+END_SRC
@@ -535,7 +526,7 @@ v5.14rc2
 So, i’d then set it with the command:
 </p>
 
-<pre class="example" id="orgc69f518">
+<pre class="example" id="org754b6ae">
 #+begin_src sh
 sfm2 flaw $FLAWBZ change --fixed-in "kernel v5.14-rc2"
 #+end_src
@@ -545,7 +536,7 @@ sfm2 flaw $FLAWBZ change --fixed-in "kernel v5.14-rc2"
 </div>
 <div id="outline-container-ID-7BD76502-D179-42D0-868C-20DCED86FDF5" class="outline-2">
 <h2 id="ID-7BD76502-D179-42D0-868C-20DCED86FDF5">Other workflow and exporting data.</h2>
-<div class="outline-text-2" id="text-org838f91e">
+<div class="outline-text-2" id="text-orgad476b7">
 <p>
 There are significant number of other checklist items that I have not covered here, that you can see in the demonstration template.  The large number of items that I had to remember made it obvious to me that checklisting and automation was the only way to reduce mistakes and increase the quality.
 </p>
@@ -557,7 +548,7 @@ Once all of the checklist items were complete, I would use the [org-export](<a h
 </div>
 <div id="outline-container-ID-F74E7795-2840-4049-B3DE-7A1F5E3D0F3E" class="outline-2">
 <h2 id="ID-F74E7795-2840-4049-B3DE-7A1F5E3D0F3E">Conclusion</h2>
-<div class="outline-text-2" id="text-org28a2af2">
+<div class="outline-text-2" id="text-orgaf3408e">
 <p>
 Org-babel makes it easy to interleave text, code, and the results of running that code. This integrated workflow reduces the time spent switching between editing text, running code, and reviewing the results. You can focus on telling a coherent story with your data analysis without disruptive context switches.
 </p>
@@ -590,7 +581,7 @@ If you have structured work that repeats commonly , I would strongly suggest loo
 </div>
 <div id="outline-container-ID-6A4D6F43-62BD-4F7F-8555-FF05BA4EEDDE" class="outline-2">
 <h2 id="ID-6A4D6F43-62BD-4F7F-8555-FF05BA4EEDDE">Resources:</h2>
-<div class="outline-text-2" id="text-org82164b8">
+<div class="outline-text-2" id="text-org4bb724c">
 <ul class="org-ul">
 <li><a href="https://orgmode.org/worg/org-contrib/babel/intro.html">Org-babel introduction</a></li>
 <li><a href="https://orgmode.org/manual/Environment-of-a-Code-Block.html">Environment of a Code Block</a></li>

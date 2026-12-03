@@ -3,7 +3,7 @@
 "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
-<!-- 2026-12-04 Fri 02:32 -->
+<!-- 2026-12-04 Fri 03:21 -->
 <meta http-equiv="Content-Type" content="text/html;charset=utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Stateless rendering with the Elm Architecture in Erlang — Cellium 007</title>
@@ -47,15 +47,6 @@
             </div>
 
             <div class="navbar-section">
-                <a href="tooling.html"><span class="navbar-heading">Tooling</span></a>
-                <div class="navbar-tags">
-                    <a href="tooling-emacs.html"><span class="navbar-tag">Emacs / Elisp</span></a>
-                    <a href="tooling-cicd.html"><span class="navbar-tag">CI/CD Pipelines</span></a>
-                    <a href="tooling-openscad.html"><span class="navbar-tag">OpenSCAD</span></a>
-                </div>
-            </div>
-
-            <div class="navbar-section">
                 <a href="personal.html"><span class="navbar-heading">Personal</span></a>
             </div>
         </div>
@@ -65,9 +56,9 @@
         </div>
     </div>
 </nav>
-<div id="outline-container-org1a776cb" class="outline-2">
-<h2 id="org1a776cb">Summary:</h2>
-<div class="outline-text-2" id="text-org1a776cb">
+<div id="outline-container-org9e66f70" class="outline-2">
+<h2 id="org9e66f70">Summary:</h2>
+<div class="outline-text-2" id="text-org9e66f70">
 <p>
 <a href="https://github.com/wmealing/cellium">Cellium</a> implements the <a href="https://guide.elm-lang.org/architecture/">Elm Architecture</a>, I've been working on some minor changes to make working with it in erlang as simply as I can.
 </p>
@@ -83,9 +74,9 @@ Maybe its a bad idea to have 'widget data' in the Model, fortunately its optiona
 </p>
 </div>
 </div>
-<div id="outline-container-org437dc53" class="outline-2">
-<h2 id="org437dc53">Introduction</h2>
-<div class="outline-text-2" id="text-org437dc53">
+<div id="outline-container-org19ca09f" class="outline-2">
+<h2 id="org19ca09f">Introduction</h2>
+<div class="outline-text-2" id="text-org19ca09f">
 <p>
 While writing applications using my Cellium application, I found myself writing the same pattern of code over and over again.  This can not stand.
 </p>
@@ -158,9 +149,9 @@ and merge the values for that widget id, into the dsl automatically.
 This magic is optional magic though, you dont need to put or have a widget_states in your mode, I'm not your mum.
 </p>
 </div>
-<div id="outline-container-org95adf07" class="outline-4">
-<h4 id="org95adf07">Example:</h4>
-<div class="outline-text-4" id="text-org95adf07">
+<div id="outline-container-orgc1a9a94" class="outline-4">
+<h4 id="orgc1a9a94">Example:</h4>
+<div class="outline-text-4" id="text-orgc1a9a94">
 <p>
 In the example below, notice how `text_input` and `list` are defined with only an `id`.
 The framework "fills in" the text and scroll position automatically from the Model.
@@ -176,9 +167,9 @@ The framework "fills in" the text and scroll position automatically from the Mod
 </div>
 </div>
 </div>
-<div id="outline-container-org683d658" class="outline-4">
-<h4 id="org683d658">Initializing State</h4>
-<div class="outline-text-4" id="text-org683d658">
+<div id="outline-container-orgbbed184" class="outline-4">
+<h4 id="orgbbed184">Initializing State</h4>
+<div class="outline-text-4" id="text-orgbbed184">
 <p>
 You can provide initial values for components in your <code>init/1</code> function:
 </p>
@@ -257,9 +248,9 @@ other parts of your system.  If you had multiple values to merge, just save it f
 </p>
 </div>
 </div>
-<div id="outline-container-org0cbda73" class="outline-4">
-<h4 id="org0cbda73">What does this look like ?</h4>
-<div class="outline-text-4" id="text-org0cbda73">
+<div id="outline-container-org6a0696b" class="outline-4">
+<h4 id="org6a0696b">What does this look like ?</h4>
+<div class="outline-text-4" id="text-org6a0696b">
 <p>
 This means that updating the widget_states of the model, eventually will affect the rendered widget, so that
 modification in <code>update/2</code> above would turn:
@@ -287,17 +278,17 @@ This means you can update the widgets in the modules <code>update/2</code> funct
 </div>
 </div>
 </div>
-<div id="outline-container-org74f2690" class="outline-2">
-<h2 id="org74f2690">Conclusion</h2>
-<div class="outline-text-2" id="text-org74f2690">
+<div id="outline-container-orgbba2d8b" class="outline-2">
+<h2 id="orgbba2d8b">Conclusion</h2>
+<div class="outline-text-2" id="text-orgbba2d8b">
 <p>
 Just do things, this is my thing.
 </p>
 </div>
 </div>
-<div id="outline-container-orgd0822f5" class="outline-2">
-<h2 id="orgd0822f5">Resources:</h2>
-<div class="outline-text-2" id="text-orgd0822f5">
+<div id="outline-container-orgb383c82" class="outline-2">
+<h2 id="orgb383c82">Resources:</h2>
+<div class="outline-text-2" id="text-orgb383c82">
 <ul class="org-ul">
 <li><a href="https://erlang.org/documentation/doc-6.0/doc/reference_manual/maps.html">Erlang maps docs</a></li>
 </ul>

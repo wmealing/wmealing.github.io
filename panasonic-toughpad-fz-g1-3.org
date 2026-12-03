@@ -104,7 +104,7 @@ The front facing buttons on the Toughpad mostly worked out of the box. I had don
 :ID:       06F6FF4C-E83F-45AF-9BAC-8AC0B247F6D2
 :END:
 
-Currently have only *A1 working*, *A2 is not working*. I've started [[./toughpad-fz-g1-buttons-acpi.md][chronicaling my investigation]].
+Currently have only *A1 working*, *A2 is not working*. I've started [[./toughpad-fz-g1-buttons-acpi.html][chronicaling my investigation]].
 
 ** Volume up and volume down
 :PROPERTIES:

@@ -3,7 +3,7 @@
 "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
-<!-- 2026-12-04 Fri 02:34 -->
+<!-- 2026-12-04 Fri 03:23 -->
 <meta http-equiv="Content-Type" content="text/html;charset=utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>How Trickbot malware persists with cron on Linux</title>
@@ -47,15 +47,6 @@
             </div>
 
             <div class="navbar-section">
-                <a href="tooling.html"><span class="navbar-heading">Tooling</span></a>
-                <div class="navbar-tags">
-                    <a href="tooling-emacs.html"><span class="navbar-tag">Emacs / Elisp</span></a>
-                    <a href="tooling-cicd.html"><span class="navbar-tag">CI/CD Pipelines</span></a>
-                    <a href="tooling-openscad.html"><span class="navbar-tag">OpenSCAD</span></a>
-                </div>
-            </div>
-
-            <div class="navbar-section">
                 <a href="personal.html"><span class="navbar-heading">Personal</span></a>
             </div>
         </div>
@@ -67,7 +58,7 @@
 </nav>
 <div id="outline-container-ID-E3178599-4C54-4844-B161-9C43D7C88B51" class="outline-2">
 <h2 id="ID-E3178599-4C54-4844-B161-9C43D7C88B51">What is persistence ?</h2>
-<div class="outline-text-2" id="text-orge4e2743">
+<div class="outline-text-2" id="text-org42b8858">
 <p>
 A system may be rebooted during regular intervals as part of its
 lifecycle when a new kernel is updated or if it enters an unknown
@@ -82,7 +73,7 @@ task scheduling service to ensure it will continue to execute
 </div>
 <div id="outline-container-ID-B51F512E-3A47-4D4F-A9A2-ABBDC393761D" class="outline-2">
 <h2 id="ID-B51F512E-3A47-4D4F-A9A2-ABBDC393761D">Recovering an executable file.</h2>
-<div class="outline-text-2" id="text-org5d930ff">
+<div class="outline-text-2" id="text-org08a0ad6">
 <p>
 The /proc filesystem will maintain a link to all files opened by an
 executing process even if the file has been removed from disk.
@@ -91,7 +82,7 @@ executing process even if the file has been removed from disk.
 <p>
 Each processes open files can be read from /proc/&lt;numeric-pid&gt;/exe
 </p>
-<pre class="example" id="org37f641a">
+<pre class="example" id="org9fcaceb">
 $ sudo ls -l /proc/975301/exe
 lrwxrwxrwx. 1 root root 0 Nov  8 22:50 /proc/975301/exe -&gt; /tmp/.malware/init
 </pre>
@@ -101,7 +92,7 @@ This is a regular file, and with root user permissions, the file can
 be copied for later inspection.
 </p>
 
-<pre class="example" id="org48f7819">
+<pre class="example" id="org9bb261a">
 $ cat /proc/975301/exec &gt;&gt; ~/captured-executable
 </pre>
 
@@ -111,7 +102,7 @@ executable script will be available in another location in the
 `/proc/&lt;some-pid&gt;/fd/
 </p>
 
-<pre class="example" id="org479272e">
+<pre class="example" id="orgd3b92ee">
 $ sudo ls -l /proc/975301/fd/
  total 0
  lr-x------. 1 root root 64 Nov 10 01:08 0 -&gt; /dev/null
@@ -122,12 +113,12 @@ $ sudo ls -l /proc/975301/fd/
 </div>
 <div id="outline-container-ID-168D406A-D6E3-4336-9B84-F8DC745DAB62" class="outline-2">
 <h2 id="ID-168D406A-D6E3-4336-9B84-F8DC745DAB62">The sample code.</h2>
-<div class="outline-text-2" id="text-orga66243a">
+<div class="outline-text-2" id="text-org22760d8">
 <p>
 Mirai's self deletion code is simple and unerror checked.
 </p>
 
-<pre class="example" id="orgf68a314">
+<pre class="example" id="orgd3dc56a">
 // Delete self
 unlink(args[0]);
 </pre>
@@ -145,7 +136,7 @@ author did not care about any of them.
 </div>
 <div id="outline-container-ID-C5CD35F3-92B5-49F0-BC7A-3BAF3258FD23" class="outline-2">
 <h2 id="ID-C5CD35F3-92B5-49F0-BC7A-3BAF3258FD23">Porting to rust.</h2>
-<div class="outline-text-2" id="text-org4df5e46">
+<div class="outline-text-2" id="text-org954b71c">
 <p>
 To implement the same functionality in rust we first need to get the
 current processes executable file path.
@@ -167,7 +158,7 @@ removed from disk during execution, and the process will continue
 to run.
 </p>
 
-<pre class="example" id="orga53a448">
+<pre class="example" id="org96e2169">
 use std::fs;
 
  fn main() {
@@ -202,7 +193,7 @@ using the same ports and had the same process name.
 </div>
 <div id="outline-container-ID-971F5347-2F1B-469F-B8A9-8B4D82AF71C0" class="outline-2">
 <h2 id="ID-971F5347-2F1B-469F-B8A9-8B4D82AF71C0">Resources:</h2>
-<div class="outline-text-2" id="text-orgea5c385">
+<div class="outline-text-2" id="text-org7d73f26">
 <ul class="org-ul">
 <li><a href="https://github.com/wmealing/Mirai-Source-Code">Mirai source code</a></li>
 </ul>

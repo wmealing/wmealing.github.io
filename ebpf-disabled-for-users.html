@@ -3,7 +3,7 @@
 "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
-<!-- 2026-12-04 Fri 02:32 -->
+<!-- 2026-12-04 Fri 03:21 -->
 <meta http-equiv="Content-Type" content="text/html;charset=utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Why eBPF for users is disabled in some distributions</title>
@@ -48,15 +48,6 @@
             </div>
 
             <div class="navbar-section">
-                <a href="tooling.html"><span class="navbar-heading">Tooling</span></a>
-                <div class="navbar-tags">
-                    <a href="tooling-emacs.html"><span class="navbar-tag">Emacs / Elisp</span></a>
-                    <a href="tooling-cicd.html"><span class="navbar-tag">CI/CD Pipelines</span></a>
-                    <a href="tooling-openscad.html"><span class="navbar-tag">OpenSCAD</span></a>
-                </div>
-            </div>
-
-            <div class="navbar-section">
                 <a href="personal.html"><span class="navbar-heading">Personal</span></a>
             </div>
         </div>
@@ -68,7 +59,7 @@
 </nav>
 <div id="outline-container-ID-B5F06EF6-E10D-4D9A-A76C-0D917B543093" class="outline-2">
 <h2 id="ID-B5F06EF6-E10D-4D9A-A76C-0D917B543093">Table of Contents</h2>
-<div class="outline-text-2" id="text-org78b3bc1">
+<div class="outline-text-2" id="text-orgdf10509">
 <ul class="org-ul">
 <li>Why eBPF filter operations are privileged in some distributions?</li>
 <li>Why is this effectively limited to root (CAP_SYS_ADMIN) only?</li>
@@ -79,7 +70,7 @@
 </div>
 <div id="outline-container-ID-ADBE78DA-D1EA-449B-95E9-077B32697A10" class="outline-2">
 <h2 id="ID-ADBE78DA-D1EA-449B-95E9-077B32697A10">Why eBPF filter operations are privileged in some distributions?</h2>
-<div class="outline-text-2" id="text-orgbffe270">
+<div class="outline-text-2" id="text-orgefd3735">
 <p>
 eBPF is a mechanism in which local users can tell the Linux kernel to attach pseudocode to tracepoints, kprobes, and perf events in the kernel. This pseudocode is later translated into native instructions and executed. Because of this it is heavily used in performance tuning and benchmarking. As this instrumentation can be carried out without recompiling the kernel, eBPF is very attractive for systems where this could be prohibitive either due to cost, downtime, or complexity.
 </p>
@@ -107,7 +98,7 @@ It provides such checks as:
 </div>
 <div id="outline-container-ID-FDCFC0C9-2968-4C06-B40C-5A47FBBAEE08" class="outline-2">
 <h2 id="ID-FDCFC0C9-2968-4C06-B40C-5A47FBBAEE08">Why is this effectively limited to root (CAP_SYS_ADMIN) only?</h2>
-<div class="outline-text-2" id="text-orged84cbd">
+<div class="outline-text-2" id="text-org38819f5">
 <p>
 The decision to limit this syscall to a user with CAP_SYS_ADMIN in the initial namespace was intended to reduce the attack surface available to potential intruders.
 </p>
@@ -127,7 +118,7 @@ Since pseudocode translation and verification is a complex process, error handli
 </div>
 <div id="outline-container-ID-A8897DEC-827F-4034-BC59-5AE5C1C0BBA7" class="outline-2">
 <h2 id="ID-A8897DEC-827F-4034-BC59-5AE5C1C0BBA7">How can I give a user access to use eBPF?</h2>
-<div class="outline-text-2" id="text-org785b291">
+<div class="outline-text-2" id="text-org494dfc6">
 <p>
 One possible workaround is to use setcap(8) to set the CAP_SYS_ADMIN flag on a trusted binary with minimal attack surface that would call the relevant bpf(2) syscall. For more information on the capabilities feature of the kernel check out capabilities(7).
 </p>
@@ -143,7 +134,7 @@ Red Hat Enterprise Linux does not have /proc/sys/kernel/unprivileged_bpf_disable
 </div>
 <div id="outline-container-ID-DBB10AEF-212C-4828-90D0-65BC4DBF49C7" class="outline-2">
 <h2 id="ID-DBB10AEF-212C-4828-90D0-65BC4DBF49C7">Conclusion</h2>
-<div class="outline-text-2" id="text-org1d2cf8a">
+<div class="outline-text-2" id="text-org45a48f1">
 <p>
 Some Linux distributions, in the future, may ship with the ability to allow users to insert eBPF rules. At this time RHEL and CENTOS has attempted to reduce the risk of eBPF exploitation by limiting access to root and CAP_SYS_ADMIN enabled processes. This trade-off reduces the attack vector on the system at the cost of limiting which users can take advantage of eBPF functionality.
 </p>

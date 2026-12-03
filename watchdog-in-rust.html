@@ -3,7 +3,7 @@
 "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
-<!-- 2026-12-04 Fri 02:34 -->
+<!-- 2026-12-04 Fri 03:23 -->
 <meta http-equiv="Content-Type" content="text/html;charset=utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Mirai's watchdog trick, rewritten in Rust</title>
@@ -240,15 +240,6 @@
             </div>
 
             <div class="navbar-section">
-                <a href="tooling.html"><span class="navbar-heading">Tooling</span></a>
-                <div class="navbar-tags">
-                    <a href="tooling-emacs.html"><span class="navbar-tag">Emacs / Elisp</span></a>
-                    <a href="tooling-cicd.html"><span class="navbar-tag">CI/CD Pipelines</span></a>
-                    <a href="tooling-openscad.html"><span class="navbar-tag">OpenSCAD</span></a>
-                </div>
-            </div>
-
-            <div class="navbar-section">
                 <a href="personal.html"><span class="navbar-heading">Personal</span></a>
             </div>
         </div>
@@ -260,14 +251,14 @@
 </nav>
 <div id="outline-container-ID-BD7C627C-2267-42D8-B6F4-4B2DA108A041" class="outline-2">
 <h2 id="ID-BD7C627C-2267-42D8-B6F4-4B2DA108A041">Disabling the watchdog.</h2>
-<div class="outline-text-2" id="text-org1059be9">
+<div class="outline-text-2" id="text-orgdda437d">
 <p>
 One of the first things that mirai does is disable the watchdog of the
 host to ensure that it didnt reboot if the system begins to take too
 long.
 </p>
 
-<pre class="example" id="org1efe3f0">
+<pre class="example" id="org21e18a4">
 
 // Prevent watchdog from rebooting device
 if ((wfd = open("/dev/watchdog", 2)) != -1 ||
@@ -285,7 +276,7 @@ if ((wfd = open("/dev/watchdog", 2)) != -1 ||
 Lets break that down,
 </p>
 
-<pre class="example" id="org9d3dedb">
+<pre class="example" id="orgd101006">
 if ((wfd = open("/dev/watchdog", 2)) != -1 ||
 </pre>
 
@@ -318,7 +309,7 @@ method of disabling the watchdog. there is another&hellip;
 </div>
 <div id="outline-container-ID-09B08BAA-6EBE-416B-888B-A2A70BF23EFC" class="outline-2">
 <h2 id="ID-09B08BAA-6EBE-416B-888B-A2A70BF23EFC">The magic close feature.</h2>
-<div class="outline-text-2" id="text-org0824f33">
+<div class="outline-text-2" id="text-orgb9e1915">
 <p>
 The aptly named "magic close feature" (<a href="https://www.kernel.org/doc/Documentation/watchdog/watchdog-api.txt">https://www.kernel.org/doc/Documentation/watchdog/watchdog-api.txt</a>))
 </p>
@@ -378,7 +369,7 @@ Wild right ?
 </div>
 <div id="outline-container-ID-F55ECC6E-3405-4CD7-9874-A21E7448D41D" class="outline-2">
 <h2 id="ID-F55ECC6E-3405-4CD7-9874-A21E7448D41D">Additional resources</h2>
-<div class="outline-text-2" id="text-org2af4a7e">
+<div class="outline-text-2" id="text-org61db95b">
 <p>
 <a href="https://github.com/jgamblin/Mirai-Source-Code">Mirai Source code</a>
 </p>
@@ -387,7 +378,7 @@ Wild right ?
 </div>
 <div id="postamble" class="status">
 <p class="author">Author: Wade Mealing</p>
-<p class="date">Created: 2026-12-04 Fri 02:34</p>
+<p class="date">Created: 2026-12-04 Fri 03:23</p>
 <p class="validation"><a href="https://validator.w3.org/check?uri=referer">Validate</a></p>
 </div>
 </body>

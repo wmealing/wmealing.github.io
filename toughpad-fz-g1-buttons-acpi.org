@@ -1,70 +1,75 @@
-## FZ-G1-Mk3
+#+TITLE: Debugging the Panasonic Toughpad FZ-G1 A1/A2 buttons through ACPI
+#+DESCRIPTION: Tracing why the A1 and A2 buttons on a Panasonic Toughpad FZ-G1 mk3 don't work in Linux: ACPI debug layers, the DSDT, and the MAT0019 HKEY device.
+#+FILETAGS: :tooling:
+#+OPTIONS: ^:nil num:nil toc:nil
+#+SETUPFILE: "./setupfile.org"
+#+INCLUDE: "navbar.html" export html
 
-## Purpose:
+* Purpose
 
-The A1 and A2 buttons on the panasonic toughpad FZ-G1-mk3 that I have don't work in Linux.  They are supposed to work and 
-rumour has it that newer models have it working.  I'm documenting the path that explains the path that I have had to take
+The A1 and A2 buttons on the Panasonic Toughpad FZ-G1-mk3 that I have don't work in Linux. They are supposed to work and
+rumour has it that newer models have it working. I'm documenting the path that explains the path that I have had to take
 to get this working.
 
 The purpose of this document is to ouline what I have learned about this process, with an intent that it may also help
-someone else along their journey.  I plan to map my path to understanding how to get the buttons to work on this device and
+someone else along their journey. I plan to map my path to understanding how to get the buttons to work on this device and
 all the steps that I have taken along the way.
 
-### Existing work
+** Existing work
 
-A number of people have written a driver for 'panasonic-hbtn' for other toughbook and toughpad devices ( see https://github.com/nagyrobi/panasonic-hbtn/network/members ) although none of them seem to have something working for the FZ-G1 (Mk1 -> mk3) family.
+A number of people have written a driver for 'panasonic-hbtn' for other toughbook and toughpad devices (see
+[[https://github.com/nagyrobi/panasonic-hbtn/network/members]]) although none of them seem to have something working for the
+FZ-G1 (Mk1 -> mk3) family.
 
-The closest work appears to be the FZ-M1 repository ( https://github.com/KaarelP2rtel/panasonic-hbtn ) this is the successor to the FZ-G1 family, but not the same.
+The closest work appears to be the FZ-M1 repository ([[https://github.com/KaarelP2rtel/panasonic-hbtn]]) this is the
+successor to the FZ-G1 family, but not the same.
 
-
-### Goal state
+** Goal state
 
 Have libinput recognise this as a key:
 
+#+BEGIN_EXAMPLE
 $ libinput debug-events
 
 -event2   KEYBOARD_KEY     +4.976s	KEY_VOLUMEDOWN (114) pressed
  event2   KEYBOARD_KEY     +5.259s	KEY_VOLUMEDOWN (114) released
  event2   KEYBOARD_KEY     +7.129s	KEY_VOLUMEUP (115) pressed
 -event2   KEYBOARD_KEY     +7.374s	KEY_VOLUMEUP (115) released
- 
- 
- ^ These are the volume up and down on the front of the device.
- 
- I'm expecting a new KEY_SOMETHING to happen.
- 
+#+END_EXAMPLE
 
+^ These are the volume up and down on the front of the device.
 
-### Enabling ACPI events
+I'm expecting a new =KEY_SOMETHING= to happen.
 
-As per ( https://www.kernel.org/doc/Documentation/acpi/debug.txt ), it mentions that you must be booting a kernel
-with CONFIG_ACPI_DEBUG=y enabled.  The standard fedora kernel does is not compiled with this parameter.
+** Enabling ACPI events
 
-```
+As per ([[https://www.kernel.org/doc/Documentation/acpi/debug.txt]]), it mentions that you must be booting a kernel
+with =CONFIG_ACPI_DEBUG=y= enabled. The standard fedora kernel does is not compiled with this parameter.
+
+#+BEGIN_SRC shell
 # dnf install kernel-debug
-```
+#+END_SRC
 
 Reboot the system, and choose the debug kernel.
 
-
-```
+#+BEGIN_EXAMPLE
 [wmealing@toughpad ~]$ uname -a
 Linux toughpad.localdomain 5.6.14-300.fc32.x86_64+debug #1 SMP Wed May 20 20:26:12 UTC 2020 x86_64 x86_64 x86_64 GNU/Linux
-```
+#+END_EXAMPLE
 
 When you're booting the right kernel, the acpi module should have this file created in sysfs.
 
-```
-/sys/module/acpi/parameters/debug_layer 
-```
+#+BEGIN_EXAMPLE
+/sys/module/acpi/parameters/debug_layer
+#+END_EXAMPLE
 
 The kernel acpi debug.txt above mentions that there are different layers that you can 'enable' debugging of,
 this is a 'button' so why not start there.
 
 What is in that file:
 
-```
-[wmealing@toughpad parameters]$ cat debug_layer 
+#+BEGIN_EXAMPLE
+[wmealing@toughpad parameters]$ cat debug_layer
 Description              	Hex        SET
 ACPI_UTILITIES           	0x00000001 [ ]
 ACPI_HARDWARE            	0x00000002 [ ]
@@ -97,33 +102,33 @@ ACPI_PROCESSOR_COMPONENT 	0x20000000 [ ]
 ACPI_ALL_DRIVERS         	0xFFFF0000 [ ]
 --
 debug_layer = 0x00000000 ( * = enabled)
+#+END_EXAMPLE
 
-```
+Wow, thats kinda nice, a nice layout of the bitwise debugging. Lets enable the button (=0x00080000=)
 
-Wow, thats kinda nice, a nice layout of the bitwise debugging.  Lets enable the button ( 0x00080000 )
-
-```
-# echo 0x00080000 > /sys/module/acpi/parameters/debug_layer 
+#+BEGIN_EXAMPLE
+# echo 0x00080000 > /sys/module/acpi/parameters/debug_layer
 # cat  /sys/module/acpi/parameters/debug_layer  |grep BUTTON
 ACPI_BUTTON_COMPONENT    	0x00080000 [*]
-```
+#+END_EXAMPLE
 
-The * implies that it is enabled.
+The =*= implies that it is enabled.
 
-Lets watch the logs... 
+Lets watch the logs...
 
-```
+#+BEGIN_SRC shell
 # dmesg -c &> /dev/null
 # dmesg -w
+#+END_SRC
 
-```
-
-And press the physical button. And no debugging events appear..  Ok, so I infer that perhaps this is the 'kernel' side of the handler code that we'd be looking at and there are no 'kernel' style events that are executing, now perhaps lets look at the ACPI.
+And press the physical button. And no debugging events appear.. Ok, so I infer that perhaps this is the 'kernel' side of
+the handler code that we'd be looking at and there are no 'kernel' style events that are executing, now perhaps lets look
+at the ACPI.
 
 The same debug.txt talks about "debug_level" file in the same module directory.
 
-```
-# cat /sys/module/acpi/parameters/debug_level 
+#+BEGIN_EXAMPLE
+# cat /sys/module/acpi/parameters/debug_level
 Description              	Hex        SET
 ACPI_LV_INIT             	0x00000001 [ ]
 ACPI_LV_DEBUG_OBJECT     	0x00000002 [ ]
@@ -157,21 +162,25 @@ ACPI_LV_FULL_TABLES      	0x40000000 [ ]
 ACPI_LV_EVENTS           	0x80000000 [ ]
 --
 debug_level = 0x0000000C (* = enabled)
-```
+#+END_EXAMPLE
 
 By default there are a few, but from what I can see, there is nothing that happens with the current 'button press'.
 
 So, I choose some values from the internet:
 
-```
+#+BEGIN_SRC shell
 echo 0x8400082 > /sys/module/acpi/parameters/debug_layer
 echo 0x31000200 > /sys/module/acpi/parameters/debug_level
-```
+#+END_SRC
 
-Now when pressed the system logs contain out a LOT of data.  This at least confirms my suspicion that this is an ACPI related device.  For the bulk of it , see here https://gist.github.com/wmealing/c050d23fd252667a2c420e2172bcefca .  I figured that a lot of that may be duplicated as it executes for 'up' and 'down' of the keypress.
+Now when pressed the system logs contain out a LOT of data. This at least confirms my suspicion that this is an ACPI
+related device. For the bulk of it, see here [[https://gist.github.com/wmealing/c050d23fd252667a2c420e2172bcefca]]. I
+figured that a lot of that may be duplicated as it executes for 'up' and 'down' of the keypress.
 
-This is an 'opcode' and execution dump of the ACPI tables.  I can't make much sense of this at the moment, however I think these might be important.
+This is an 'opcode' and execution dump of the ACPI tables. I can't make much sense of this at the moment, however I think
+these might be important.
 
+#+BEGIN_EXAMPLE
 $ dmesg |grep Notify
 
 [ 3161.313553]    exdump-0603 ex_dump_operand       : 0000000077ead245 Namespace Node:  0  HKEY Device       0000000077ead245 001 Notify Object: 0000000037c289c4
@@ -179,40 +188,46 @@ $ dmesg |grep Notify
 [ 3182.328379]    exdump-0603 ex_dump_operand       : 0000000077ead245 Namespace Node:  0  HKEY Device       0000000077ead245 001 Notify Object: 0000000037c289c4
 
 [ 3205.726665]    exdump-0603 ex_dump_operand       : 0000000077ead245 Namespace Node:  0  HKEY Device       0000000077ead245 001 Notify Object: 0000000037c289c4
+#+END_EXAMPLE
 
-So, if i'm reading the spec ( https://www.intel.com/content/dam/www/public/us/en/documents/articles/acpi-config-power-interface-spec.pdf ) correctly, page 501.  It says that "Notify" is notifying the OS that the event has happened.
+So, if i'm reading the spec
+([[https://www.intel.com/content/dam/www/public/us/en/documents/articles/acpi-config-power-interface-spec.pdf]])
+correctly, page 501. It says that "Notify" is notifying the OS that the event has happened.
 
-My initial theory is that the OS is ignoring it.  How can I find out if that is the case ?
+My initial theory is that the OS is ignoring it. How can I find out if that is the case ?
 
+There is a bunch of code within the drivers/acpi directory which includes the apci interpreter, this is likely where the
+dispatch takes place.. I assume that 'events' come in here, somehow and are matched to the handler.
 
-There is a bunch of code within the drivers/acpi directory which includes the apci interpreter, this is likely where the dispatch takes place.. I assume that 'events' come in here, somehow and are matched to the handler.
-
-
-### ACPI tables
+** ACPI tables
 
 Grab the dstd from the system.
 
+#+BEGIN_SRC shell
 $ cat /sys/firmware/acpi/tables/DSDT >> /home/wmealing/DSTD
+#+END_SRC
 
 Maybe.. I see "HKEY" being mentioned in the in the debugging code above, this might be related
 
 Decompile the code with the command.
 
+#+BEGIN_SRC shell
 $ iasl -d DSTD
+#+END_SRC
 
 In an attempt to figure out what the hell this is I came across:
 
-```
+#+BEGIN_EXAMPLE
     Scope (_SB) // system bus ?
     {
         Device (HKEY) //  hardware key
         {
             Name (_HID, EisaId ("MAT0019"))  // _HID: Hardware ID
-                                             // <-- hey this should be the MAT to be used for my 
+                                             // <-- hey this should be the MAT to be used for my
                                              //modification of the driver
 
             <SNIP>
-            
+
             Method (HINF, 0, Serialized) // I'm guessing this is like a method in C++ speak ?
             {
                 Acquire (HDMX, 0xFFFF)
@@ -236,21 +251,24 @@ In an attempt to figure out what the hell this is I came across:
 
                 Return (Local0)
             }
-            
+
             <SNIP>
-            
+
      }
-```
+#+END_EXAMPLE
 
-Unlike a real programming language, "Notify" isnt exacltly clear on what it does, i'm sure its clear to someone a lot more familiar with ACPI.  In this case I can immediately see a problem, that the APCI code in the toshiba-laptop code doesn't deal with this "EisaId ("MAT0019")". 
+Unlike a real programming language, "Notify" isnt exacltly clear on what it does, i'm sure its clear to someone a lot more
+familiar with ACPI. In this case I can immediately see a problem, that the APCI code in the toshiba-laptop code doesn't
+deal with this =EisaId ("MAT0019")=.
 
-A simple test of just adding this to the list of supported drivers, recompiling , reloading the module did not prove fruitful.
+A simple test of just adding this to the list of supported drivers, recompiling, reloading the module did not prove
+fruitful.
 
 TBC.
 
-## Writing the kernel driver
+* Writing the kernel driver
 
-```
+#+BEGIN_EXAMPLE
 [root@toughpad dstd]# cat *.dsl |grep MAT0 -B
 --
 
@@ -273,32 +291,29 @@ TBC.
         {
             Mutex (HDMX, 0x00)
             Name (_HID, EisaId ("MAT0028"))  // _HID: Hardware ID
-
-```
-
+#+END_EXAMPLE
 
 Three possible "MAT0" devices, "HKEY"
 
-### Name (_HID, EisaId ("MAT0021"))  
+** Name (_HID, EisaId ("MAT0021"))
 
-"MISC" could be it, but 
+"MISC" could be it, but
 
-### Name (_HID, EisaId ("MAT0019"))  
+** Name (_HID, EisaId ("MAT0019"))
 
 HKEY sounds more like keyboard.
 
-#### Name (_HID, EisaId ("MAT0028")) 
-Is a child of "WLSW" , after googling around I found that this is likely related to wifi and probaly related to the rfkill switch ( https://lwn.net/Articles/358574/ )
+** Name (_HID, EisaId ("MAT0028"))
 
-    
+Is a child of "WLSW", after googling around I found that this is likely related to wifi and probaly related to the rfkill
+switch ([[https://lwn.net/Articles/358574/]])
 
+* Resources
 
-Resources:
-
-https://lwn.net/Articles/367630/
-https://www.slideshare.net/suselab/acpi-debugging-from-linux-kernel
-https://gist.github.com/wmealing/c050d23fd252667a2c420e2172bcefca
-https://www.kernel.org/doc/Documentation/acpi/debug.txt
-https://wiki.ubuntu.com/Kernel/Reference/ACPITricksAndTips
-https://github.com/torvalds/linux/blob/9331b6740f86163908de69f4008e434fe0c27691/drivers/platform/x86/panasonic-laptop.c
-https://www.intel.com/content/dam/www/public/us/en/documents/articles/acpi-config-power-interface-spec.pdf
+- [[https://lwn.net/Articles/367630/]]
+- [[https://www.slideshare.net/suselab/acpi-debugging-from-linux-kernel]]
+- [[https://gist.github.com/wmealing/c050d23fd252667a2c420e2172bcefca]]
+- [[https://www.kernel.org/doc/Documentation/acpi/debug.txt]]
+- [[https://wiki.ubuntu.com/Kernel/Reference/ACPITricksAndTips]]
+- [[https://github.com/torvalds/linux/blob/9331b6740f86163908de69f4008e434fe0c27691/drivers/platform/x86/panasonic-laptop.c]]
+- [[https://www.intel.com/content/dam/www/public/us/en/documents/articles/acpi-config-power-interface-spec.pdf]]

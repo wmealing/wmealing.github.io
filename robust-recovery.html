@@ -3,7 +3,7 @@
 "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
-<!-- 2026-12-04 Fri 02:33 -->
+<!-- 2026-12-04 Fri 03:22 -->
 <meta http-equiv="Content-Type" content="text/html;charset=utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Robust Recovery of Erlang Crashes: Handling failures and Error Reporting</title>
@@ -47,15 +47,6 @@
             </div>
 
             <div class="navbar-section">
-                <a href="tooling.html"><span class="navbar-heading">Tooling</span></a>
-                <div class="navbar-tags">
-                    <a href="tooling-emacs.html"><span class="navbar-tag">Emacs / Elisp</span></a>
-                    <a href="tooling-cicd.html"><span class="navbar-tag">CI/CD Pipelines</span></a>
-                    <a href="tooling-openscad.html"><span class="navbar-tag">OpenSCAD</span></a>
-                </div>
-            </div>
-
-            <div class="navbar-section">
                 <a href="personal.html"><span class="navbar-heading">Personal</span></a>
             </div>
         </div>
@@ -67,7 +58,7 @@
 </nav>
 <div id="outline-container-ID-B75BBEEA-8AF4-4BF4-B5BB-3F18A7AA9362" class="outline-2">
 <h2 id="ID-B75BBEEA-8AF4-4BF4-B5BB-3F18A7AA9362">Let It Crash? Sure. But Also: Resolve the Failure.</h2>
-<div class="outline-text-2" id="text-org50ac211">
+<div class="outline-text-2" id="text-org4e8a02c">
 <p>
 Erlang’s “let it crash” mantra is great. Recently, its been reframed as “let it heal.”, I like adding a third concept: <b>propono postea</b> or
 “resolve it later.”
@@ -84,7 +75,7 @@ We’ll do it with standard erlang, message passing, and a little crash theatre.
 </div>
 <div id="outline-container-ID-3520A63E-29FA-44E0-AF28-BDE90A38DD6D" class="outline-2">
 <h2 id="ID-3520A63E-29FA-44E0-AF28-BDE90A38DD6D">The Pattern</h2>
-<div class="outline-text-2" id="text-org8e5257c">
+<div class="outline-text-2" id="text-org8633c0b">
 <p>
 We have three functions:
 </p>
@@ -98,8 +89,8 @@ We have three functions:
 </div>
 <div id="outline-container-ID-89F79ACE-DAF1-4911-866F-3CAD722C853F" class="outline-2">
 <h2 id="ID-89F79ACE-DAF1-4911-866F-3CAD722C853F">Process/Information Flow Diagram</h2>
-<div class="outline-text-2" id="text-org70adc9f">
-<pre class="example" id="org8bef82a">
+<div class="outline-text-2" id="text-org583f4b8">
+<pre class="example" id="orgf6b2599">
           +-------------+
           | run/0       |
           | (Coordinator|
@@ -139,13 +130,13 @@ We have three functions:
 </div>
 <div id="outline-container-ID-66518732-E2B8-407F-8344-37AC858C83A0" class="outline-2">
 <h2 id="ID-66518732-E2B8-407F-8344-37AC858C83A0">Worker Decision Logic</h2>
-<div class="outline-text-2" id="text-orgad4e3f7">
+<div class="outline-text-2" id="text-orgfcc213d">
 <p>
 The worker itself is a basic random choice to crash, The code manually crashes, but this same behavior occurs when erlang
 normally fails.
 </p>
 
-<pre class="example" id="orgb71a7d6">
+<pre class="example" id="orgd44cc77">
  [worker/2]
     |
     v
@@ -164,7 +155,7 @@ Crash   Send {ok, Num, Sum}
 </div>
 <div id="outline-container-ID-38174AF1-FEC7-44F1-9F1F-3B80245B5147" class="outline-2">
 <h2 id="ID-38174AF1-FEC7-44F1-9F1F-3B80245B5147">How It Works</h2>
-<div class="outline-text-2" id="text-org243d162">
+<div class="outline-text-2" id="text-orgdea7305">
 <ul class="org-ul">
 <li>Spawn 30 workers, each with a unique ID.</li>
 <li>Use <code>spawn_monitor</code> so the parent gets a `'DOWN'` message when a worker dies.</li>
@@ -199,7 +190,7 @@ I will get around to that sometime.
 </div>
 <div id="outline-container-ID-EF5506E3-7049-4442-AE0C-C640FD17D665" class="outline-2">
 <h2 id="ID-EF5506E3-7049-4442-AE0C-C640FD17D665">Example Code</h2>
-<div class="outline-text-2" id="text-orge9ac0c1">
+<div class="outline-text-2" id="text-org675d6f5">
 <div class="org-src-container">
 <pre class="src src-erlang"><code>-module(batch_jobs).
 -export([run/0, worker/2]).
@@ -258,7 +249,7 @@ worker(Parent, Num) -&gt;
 </div>
 <div id="outline-container-ID-1EEF0D17-0F50-4A0A-8553-B0FA8E4D221F" class="outline-2">
 <h2 id="ID-1EEF0D17-0F50-4A0A-8553-B0FA8E4D221F">Wrap-Up</h2>
-<div class="outline-text-2" id="text-org094a9d0">
+<div class="outline-text-2" id="text-orgf478e74">
 <p>
 Once you’ve captured the failures, you can retry, log, email, file Jira tickets — whatever fits your pipeline.
 </p>

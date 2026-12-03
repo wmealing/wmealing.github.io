@@ -3,7 +3,7 @@
 "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
-<!-- 2026-12-04 Fri 02:32 -->
+<!-- 2026-12-04 Fri 03:21 -->
 <meta http-equiv="Content-Type" content="text/html;charset=utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Hello, Counter: a first Concrete component in Erlang — Concrete 002</title>
@@ -47,15 +47,6 @@
             </div>
 
             <div class="navbar-section">
-                <a href="tooling.html"><span class="navbar-heading">Tooling</span></a>
-                <div class="navbar-tags">
-                    <a href="tooling-emacs.html"><span class="navbar-tag">Emacs / Elisp</span></a>
-                    <a href="tooling-cicd.html"><span class="navbar-tag">CI/CD Pipelines</span></a>
-                    <a href="tooling-openscad.html"><span class="navbar-tag">OpenSCAD</span></a>
-                </div>
-            </div>
-
-            <div class="navbar-section">
                 <a href="personal.html"><span class="navbar-heading">Personal</span></a>
             </div>
         </div>
@@ -67,7 +58,7 @@
 </nav>
 <div id="outline-container-ID-D3CFF53E-D2B2-4729-8912-E5BC22D465DB" class="outline-2">
 <h2 id="ID-D3CFF53E-D2B2-4729-8912-E5BC22D465DB">Summary:</h2>
-<div class="outline-text-2" id="text-orgc5b6818">
+<div class="outline-text-2" id="text-org6c5222d">
 <p>
 <a href="./concrete-intro.html">Concrete 001</a> showed the shape of a component. This post builds one and runs it. The example is a counter with two buttons. By the end of this post, the counter runs in a real browser, and the <code>+</code> button runs compiled Erlang, not a server request.
 </p>
@@ -75,7 +66,7 @@
 </div>
 <div id="outline-container-ID-2F33565A-E4AD-4B66-81D4-6F77E327D6B5" class="outline-2">
 <h2 id="ID-2F33565A-E4AD-4B66-81D4-6F77E327D6B5">The Files You Need</h2>
-<div class="outline-text-2" id="text-org010b92a">
+<div class="outline-text-2" id="text-orgdac67fd">
 <p>
 A minimal Concrete component needs two files: a module and a template.
 </p>
@@ -87,7 +78,7 @@ The module holds the state and the click logic. The template holds the HTML. The
 </div>
 <div id="outline-container-ID-6F1F55D4-B3F0-4207-A65A-A332765D6D60" class="outline-2">
 <h2 id="ID-6F1F55D4-B3F0-4207-A65A-A332765D6D60">The Module</h2>
-<div class="outline-text-2" id="text-org9e320b9">
+<div class="outline-text-2" id="text-orgaa629b8">
 <p>
 Here is <code>counter_page.erl</code>.
 </p>
@@ -129,7 +120,7 @@ Note that <code>S#{count := N + 1}</code> is a <b>map update</b>, not a <b>map m
 </div>
 <div id="outline-container-ID-948821B7-9B40-4362-A048-3A8AC4B00BB4" class="outline-2">
 <h2 id="ID-948821B7-9B40-4362-A048-3A8AC4B00BB4">The Template</h2>
-<div class="outline-text-2" id="text-org1fef38a">
+<div class="outline-text-2" id="text-org94e1129">
 <p>
 Here is <code>counter.slab</code>.
 </p>
@@ -154,7 +145,7 @@ Place this file in your <code>priv/templates</code> directory. The <code>templat
 </div>
 <div id="outline-container-ID-C152DE15-82A6-4B66-9DD8-AC7A604BA12C" class="outline-2">
 <h2 id="ID-C152DE15-82A6-4B66-9DD8-AC7A604BA12C">What Happens on the First Request</h2>
-<div class="outline-text-2" id="text-orgfbc14c1">
+<div class="outline-text-2" id="text-org7d78e45">
 <p>
 A browser sends a request for the page. The server calls <code>concrete_renderer:render_page(counter_page, Params)</code>. This function calls <code>counter_page:init/2</code>, parses <code>counter.slab</code>, and evaluates each <code>{@...}</code> expression against the state. The result is plain HTML. The server sends this HTML to the browser. The count shows as <code>0</code> before any JavaScript runs.
 </p>
@@ -166,7 +157,7 @@ The server also sends the starting state as JSON, next to the HTML. The browser 
 </div>
 <div id="outline-container-ID-E76B4702-63DA-4652-BE27-83DF549A7368" class="outline-2">
 <h2 id="ID-E76B4702-63DA-4652-BE27-83DF549A7368">What Happens on a Click</h2>
-<div class="outline-text-2" id="text-org29be9b5">
+<div class="outline-text-2" id="text-org8d8acaa">
 <p>
 The build plugin also compiles <code>counter_page.erl</code> to JavaScript, ahead of time. This compiled file is the JavaScript bundle. The server sends this bundle to the browser, next to the HTML page.
 </p>
@@ -186,7 +177,7 @@ No network request happens for this click. The whole cycle runs inside the brows
 </div>
 <div id="outline-container-ID-A76791A1-76D1-4B02-879F-72CCF76287F7" class="outline-2">
 <h2 id="ID-A76791A1-76D1-4B02-879F-72CCF76287F7">Try It Yourself</h2>
-<div class="outline-text-2" id="text-org1b88b0c">
+<div class="outline-text-2" id="text-org1b61557">
 <p>
 The <code>concrete</code> repository ships a working demo close to this example, under <code>example/</code>. Start it from a <code>rebar3 shell</code> session and point a browser at the printed port. Open the page, then open your browser's network tab. Click <code>+</code> a few times. No new request appears for the click. Reload the page. The count returns to <code>0</code>, because the server-side state does not persist between full page loads yet. A later post will cover server-side state and live updates through the SSE stream.
 </p>
@@ -194,7 +185,7 @@ The <code>concrete</code> repository ships a working demo close to this example,
 </div>
 <div id="outline-container-ID-72D2CDE3-F563-41D1-862F-C1801DD8A695" class="outline-2">
 <h2 id="ID-72D2CDE3-F563-41D1-862F-C1801DD8A695">One Rule, Repeated</h2>
-<div class="outline-text-2" id="text-org8f31c79">
+<div class="outline-text-2" id="text-orge660712">
 <p>
 This example does not send any text to the browser, only a number. So the binary rule from Concrete 001 does not come up here. It will come up the moment you add a label or a title to a template. Write <code>&lt;&lt;"Score"&gt;&gt;</code>, not <code>"Score"</code>, in every value that reaches a <code>.slab</code> file.
 </p>
@@ -202,7 +193,7 @@ This example does not send any text to the browser, only a number. So the binary
 </div>
 <div id="outline-container-ID-72D2CDE3-F563-41D1-862F-C1801DD8A696" class="outline-2">
 <h2 id="ID-72D2CDE3-F563-41D1-862F-C1801DD8A696">What Comes Next</h2>
-<div class="outline-text-2" id="text-orgcb4a15a">
+<div class="outline-text-2" id="text-orga98687f">
 <p>
 This post built one component and traced one click through the system. The next post covers pages and routing: how a URL maps to a page module, how layouts wrap a page, and how a page embeds child components with <code>&lt;:component&gt;</code>.
 </p>
@@ -210,7 +201,7 @@ This post built one component and traced one click through the system. The next 
 </div>
 <div id="outline-container-ID-72D2CDE3-F563-41D1-862F-C1801DD8A697" class="outline-2">
 <h2 id="ID-72D2CDE3-F563-41D1-862F-C1801DD8A697">Resources:</h2>
-<div class="outline-text-2" id="text-org16c816b">
+<div class="outline-text-2" id="text-org414658d">
 <p>
 <a href="https://github.com/wmealing/concrete">https://github.com/wmealing/concrete</a>
 </p>
