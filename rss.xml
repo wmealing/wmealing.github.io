@@ -5,6 +5,16 @@
 <link>https://wmealing.bluegum.systems</link>
 <description>RSS generated via Erlang</description>
 <item>
+<title>Wade Mealing </title>
+<link>https://wmealing.bluegum.systems/index.html</link>
+<description></description>
+</item>
+<item>
+<title>Distributed FizzBuzz: When Does Distribution Actually Pay Off?</title>
+<link>https://wmealing.bluegum.systems/distributed-fizzbuzz.html</link>
+<description></description>
+</item>
+<item>
 <title>Janet posts</title>
 <link>https://wmealing.bluegum.systems/tooling-janet.html</link>
 <description></description>
@@ -115,18 +125,8 @@
 <description></description>
 </item>
 <item>
-<title>Wade Mealing </title>
-<link>https://wmealing.bluegum.systems/index.html</link>
-<description></description>
-</item>
-<item>
 <title>Why I deleted my social media accounts</title>
 <link>https://wmealing.bluegum.systems/minimise.html</link>
-<description></description>
-</item>
-<item>
-<title>Less than optimistic</title>
-<link>https://wmealing.bluegum.systems/less-than-optimistic.html</link>
 <description></description>
 </item>
 </channel>
