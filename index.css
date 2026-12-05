@@ -564,9 +564,11 @@ hr {
      nowrap row wide enough for brand + 3 dropdown sections + RSS +
      avatar (~900px min-content). Below that it forces horizontal
      scrolling of the bar itself. Drop the fixed positioning in favor
-     of a normal-flow sticky bar that can wrap and grow. */
+     of a normal-flow bar that can wrap and grow. Not sticky: wrapped to
+     two rows it eats too much of a phone screen to keep pinned, so it
+     scrolls away with the page. */
   .navbar-custom {
-    position: sticky;
+    position: static;
     height: auto;
     min-height: 56px;
     /* Sticky inside the padded body: pull it out to the screen edges. */
