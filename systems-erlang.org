@@ -6,6 +6,7 @@
 * Posts tagged with erlang
 
 - [[file:cellium-remote-shell.html][Using Erlang's remote shell during development]]
+- [[file:columnar-compression.html][How Small Can a Stolen Database Get?]]
 - [[file:concrete-command-dispatch.html][Reporting client actions to the server in Erlang — Concrete 007]]
 - [[file:concrete-component-lifecycle.html][Component lifecycles and repeating templates — Concrete 009]]
 - [[file:concrete-counter.html][Hello, Counter: a first Concrete component in Erlang — Concrete 002]]

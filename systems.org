@@ -16,6 +16,7 @@
 - [[file:cellium-stateless-render.html][Stateless rendering with the Elm Architecture in Erlang — Cellium 007]]
 - [[file:cellium-updates.html][Making an Erlang umbrella project usable as a library — Cellium 004]]
 - [[file:cellium-widget-gallery.html][Erlang TUI widget gallery — Cellium 005]]
+- [[file:columnar-compression.html][How Small Can a Stolen Database Get?]]
 - [[file:concrete-command-dispatch.html][Reporting client actions to the server in Erlang — Concrete 007]]
 - [[file:concrete-component-lifecycle.html][Component lifecycles and repeating templates — Concrete 009]]
 - [[file:concrete-counter.html][Hello, Counter: a first Concrete component in Erlang — Concrete 002]]
