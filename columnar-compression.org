@@ -1,0 +1,274 @@
+#+TITLE: How Small Can a Stolen Database Get?
+
+#+OPTIONS: ^:nil num:nil toc:nil date:nil author:nil html-postamble:nil
+#+SETUPFILE: "./setupfile.org"
+#+INCLUDE: "navbar.html" export html
+#+HTML_HEAD: <meta name="description" content="A columnar compression experiment in Gleam: how far a synthetic 3 TB user table shrinks with Parquet / ClickHouse style encodings" />
+
+* Summary:
+:PROPERTIES:
+:ID:       618F0517-B7E0-451E-B0E2-802DA136B73C
+:PUBDATE:  2026-12-20 Sun 09:00
+:END:
+
+So I got nerd-sniped by a tweet. Dean Anderson talked about the size of
+the data stolen in the Woolworths hack, and I figured that any attacker
+worth their salt would compress the data before sending it out across
+the network. So like a good little idiot I decided to think about how it
+could be done.
+
+The short version: a made-up 3 TB user table can be squeezed down to
+about 540 GB, roughly 5.5 times smaller, by storing it column by column
+instead of row by row and then compressing each column on its own.
+
+A warning before we start. This is a storage benchmark on made-up data.
+It is not an analysis of the actual Woolworths breach, it says nothing
+about what was really taken, and it is not a tool for anyone to run on
+real stolen data.
+
+* Introduction
+:PROPERTIES:
+:ID:       61A1D933-B090-4226-886A-DF9C29D76926
+:PUBDATE:  2026-12-20 Sun 09:00
+:END:
+
+The idea I wanted to try is /columnar/ compression. A normal file, like
+a CSV export, stores one whole record per line: an id, a name, a date, a
+suburb, all mixed together. A compressor looking at that sees a jumble
+of different kinds of value.
+
+Columnar storage transposes the table first. All the ids go together,
+all the names go together, all the suburbs go together. Now the
+compressor sees a long run of similar things, and similar things
+compress far better than a mix.
+
+This is the trick behind analytics formats like /Parquet/ and databases
+like /ClickHouse/. I wrote a small benchmark in [[https://gleam.run/][Gleam]] on the Erlang VM
+to see how far it goes on a simple user table, and which specific tricks
+actually earn their keep.
+
+* The short answer
+:PROPERTIES:
+:ID:       668FB0CA-0F48-4200-B6F3-0D1F02A40A38
+:PUBDATE:  2026-12-20 Sun 09:00
+:END:
+
+Here is what 3 TB of this table turns into, and roughly how long each
+version would take to copy over a network link.
+
+[[./images/columnar-sizes-3tb.svg]]
+
+| Method                                       | Size    | Ratio | Time at 100 Mbit/s | Time at 1 Gbit/s |
+|----------------------------------------------+---------+-------+--------------------+------------------|
+| Uncompressed CSV                             | 3.00 TB | 1.00x | 66.7 hours         | 6.7 hours        |
+| CSV + zlib (the algorithm gzip uses)         | 1.15 TB | 2.60x | 25.6 hours         | 2.6 hours        |
+| CSV + zstd level 19                          | 776 GB  | 3.87x | 17.2 hours         | 1.7 hours        |
+| Columnar + zstd level 19                     | 540 GB  | 5.55x | 12.0 hours         | 1.2 hours        |
+| Columnar + zstd, sign-in times to the minute | 514 GB  | 5.84x | 11.4 hours         | 1.1 hours        |
+
+The transfer times assume you get the full link speed with no overhead,
+which you never do, but they make the point: the columnar version is a
+day's less copying than the raw dump on a slow link.
+
+The last row is /lossy/: it throws away the seconds on each sign-in time.
+Everything above it is lossless, meaning you get the exact data back.
+
+These sizes are projected from a 100 MB sample, for reasons I will get
+to.
+
+* How it works
+:PROPERTIES:
+:ID:       8CED29BA-8199-4DE9-8EB3-CF33D2E587C3
+:PUBDATE:  2026-12-20 Sun 09:00
+:END:
+
+There are really only six ideas here, and none of them are complicated.
+
+1. *Store the table by column instead of by row.* Values of the same
+   kind sit next to each other, so they compress better. This is the big
+   one.
+2. *Store repeated values once.* There are only a few hundred suburbs,
+   so I keep the list of suburbs once and each row just points at it with
+   a small number. This is called /dictionary encoding/.
+3. *Store differences instead of full values.* Consecutive ids and
+   timestamps are close together, so "60 seconds after the last one" is
+   much smaller than a full date. This is /delta encoding/.
+4. *Put similar rows next to each other.* The order you store the rows in
+   changes how well each column compresses.
+5. *Use only as many bits as each number needs.* A small number does not
+   need eight bytes.
+6. *Compress each column on its own* with a general purpose compressor
+   (I used /zstd/) to mop up whatever repetition is left.
+
+* The data
+:PROPERTIES:
+:ID:       AD794602-0894-412A-9481-22C827591AE2
+:PUBDATE:  2026-12-20 Sun 09:00
+:END:
+
+I did not use anyone's real data. I generated a fake user table with six
+columns:
+
+#+BEGIN_SRC gleam
+  pub type Person {
+    Person(
+      id: String,           // MongoDB ObjectId, 24 hex characters
+      name: String,
+      username: String,
+      last_signin: birl.Time,
+      suburb: String,
+      postcode: Int,
+    )
+  }
+#+END_SRC
+
+The records come from a fake-data library, with a few tweaks to make
+them behave more like a real database:
+
+- The =id= is built like a real MongoDB ObjectId: a timestamp, a value
+  fixed per machine, and a counter. Records are created in order, roughly
+  one a minute. (That is not really how a shop works, since stores are
+  open only during business hours, but it is close enough.)
+- Each =suburb= always has the same =postcode=, like real life.
+- =last_signin= is a random time between when the account was made and
+  now.
+
+Written out as a CSV, each row is about 88 bytes. That is the baseline I
+am trying to beat.
+
+One thing worth stressing: the data is synthetic and has only six
+columns. A real 3 TB breach would have fewer rows and more columns
+(emails, addresses, phone numbers, dates of birth), and each of those
+compresses differently. The numbers here show what is /possible/, not
+what any real dump would do.
+
+* How I tested it
+:PROPERTIES:
+:ID:       48ED7D3E-12F4-456C-A1AF-B53AB928F599
+:PUBDATE:  2026-12-20 Sun 09:00
+:END:
+
+I did not want to just assume each trick helps, so the program measures
+every one. Each trick is a switch that can be turned on or off. Starting
+from a plain baseline, it tries one change at a time, and for each change
+it:
+
+1. turns that change on, on top of the best setup so far;
+2. encodes the whole sample, decodes it again, and checks it still
+   matches the original exactly;
+3. compresses every column and adds up the total;
+4. keeps the change only if the total got smaller.
+
+That check in step two matters: there is no point being clever if you
+cannot get the data back. This is a plain /greedy search/. It runs
+through the list of changes over and over until a full pass through them
+changes nothing.
+
+One quirk: whether a change helps can depend on the others. Splitting the
+id into pieces looked useless at first, and only paid off once the rows
+were left in their original order. A single pass would have missed that,
+which is why it keeps looping.
+
+*Why projected?* I did not actually generate 3 TB, mostly because I do
+not have the disk space. The program builds a 100 MB sample (about 1.1
+million rows), measures that, and scales up. I think that is fair,
+because Parquet and ClickHouse also compress data in independent blocks
+of roughly that size rather than as one giant stream.
+
+* Results
+:PROPERTIES:
+:ID:       36AE0CA4-5291-4987-88E9-52EBEEDBBD20
+:PUBDATE:  2026-12-20 Sun 09:00
+:END:
+
+The headline table is up at the top. What is more interesting is where
+the bytes actually go. Here is the best lossless setup, column by column,
+at the 3 TB projection:
+
+| Column          | Compressed | Share | Bytes per row |
+|-----------------+------------+-------+---------------|
+| id.time         | 34.69 GB   | 6%    | 1.02          |
+| id.machine      | 12.74 GB   | 2%    | 0.38          |
+| id.counter      | 57.20 GB   | 11%   | 1.68          |
+| name            | 51.30 GB   | 9%    | 1.51          |
+| username        | 205.88 GB  | 38%   | 6.06          |
+| last_signin     | 135.73 GB  | 25%   | 4.00          |
+| suburb+postcode | 42.70 GB   | 8%    | 1.26          |
+
+The whole row averages about 16 bytes, down from 88 in the CSV. Two
+columns dominate: =username= on its own is more than a third of the
+total, and =last_signin= is a quarter.
+
+The suburb and postcode together cost barely more than a byte a row,
+because there are only a few hundred of them and the dictionary trick
+handles them beautifully. The username, on the other hand, is basically
+free text and refuses to shrink much.
+
+* What I learned
+:PROPERTIES:
+:ID:       3CEBE10C-2F25-4821-8D7E-648CEB705269
+:PUBDATE:  2026-12-20 Sun 09:00
+:END:
+
+A few things surprised me.
+
+*The shape of the data matters more than the compressor.* My first
+version used completely random ids and postcodes. Random data cannot be
+compressed, so it dragged every result down. Just making the data
+realistic moved the ratio from about 3.5x to 4.5x, before I changed a
+single encoding.
+
+*The row order was the biggest single win.* I expected grouping rows by
+suburb to help, since it makes that column almost vanish. It did the
+opposite overall, because it scrambled the ids, which were created in
+order. Leaving the rows in their original order won by a clear margin.
+
+*zstd level 19 helped, but it is not the point.* Turning the compressor
+up gave about 7% at this scale, but it helped the plain CSV just as much.
+It does not explain the gap between row and column storage; the layout
+does.
+
+*The clever time-series trick backfired.* I tried "delta of delta"
+encoding on the sign-in times, which is brilliant for things that tick at
+a steady rate, like metrics. Sign-ins are random, so it made things
+worse and got dropped.
+
+And the honest one: most of what is left is the username and the sign-in
+time, and both are close to irreducible. The next real win would be a
+schema change, like noticing that the username usually contains the
+person's name and only storing the difference. That is a problem for
+another weekend.
+
+* Conclusion
+:PROPERTIES:
+:ID:       1F0A27B3-CAD8-4F5D-B79B-02BB94322069
+:PUBDATE:  2026-12-20 Sun 09:00
+:END:
+
+Columnar storage plus an ordinary compressor got a made-up 3 TB table
+down to about 540 GB, a bit over 5.5 times smaller. Most of that came
+from two cheap ideas, storing by column and leaving the rows in order,
+not from any heroic compression setting.
+
+If there is a lesson, it is that how you arrange data matters far more
+than how hard you squeeze it. The attacker in the original tweet would
+not need anything fancy to turn a multi-day exfiltration into an
+overnight one.
+
+The code is written in Gleam, with a few lines of Erlang to reach the
+built-in =zlib= and =zstd=. It is a toy, but a measurable one.
+
+* Resources:
+:PROPERTIES:
+:ID:       5175BA83-6A50-4851-A027-F1AF7497D4A7
+:PUBDATE:  2026-12-20 Sun 09:00
+:END:
+
+- [[https://parquet.apache.org/docs/file-format/][Apache Parquet file format]]
+- [[https://clickhouse.com/docs/data-compression/compression-in-clickhouse][Compression in ClickHouse]]
+- [[https://facebook.github.io/zstd/][Zstandard (zstd)]]
+- [[https://protobuf.dev/programming-guides/encoding/][Protocol Buffers encoding: varints and zigzag]]
+- [[https://en.wikipedia.org/wiki/Delta_encoding][Delta encoding (Wikipedia)]]
+- [[https://www.mongodb.com/docs/manual/reference/method/ObjectId/][MongoDB ObjectId]]
+- [[https://gleam.run/][The Gleam language]]
+- [[https://github.com/wmealing/compression][The source code for this experiment on GitHub]]

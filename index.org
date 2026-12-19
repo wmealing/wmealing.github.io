@@ -9,6 +9,21 @@
 
 * Recent Blog Posts
 
+* [[./columnar-compression.html][How Small Can a Stolen Database Get? - Dec 2026]]
+:PROPERTIES:
+:CUSTOM_ID: post-9f4df52a
+:END:
+
+[[./images/columnar-sizes-3tb.svg]]
+
+A tweet about the Woolworths breach got me wondering: if you were walking out the door with
+3 TB of someone's database, how small could you make it first? I built a fake user table and
+tried storing it column by column, the way Parquet and ClickHouse do, instead of row by row.
+The answer is about 540 GB, over five times smaller, and almost none of that came from turning
+the compressor up. It came from two nearly free ideas: group the data by column, and leave the
+rows in the order they arrived. Here is what worked, what backfired, and where the bytes
+actually went.
+
 * [[./distributed-fizzbuzz.html][Distributed FizzBuzz: When Does Distribution Pay Off? - Dec 2026]]
 :PROPERTIES:
 :CUSTOM_ID: post-5d0e2b71
