@@ -126,13 +126,12 @@ columns:
 The records come from a fake-data library, with a few tweaks to make
 them behave more like a real database:
 
-- The =id= is built like a real MongoDB ObjectId: a timestamp, a value
-  fixed per machine, and a counter. Records are created in order, roughly
-  one a minute. (That is not really how a shop works, since stores are
-  open only during business hours, but it is close enough.)
-- Each =suburb= always has the same =postcode=, like real life.
+- The =id= is built like a real MongoDB ObjectId:
+- a name is a string, not random but chosen from a large database.
 - =last_signin= is a random time between when the account was made and
   now.
+- Each =suburb= always has the same =postcode=, like real life.
+- Postcode is an integer (like 4124)
 
 Written out as a CSV, each row is about 88 bytes. That is the baseline I
 am trying to beat.
@@ -142,6 +141,9 @@ columns. A real 3 TB breach would have fewer rows and more columns
 (emails, addresses, phone numbers, dates of birth), and each of those
 compresses differently. The numbers here show what is /possible/, not
 what any real dump would do.
+
+I imagine the data would also be inconsistent and missing fields, but
+for the point of this exercise I will assume it has good consistency.
 
 * How I tested it
 :PROPERTIES:
@@ -170,11 +172,11 @@ id into pieces looked useless at first, and only paid off once the rows
 were left in their original order. A single pass would have missed that,
 which is why it keeps looping.
 
-*Why projected?* I did not actually generate 3 TB, mostly because I do
-not have the disk space. The program builds a 100 MB sample (about 1.1
-million rows), measures that, and scales up. I think that is fair,
-because Parquet and ClickHouse also compress data in independent blocks
-of roughly that size rather than as one giant stream.
+*Why not work on the real size data ?* I did not actually generate 3 TB,
+mostly because I do not have the disk space. The program builds a 100 MB
+sample (about 1.1 million rows), measures that, and scales up. I think that this is a fair example,
+because Parquet and ClickHouse also compress data in chunks of roughly that size rather than
+as one giant stream.
 
 * Results
 :PROPERTIES:
@@ -196,16 +198,14 @@ at the 3 TB projection:
 | last_signin     | 135.73 GB  | 25%   | 4.00          |
 | suburb+postcode | 42.70 GB   | 8%    | 1.26          |
 
-The whole row averages about 16 bytes, down from 88 in the CSV. Two
-columns dominate: =username= on its own is more than a third of the
-total, and =last_signin= is a quarter.
+The whole row averages about 16 bytes, down from 88 in the CSV. Two columns dominate:
+=username= on its own is more than a third of the total, and =last_signin= is a quarter.
 
-The suburb and postcode together cost barely more than a byte a row,
-because there are only a few hundred of them and the dictionary trick
-handles them beautifully. The username, on the other hand, is basically
-free text and refuses to shrink much.
+The suburb and postcode together cost barely more than a byte a row, because there are only
+a few hundred of them and the dictionary trick handles them beautifully. The username, on the
+other hand, is basically free text and refuses to shrink much.
 
-* What I learned
+* What was learned
 :PROPERTIES:
 :ID:       3CEBE10C-2F25-4821-8D7E-648CEB705269
 :PUBDATE:  2026-12-20 Sun 09:00
@@ -215,30 +215,28 @@ A few things surprised me.
 
 *The shape of the data matters more than the compressor.* My first
 version used completely random ids and postcodes. Random data cannot be
-compressed, so it dragged every result down. Just making the data
+compressed (well), so it dragged every result down. Just making the data
 realistic moved the ratio from about 3.5x to 4.5x, before I changed a
 single encoding.
 
-*The row order was the biggest single win.* I expected grouping rows by
-suburb to help, since it makes that column almost vanish. It did the
-opposite overall, because it scrambled the ids, which were created in
-order. Leaving the rows in their original order won by a clear margin.
+*The row order was the biggest single win.* I expected grouping rows by suburb to help, since it
+makes that column almost vanish. It did the opposite overall, because it scrambled the ids,
+which were created in order. Leaving the rows in their original order won by a clear margin.
 
-*zstd level 19 helped, but it is not the point.* Turning the compressor
-up gave about 7% at this scale, but it helped the plain CSV just as much.
-It does not explain the gap between row and column storage; the layout
-does.
+Using the *zstd level 19 helped, but it is not the point.* Turning the compressor up gave about
+7% at this scale, but it helped the plain CSV just as much. It does not explain the masive gap
+between row and column storage; the layout does.
 
-*The clever time-series trick backfired.* I tried "delta of delta"
-encoding on the sign-in times, which is brilliant for things that tick at
-a steady rate, like metrics. Sign-ins are random, so it made things
-worse and got dropped.
+*The clever time-series trick backfired.* I tried "delta of delta" encoding on the sign-in times,
+which is brilliant for things that tick at a steady rate, like metrics. Sign-ins are random, so
+it made things worse and got dropped.  Maybe this might work on a different dataset, but
+not this one.
 
-And the honest one: most of what is left is the username and the sign-in
-time, and both are close to irreducible. The next real win would be a
-schema change, like noticing that the username usually contains the
-person's name and only storing the difference. That is a problem for
-another weekend.
+And the honest one: most of what is left is the username and the sign-in time, and both are close to irreducible.
+If I broke the data into firstname / lastname and sorting that with compression.
+
+Of course none of this means its going to be fast to access, but it definitely is smaller to transmit.
+
 
 * Conclusion
 :PROPERTIES:

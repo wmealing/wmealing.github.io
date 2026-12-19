@@ -3,7 +3,7 @@
 "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
-<!-- 2026-12-20 Sun 00:11 -->
+<!-- 2026-12-20 Sun 00:36 -->
 <meta http-equiv="Content-Type" content="text/html;charset=utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>How Small Can a Stolen Database Get?</title>
@@ -57,7 +57,7 @@
 </nav>
 <div id="outline-container-ID-618F0517-B7E0-451E-B0E2-802DA136B73C" class="outline-2">
 <h2 id="ID-618F0517-B7E0-451E-B0E2-802DA136B73C">Summary:</h2>
-<div class="outline-text-2" id="text-org66ebe59">
+<div class="outline-text-2" id="text-org34f967d">
 <p>
 So I got nerd-sniped by a tweet. Dean Anderson talked about the size of
 the data stolen in the Woolworths hack, and I figured that any attacker
@@ -82,7 +82,7 @@ real stolen data.
 </div>
 <div id="outline-container-ID-61A1D933-B090-4226-886A-DF9C29D76926" class="outline-2">
 <h2 id="ID-61A1D933-B090-4226-886A-DF9C29D76926">Introduction</h2>
-<div class="outline-text-2" id="text-org5688c42">
+<div class="outline-text-2" id="text-org6ee2b30">
 <p>
 The idea I wanted to try is <i>columnar</i> compression. A normal file, like
 a CSV export, stores one whole record per line: an id, a name, a date, a
@@ -107,14 +107,14 @@ actually earn their keep.
 </div>
 <div id="outline-container-ID-668FB0CA-0F48-4200-B6F3-0D1F02A40A38" class="outline-2">
 <h2 id="ID-668FB0CA-0F48-4200-B6F3-0D1F02A40A38">The short answer</h2>
-<div class="outline-text-2" id="text-org6b9f543">
+<div class="outline-text-2" id="text-org48039b7">
 <p>
 Here is what 3 TB of this table turns into, and roughly how long each
 version would take to copy over a network link.
 </p>
 
 
-<div id="orgae1cba1" class="figure">
+<div id="orgd99cf89" class="figure">
 <p><img src="./images/columnar-sizes-3tb.svg" alt="columnar-sizes-3tb.svg" class="org-svg" />
 </p>
 </div>
@@ -204,7 +204,7 @@ to.
 </div>
 <div id="outline-container-ID-8CED29BA-8199-4DE9-8EB3-CF33D2E587C3" class="outline-2">
 <h2 id="ID-8CED29BA-8199-4DE9-8EB3-CF33D2E587C3">How it works</h2>
-<div class="outline-text-2" id="text-org3ff8b53">
+<div class="outline-text-2" id="text-org7bc972e">
 <p>
 There are really only six ideas here, and none of them are complicated.
 </p>
@@ -230,7 +230,7 @@ need eight bytes.</li>
 </div>
 <div id="outline-container-ID-AD794602-0894-412A-9481-22C827591AE2" class="outline-2">
 <h2 id="ID-AD794602-0894-412A-9481-22C827591AE2">The data</h2>
-<div class="outline-text-2" id="text-orge00dec3">
+<div class="outline-text-2" id="text-org1ecb88b">
 <p>
 I did not use anyone's real data. I generated a fake user table with six
 columns:
@@ -256,13 +256,12 @@ them behave more like a real database:
 </p>
 
 <ul class="org-ul">
-<li>The <code>id</code> is built like a real MongoDB ObjectId: a timestamp, a value
-fixed per machine, and a counter. Records are created in order, roughly
-one a minute. (That is not really how a shop works, since stores are
-open only during business hours, but it is close enough.)</li>
-<li>Each <code>suburb</code> always has the same <code>postcode</code>, like real life.</li>
+<li>The <code>id</code> is built like a real MongoDB ObjectId:</li>
+<li>a name is a string, not random but chosen from a large database.</li>
 <li><code>last_signin</code> is a random time between when the account was made and
 now.</li>
+<li>Each <code>suburb</code> always has the same <code>postcode</code>, like real life.</li>
+<li>Postcode is an integer (like 4124)</li>
 </ul>
 
 <p>
@@ -277,11 +276,16 @@ columns. A real 3 TB breach would have fewer rows and more columns
 compresses differently. The numbers here show what is <i>possible</i>, not
 what any real dump would do.
 </p>
+
+<p>
+I imagine the data would also be inconsistent and missing fields, but
+for the point of this exercise I will assume it has good consistency.
+</p>
 </div>
 </div>
 <div id="outline-container-ID-48ED7D3E-12F4-456C-A1AF-B53AB928F599" class="outline-2">
 <h2 id="ID-48ED7D3E-12F4-456C-A1AF-B53AB928F599">How I tested it</h2>
-<div class="outline-text-2" id="text-org20ff097">
+<div class="outline-text-2" id="text-orgc4e7676">
 <p>
 I did not want to just assume each trick helps, so the program measures
 every one. Each trick is a switch that can be turned on or off. Starting
@@ -312,17 +316,17 @@ which is why it keeps looping.
 </p>
 
 <p>
-<b>Why projected?</b> I did not actually generate 3 TB, mostly because I do
-not have the disk space. The program builds a 100 MB sample (about 1.1
-million rows), measures that, and scales up. I think that is fair,
-because Parquet and ClickHouse also compress data in independent blocks
-of roughly that size rather than as one giant stream.
+<b>Why not work on the real size data ?</b> I did not actually generate 3 TB,
+mostly because I do not have the disk space. The program builds a 100 MB
+sample (about 1.1 million rows), measures that, and scales up. I think that this is a fair example,
+because Parquet and ClickHouse also compress data in chunks of roughly that size rather than
+as one giant stream.
 </p>
 </div>
 </div>
 <div id="outline-container-ID-36AE0CA4-5291-4987-88E9-52EBEEDBBD20" class="outline-2">
 <h2 id="ID-36AE0CA4-5291-4987-88E9-52EBEEDBBD20">Results</h2>
-<div class="outline-text-2" id="text-orga3ba3af">
+<div class="outline-text-2" id="text-org42a77b9">
 <p>
 The headline table is up at the top. What is more interesting is where
 the bytes actually go. Here is the best lossless setup, column by column,
@@ -402,22 +406,20 @@ at the 3 TB projection:
 </table>
 
 <p>
-The whole row averages about 16 bytes, down from 88 in the CSV. Two
-columns dominate: <code>username</code> on its own is more than a third of the
-total, and <code>last_signin</code> is a quarter.
+The whole row averages about 16 bytes, down from 88 in the CSV. Two columns dominate:
+<code>username</code> on its own is more than a third of the total, and <code>last_signin</code> is a quarter.
 </p>
 
 <p>
-The suburb and postcode together cost barely more than a byte a row,
-because there are only a few hundred of them and the dictionary trick
-handles them beautifully. The username, on the other hand, is basically
-free text and refuses to shrink much.
+The suburb and postcode together cost barely more than a byte a row, because there are only
+a few hundred of them and the dictionary trick handles them beautifully. The username, on the
+other hand, is basically free text and refuses to shrink much.
 </p>
 </div>
 </div>
 <div id="outline-container-ID-3CEBE10C-2F25-4821-8D7E-648CEB705269" class="outline-2">
-<h2 id="ID-3CEBE10C-2F25-4821-8D7E-648CEB705269">What I learned</h2>
-<div class="outline-text-2" id="text-orgd3ff2f5">
+<h2 id="ID-3CEBE10C-2F25-4821-8D7E-648CEB705269">What was learned</h2>
+<div class="outline-text-2" id="text-org59b9e6e">
 <p>
 A few things surprised me.
 </p>
@@ -425,44 +427,43 @@ A few things surprised me.
 <p>
 <b>The shape of the data matters more than the compressor.</b> My first
 version used completely random ids and postcodes. Random data cannot be
-compressed, so it dragged every result down. Just making the data
+compressed (well), so it dragged every result down. Just making the data
 realistic moved the ratio from about 3.5x to 4.5x, before I changed a
 single encoding.
 </p>
 
 <p>
-<b>The row order was the biggest single win.</b> I expected grouping rows by
-suburb to help, since it makes that column almost vanish. It did the
-opposite overall, because it scrambled the ids, which were created in
-order. Leaving the rows in their original order won by a clear margin.
+<b>The row order was the biggest single win.</b> I expected grouping rows by suburb to help, since it
+makes that column almost vanish. It did the opposite overall, because it scrambled the ids,
+which were created in order. Leaving the rows in their original order won by a clear margin.
 </p>
 
 <p>
-<b>zstd level 19 helped, but it is not the point.</b> Turning the compressor
-up gave about 7% at this scale, but it helped the plain CSV just as much.
-It does not explain the gap between row and column storage; the layout
-does.
+Using the <b>zstd level 19 helped, but it is not the point.</b> Turning the compressor up gave about
+7% at this scale, but it helped the plain CSV just as much. It does not explain the masive gap
+between row and column storage; the layout does.
 </p>
 
 <p>
-<b>The clever time-series trick backfired.</b> I tried "delta of delta"
-encoding on the sign-in times, which is brilliant for things that tick at
-a steady rate, like metrics. Sign-ins are random, so it made things
-worse and got dropped.
+<b>The clever time-series trick backfired.</b> I tried "delta of delta" encoding on the sign-in times,
+which is brilliant for things that tick at a steady rate, like metrics. Sign-ins are random, so
+it made things worse and got dropped.  Maybe this might work on a different dataset, but
+not this one.
 </p>
 
 <p>
-And the honest one: most of what is left is the username and the sign-in
-time, and both are close to irreducible. The next real win would be a
-schema change, like noticing that the username usually contains the
-person's name and only storing the difference. That is a problem for
-another weekend.
+And the honest one: most of what is left is the username and the sign-in time, and both are close to irreducible.
+If I broke the data into firstname / lastname and sorting that with compression.
+</p>
+
+<p>
+Of course none of this means its going to be fast to access, but it definitely is smaller to transmit.
 </p>
 </div>
 </div>
 <div id="outline-container-ID-1F0A27B3-CAD8-4F5D-B79B-02BB94322069" class="outline-2">
 <h2 id="ID-1F0A27B3-CAD8-4F5D-B79B-02BB94322069">Conclusion</h2>
-<div class="outline-text-2" id="text-orgfacc7f4">
+<div class="outline-text-2" id="text-org42a3ac0">
 <p>
 Columnar storage plus an ordinary compressor got a made-up 3 TB table
 down to about 540 GB, a bit over 5.5 times smaller. Most of that came
@@ -485,7 +486,7 @@ built-in <code>zlib</code> and <code>zstd</code>. It is a toy, but a measurable 
 </div>
 <div id="outline-container-ID-5175BA83-6A50-4851-A027-F1AF7497D4A7" class="outline-2">
 <h2 id="ID-5175BA83-6A50-4851-A027-F1AF7497D4A7">Resources:</h2>
-<div class="outline-text-2" id="text-orgcd37bd1">
+<div class="outline-text-2" id="text-org391f38e">
 <ul class="org-ul">
 <li><a href="https://parquet.apache.org/docs/file-format/">Apache Parquet file format</a></li>
 <li><a href="https://clickhouse.com/docs/data-compression/compression-in-clickhouse">Compression in ClickHouse</a></li>
