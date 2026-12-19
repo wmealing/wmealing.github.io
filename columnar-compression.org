@@ -2,6 +2,7 @@
 
 #+OPTIONS: ^:nil num:nil toc:nil date:nil author:nil html-postamble:nil
 #+SETUPFILE: "./setupfile.org"
+#+FILETAGS: :systems:erlang:gleam:
 #+INCLUDE: "navbar.html" export html
 #+HTML_HEAD: <meta name="description" content="A columnar compression experiment in Gleam: how far a synthetic 3 TB user table shrinks with Parquet / ClickHouse style encodings" />
 
