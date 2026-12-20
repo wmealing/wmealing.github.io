@@ -1,15 +1,25 @@
-#+TITLE: AI-Forward Hardware: Devices That Explain Themselves
+#+TITLE: Devices That Explain Themselves
 #+OPTIONS: ^:nil num:nil toc:nil date:nil author:nil html-postamble:nil
 #+SETUPFILE: "./setupfile.org"
 #+FILETAGS: :systems:kernel:
 #+INCLUDE: "navbar.html" export html
-#+HTML_HEAD: <meta name="description" content="Rethinking 'AI hardware': instead of just putting NPUs on chips, what if devices carried tested, AI-readable descriptions of their capabilities so any future or past OS could write a driver?" />
+#+HTML_HEAD: <meta name="description" content="Hardware dies when its drivers do. What if devices carried a tested, machine-readable description of themselves, so any future or past OS could have an AI write the driver?" />
 
 * Summary:
 :PROPERTIES:
 :ID:       FBFAD2A2-73EF-4146-A6F5-F9A72946BABE
 :PUBDATE:  2026-12-20 Sun 13:16
 :END:
+
+TL;DR:
+
+- Hardware usually dies when its drivers do, not when the electronics fail.
+- Devices should carry a structured description of themselves, so the host's
+  AI can write a driver from it.
+- Manufacturers should have to prove an AI can build a working driver from
+  that description alone, on more than one OS, before it ships.
+- Generated drivers are untrusted code. Sandbox them and check them against
+  the device's own self-tests.
 
 When people say "AI hardware" at the moment they mean a GPU, an NPU, or some
 gadget with a microphone and a subscription. That's hardware for *running*
@@ -37,17 +47,22 @@ Hardware outlives software. Printers, scanners, capture cards, MIDI gear and
 odd laptop peripherals keep working electrically for years after the vendor
 stops shipping drivers.
 
-A -massive- amount of that ends up as e-waste. Vendors don't last forever,
-and their attention span is even shorter. Once they fold or move on to the
-next model, the only thing keeping the hardware out of landfill is someone
-stubborn enough to poke at it until it talks.
+A -massive- amount of hardware ends up as e-waste. The [[https://ewastemonitor.info/the-global-e-waste-monitor-2024/][Global E-waste Monitor 2024]]
+puts it at a record 62 million tonnes in 2022, with only 22.3% of it
+documented as properly collected and recycled.
+
+Not all of that is down to drivers, but plenty of working gear ends up in the rubbish
+because nothing will talk to it any more. Vendors don't last forever, and their attention
+span is even shorter. Once they fold or move on to the next model, the only thing keeping
+the hardware out of landfill is someone stubborn enough to poke at it until it talks.
 
 I've been that person a few times. Getting the front buttons working on a
-Panasonic Toughpad meant digging through [[file:toughpad-fz-g1-buttons-acpi.html][ACPI debug layers and the DSDT]] to
-work out what the firmware was trying to say. On my EP-133 sampler I ended
-up chasing [[file:KO2-EP-133-midi-sysex-messages.html][MIDI SysEx messages]] to see what was going over the wire. Both
-were solvable. Both were slow, mostly because the hardware couldn't tell me
-what it wanted.
+Panasonic Toughpad took me about four days of digging through [[file:toughpad-fz-g1-buttons-acpi.html][ACPI debug
+layers and the DSDT]] to work out what the firmware was trying to say. My
+EP-133 sampler is still ongoing: many hours so far of chasing [[file:KO2-EP-133-midi-sysex-messages.html][MIDI SysEx
+messages]], capturing traffic and messing around to see what goes over the
+wire. Both were solvable. Both were slow, mostly because the hardware
+couldn't tell me what it wanted.
 
 The annoying part is that the information usually did exist at some point.
 It was in an internal datasheet, in a firmware engineer's head, or buried as
@@ -80,10 +95,21 @@ What's been tried so far:
 | ACPI & Device Tree             | Describes wiring, interrupts, and topology      | OS still needs a driver that knows the chip's semantics    |
 | Uniform Driver Interface (UDI) | Tried to make drivers portable across OSes      | Abstracted the OS ABI instead of describing the hardware   |
 
-[[https://en.wikipedia.org/wiki/Open_Firmware][Open Firmware]] is the closest relative. Sun and Apple put Forth bytecode in
-ROM on expansion cards so the same card could initialise on different CPUs
-without architecture-specific blobs. Clever idea. It mostly lost to politics,
-complexity, and the fact that everyone shipped Windows drivers anyway.
+[[https://en.wikipedia.org/wiki/Open_Firmware][Open Firmware]] is the closest relative. Sun and Apple put Forth bytecode in ROM on expansion cards so the same card could initialise on different CPUs
+without architecture-specific blobs. Clever idea. It mostly lost to politics, complexity, and the fact that everyone shipped Windows drivers anyway.
+
+A few current projects are close in spirit too:
+
+- [[https://docs.kernel.org/hid/hid-bpf.html][HID-BPF]] in Linux (6.3+) lets you fix device quirks with small, sandboxed
+  BPF programs instead of patching kernel drivers. That's very close to the
+  "constrained runtime" idea further down.
+
+- [[https://asahilinux.org/][Asahi Linux]] is what the alternative costs: years of very skilled people
+  reverse engineering Apple Silicon because the hardware won't explain itself.
+
+- [[http://www.sane-project.org/][SANE]] and systemd's [[https://www.freedesktop.org/software/systemd/man/latest/hwdb.html][hwdb]] are community-maintained databases of what devices
+  are and how to talk to them. That's roughly the hosted, vendor-neutral
+  manifest idea, written by hand.
 
 The older attempts were all stuck picking one of two bad options:
 
@@ -96,6 +122,7 @@ The older attempts were all stuck picking one of two bad options:
 
 An AI in the loop could solve both of these problems. The description doesn't have to be
 executable, and you don't have to cram every quirk into a fixed bitfield table from 1998.
+
 A manufacturer can ship a structured spec /plus/ plain English notes on semantics,
 timing and examples, and the model works out how that maps onto whatever driver model the OS uses.
 
@@ -228,8 +255,8 @@ order, a hidden reset sequence, an assumption about buffering. Fix the
 description, re-flash it, and run it again until a stranger's AI can get the
 hardware working reliably.
 
-Without this, "AI-forward hardware" is just another sticker on the box. I'd want
-this to be more than just a marketing technique.
+Unless there is some kind of enforcement, "AI-forward hardware" is just another
+sticker on the box. I'd want this to be more than just a marketing technique.
 
 Creating drivers would also make a decent benchmark for the models themselves. A
 collection of real devices, their manifests and hardware tests, and one
@@ -361,6 +388,37 @@ This isn't free, and it doesn't fix everything. Some real problems:
   There is no reason why we couldnt address 'problems' that arrise from insuffient
   or incorrect interpretations of this standard in an open, vendor neutral online platform.
 
+* Why Not Just...?
+:PROPERTIES:
+:ID:       CDD6DF16-9BE7-48D9-8756-B90464FF8068
+:PUBDATE:  2026-12-20 Sun 13:16
+:END:
+
+Some questions I expect to get:
+
+- *Why not just open source the driver, or publish the datasheet?* That
+  would be better, and most vendors still won't do it. A manifest is a
+  smaller ask, and unlike a driver it isn't tied to one kernel or CPU, so it
+  outlives the vendor's code.
+
+- *LLMs hallucinate. I'm not running AI-written kernel code.* Neither am I.
+  That's what the security section is about: the driver is untrusted until
+  it passes the device's own tests, and ideally never runs in ring 0 at all.
+
+- *Isn't this just USB class drivers or Open Firmware again?* Class drivers
+  only cover standard devices. The hard part is always the custom stuff, and
+  that's what the manifest is for. Open Firmware shipped code. This ships a
+  description.
+
+- *Vendors will never do this.* Most won't. Industrial, long-life embedded
+  and anyone under right-to-repair or procurement rules might. And the
+  hosted manifest option means the community can write them for old
+  hardware without asking anyone.
+
+- *[[https://xkcd.com/927/][Obligatory xkcd]], yet another standard.* Fair, but you don't need an
+  industry standard to try it. One hobby board and a weekend will show
+  whether the loop works.
+
 * Conclusion
 :PROPERTIES:
 :ID:       8023E035-17FE-4C2F-BBF4-CD05A7BA1EE0
@@ -392,6 +450,9 @@ a weekend. I might have a go.
 - Register description formats: [[https://open-cmsis-pack.github.io/svd-spec/main/index.html][ARM CMSIS-SVD]] and [[https://www.accellera.org/downloads/standards/systemrdl][Accellera SystemRDL]]
 - [[https://www.devicetree.org/specifications/][Devicetree specification]] and [[https://uefi.org/specifications][ACPI specification (UEFI Forum)]]
 - [[https://en.wikipedia.org/wiki/Uniform_Driver_Interface][Uniform Driver Interface (UDI)]] (historical)
+- [[https://docs.kernel.org/hid/hid-bpf.html][HID-BPF]] (sandboxed device quirk fixes in Linux)
+- [[https://asahilinux.org/][Asahi Linux]], [[http://www.sane-project.org/][SANE]] and [[https://www.freedesktop.org/software/systemd/man/latest/hwdb.html][systemd hwdb]]
+- [[https://ewastemonitor.info/the-global-e-waste-monitor-2024/][Global E-waste Monitor 2024]] (UNITAR/ITU)
 - Related posts on this blog:
   - [[file:toughpad-fz-g1-buttons-acpi.html][Debugging the Panasonic Toughpad FZ-G1 A1/A2 buttons through ACPI]]
   - [[file:KO2-EP-133-midi-sysex-messages.html][KO2 EP-133 MIDI SysEx messages]]

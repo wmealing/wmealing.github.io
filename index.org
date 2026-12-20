@@ -9,7 +9,7 @@
 
 * Recent Blog Posts
 
-* [[./ai-forward-hardware.html][AI-Forward Hardware: Devices That Explain Themselves - Dec 2026]]
+* [[./ai-forward-hardware.html][Devices That Explain Themselves (So Any OS Can Write Their Driver) - Dec 2026]]
 :PROPERTIES:
 :CUSTOM_ID: post-3c8a51e6
 :END:
