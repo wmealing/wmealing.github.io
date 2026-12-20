@@ -11,8 +11,6 @@
 :PUBDATE:  2026-12-20 Sun 13:16
 :END:
 
-TL;DR:
-
 - Hardware usually dies when its drivers do, not when the electronics fail.
 - Devices should carry a structured description of themselves, so the host's
   AI can write a driver from it.
