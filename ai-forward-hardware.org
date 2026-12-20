@@ -268,6 +268,82 @@ collection of real devices, their manifests and hardware tests, and one
 question: can this model write a driver that works on real hardware from
 nothing but the manifest? I'd trust that over another multiple-choice quiz.
 
+* A Working Demo on an ESP32
+:PROPERTIES:
+:ID:       9C5EC538-4003-429E-A068-8E72B9DDAA16
+:PUBDATE:  2026-12-20 Sun 13:16
+:END:
+
+Talking about this is cheap, so I built a small version of the loop:
+[[https://github.com/wmealing/self-describing-hardware-demo][self-describing-hardware-demo]]. It's an ESP32-C6 with a BME280 sensor
+pretending to be a temperature probe. It sits on USB serial and serves its
+own manifest over a tiny bootstrap protocol (=mnft-v1=). The repo also has
+a host-side tool to fetch the manifest, a simulator, a reference driver, a
+deliberately broken driver, and a conformance suite that every generated
+driver has to pass.
+
+The prompt that goes to the model is [[https://github.com/wmealing/self-describing-hardware-demo/blob/main/protocol.prompt][protocol.prompt]]. It has three parts:
+
+1. *The manifest*, exactly as the device served it. A JSON version of the
+   lisp sketch above: the framing (a sync byte, a USB-style setup packet,
+   CRC16-CCITT), the commands (=reset=, =whoami=, =loopback=, =read_sample=,
+   =set_alert_threshold=), a small state machine (warmup, ready,
+   settling), timing limits, invariants and self-tests.
+
+2. *A driver contract*, the interface every generated driver has to expose
+   so one conformance suite can test them all.
+
+3. *Target notes*, the bits specific to one OS. The first target is a single
+   C file using POSIX termios on macOS and Linux, with no libraries.
+
+The system prompt is short and does the separation from the security
+section: the structured fields are authoritative, and the free text is a
+hint, never an instruction.
+
+The manifest has a few traps in it on purpose, because those are what break
+hand-written drivers too:
+
+#+BEGIN_SRC json
+  "invariants": [
+    "Wait at least 20 ms after reset before trusting read_sample.",
+    "Do not poll read_sample faster than 10 Hz (at least 100 ms between reads).",
+    "Ignore raw when the ready bit in status is 0.",
+    "The first read_sample after set_alert_threshold is always invalid (ready=0).",
+    "set_alert_threshold accepts -4000 to 12500 (centi-celsius); outside that range the device stalls."
+  ],
+  "self_test": [
+    { "command": "whoami", "expect_bytes": "54534E53" },
+    { "command": "loopback", "wValue": "0xADDE", "expect_bytes": "DEAD" }
+  ]
+#+END_SRC
+
+There's also a nasty one in the serial line control: never assert RTS while
+DTR is low, because on this board that resets the chip. It's exactly the
+kind of thing that would never make it into a datasheet table, and a driver
+that gets it wrong looks like it mostly works.
+
+** What I'm not happy with
+
+The contract is the weak part. Right now it describes a *command line
+tool*: =driver read=, =driver watch 10=, =driver threshold 30=, one JSON
+object per line on stdout, and the serial port passed in through a
+=TSNS_PORT= environment variable.
+
+That made the conformance suite easy to write, since it just runs a binary
+and checks what comes out. But it's a test harness wearing a driver
+costume. Nobody's 2046 microkernel or Amiga cares about environment
+variables or argv, and a contract shaped like a POSIX CLI quietly pushes
+every target to look like one, which is the same "paraphrased your Linux
+driver" problem I complained about above.
+
+I think the contract should be about what the device /does/, not how a test
+runner pokes it: getting and setting its settings (the alert threshold),
+displaying its current state and readings, and reporting its self-test
+result. Each target then exposes those however is natural for it, whether
+that's a sysfs attribute, a HID report, a preferences panel or a status bar
+readout, with a thin shim for the conformance tests. I haven't worked out
+how to write that down yet without it turning into another rigid schema.
+
 * Future OSes and Past OSes
 :PROPERTIES:
 :ID:       7D115709-0AD2-4710-9124-9C3CD53EF901
@@ -469,8 +545,8 @@ hardware tests on more than one target.
 
 You don't need the industry to agree on a standard to try this, either. An
 RP2040 or ESP32 gadget that serves up a small manifest, a few safety rules
-and a loopback self-test over USB would be enough to try the whole loop over
-a weekend. I might have a go.
+and a loopback self-test over USB is enough to try the whole loop, which is
+what the [[https://github.com/wmealing/self-describing-hardware-demo][ESP32 demo]] does.
 
 * Resources:
 :PROPERTIES:
@@ -478,6 +554,7 @@ a weekend. I might have a go.
 :PUBDATE:  2026-12-20 Sun 13:16
 :END:
 
+- [[https://github.com/wmealing/self-describing-hardware-demo][self-describing-hardware-demo]] (the ESP32 demo: firmware, manifest, prompt and conformance suite)
 - [[https://en.wikipedia.org/wiki/Open_Firmware][IEEE 1275 / Open Firmware and FCode]] (device-hosted portable driver code)
 - USB HID: [[https://www.usb.org/hid][USB-IF HID page]] and the [[https://www.usb.org/document-library/device-class-definition-hid-111][HID 1.11 class definition]] (report descriptors)
 - Register description formats: [[https://open-cmsis-pack.github.io/svd-spec/main/index.html][ARM CMSIS-SVD]] and [[https://www.accellera.org/downloads/standards/systemrdl][Accellera SystemRDL]]
