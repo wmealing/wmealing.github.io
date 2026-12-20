@@ -30,10 +30,9 @@ future, or thirty years in the past, and the host reads the description and
 generates a driver. It's one of the saner ways I can think of to stretch the
 life of the hardware we already own.
 
-The catch: if manufacturers do this, they should have to prove the
-description is good enough to build a working driver from before the box
-leaves the factory. Show me a score, and a demo on a few different platforms
-and operating systems.
+If manufacturers do this, they should have to prove the description is good enough
+to build a working driver from before the box leaves the factory. Show me a score,
+and a demo on a few different platforms and operating systems.
 
 * Introduction
 :PROPERTIES:
