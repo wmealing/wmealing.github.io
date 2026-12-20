@@ -3,7 +3,7 @@
 "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
-<!-- 2026-12-20 Sun 23:47 -->
+<!-- 2026-12-20 Sun 23:58 -->
 <meta http-equiv="Content-Type" content="text/html;charset=utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Devices That Explain Themselves</title>
@@ -57,13 +57,16 @@
 </nav>
 <div id="outline-container-ID-FBFAD2A2-73EF-4146-A6F5-F9A72946BABE" class="outline-2">
 <h2 id="ID-FBFAD2A2-73EF-4146-A6F5-F9A72946BABE">Summary:</h2>
-<div class="outline-text-2" id="text-org475d287">
+<div class="outline-text-2" id="text-org2d38a42">
 <ul class="org-ul">
 <li>Hardware usually dies when its drivers do, not when the electronics fail.</li>
 <li>Devices should carry a structured description of themselves, so the host's
 AI can write a driver from it.</li>
 <li>Manufacturers should have to prove an AI can build a working driver from
 that description alone, on more than one OS, before it ships.</li>
+<li>The same idea scales up to whole devices. When a vendor drops a phone,
+tablet or TV, its parts' descriptions (and an unlocked bootloader) would
+let the community keep it running.</li>
 <li>Generated drivers are untrusted code. Sandbox them and check them against
 the device's own self-tests.</li>
 </ul>
@@ -84,6 +87,13 @@ life of the hardware we already own.
 </p>
 
 <p>
+It doesn't have to stop at peripherals either. A phone, tablet or TV is just
+a bundle of parts, and when Samsung, Apple or a TV maker stops supporting
+it, the hardware is usually still fine. If every part could describe itself,
+end of support wouldn't have to mean landfill.
+</p>
+
+<p>
 If manufacturers do this, they should have to prove the description is good enough
 to build a working driver from before the box leaves the factory. Show me a score,
 and a demo on a few different platforms and operating systems.
@@ -92,7 +102,7 @@ and a demo on a few different platforms and operating systems.
 </div>
 <div id="outline-container-ID-E33CED7E-1B17-4570-A131-BAB929950F05" class="outline-2">
 <h2 id="ID-E33CED7E-1B17-4570-A131-BAB929950F05">Introduction</h2>
-<div class="outline-text-2" id="text-org606018e">
+<div class="outline-text-2" id="text-orge90208f">
 <p>
 Hardware outlives software. Printers, scanners, capture cards, MIDI gear and
 odd laptop peripherals keep working electrically for years after the vendor
@@ -139,7 +149,7 @@ the device itself.
 </div>
 <div id="outline-container-ID-8A939DEF-7421-421F-840E-E52F60891C23" class="outline-2">
 <h2 id="ID-8A939DEF-7421-421F-840E-E52F60891C23">We Have Almost Done This Before</h2>
-<div class="outline-text-2" id="text-orgc0dcfb6">
+<div class="outline-text-2" id="text-org7f74921">
 <p>
 Self-describing hardware isn't new. People have been having a go at it for
 decades, and each attempt got some of it right. What's different now is that
@@ -249,7 +259,7 @@ timing and examples, and the model works out how that maps onto whatever driver 
 </div>
 <div id="outline-container-ID-70AB8F36-40B2-46F8-8D7E-135AC91DFA34" class="outline-2">
 <h2 id="ID-70AB8F36-40B2-46F8-8D7E-135AC91DFA34">What an AI-Readable Hardware Contract Looks Like</h2>
-<div class="outline-text-2" id="text-org64259f5">
+<div class="outline-text-2" id="text-org37fae08">
 <p>
 Dumping a 400 page PDF datasheet into a flash chip isn't it. Datasheets are
 full of ambiguous tables, footnotes that contradict the text, and things
@@ -307,7 +317,7 @@ Roughly, the conversation when something gets plugged in would go like
 this (made up, obviously):
 </p>
 
-<pre class="example" id="org2f381ff">
+<pre class="example" id="org94e8d2a">
 Host -&gt; Device (standard bootstrap query): GET_CAPABILITY_MANIFEST
 Device -&gt; Host: chunked manifest (schema + state machine + invariants + probes)
 Host -&gt; Local Agent: OS driver ABI + manifest
@@ -349,7 +359,7 @@ the ones I've had to read at 2am.
 </div>
 <div id="outline-container-ID-A355CA1D-E3CB-427A-A190-BF49DFCCFAFB" class="outline-2">
 <h2 id="ID-A355CA1D-E3CB-427A-A190-BF49DFCCFAFB">Test the Explanation, Not Just the Silicon</h2>
-<div class="outline-text-2" id="text-orgba355f7">
+<div class="outline-text-2" id="text-org4ca968b">
 <p>
 This is the bit I care about most, and I suspect it's the bit that would get
 skipped.
@@ -419,15 +429,15 @@ nothing but the manifest? I'd trust that over another multiple-choice quiz.
 </div>
 <div id="outline-container-ID-7D115709-0AD2-4710-9124-9C3CD53EF901" class="outline-2">
 <h2 id="ID-7D115709-0AD2-4710-9124-9C3CD53EF901">Future OSes and Past OSes</h2>
-<div class="outline-text-2" id="text-org368a539">
+<div class="outline-text-2" id="text-org10c4e44">
 <p>
 Once a device can explain itself, its age (and the OS's age) matters a lot
 less.
 </p>
 </div>
-<div id="outline-container-org022b428" class="outline-3">
-<h3 id="org022b428">The future OS use-case</h3>
-<div class="outline-text-3" id="text-org022b428">
+<div id="outline-container-orga57948a" class="outline-3">
+<h3 id="orga57948a">The future OS use-case</h3>
+<div class="outline-text-3" id="text-orga57948a">
 <p>
 Say you buy a sensor, an audio interface, a logic analyser or a weird
 keyboard today, and in 2046 you plug it into an OS that doesn't exist yet.
@@ -445,9 +455,9 @@ self-tests.
 </p>
 </div>
 </div>
-<div id="outline-container-org84b9961" class="outline-3">
-<h3 id="org84b9961">The past OS use-case</h3>
-<div class="outline-text-3" id="text-org84b9961">
+<div id="outline-container-org65f0a91" class="outline-3">
+<h3 id="org65f0a91">The past OS use-case</h3>
+<div class="outline-text-3" id="text-org65f0a91">
 <p>
 The other direction is just as fun. Plug a modern peripheral into an Amiga,
 a Classic Mac, DOS, BeOS or a 2.4 Linux kernel through some kind of bus
@@ -463,10 +473,45 @@ captures trying to work out what one control message does.
 </p>
 </div>
 </div>
+<div id="outline-container-orgb5f202d" class="outline-3">
+<h3 id="orgb5f202d">The abandoned device use-case</h3>
+<div class="outline-text-3" id="text-orgb5f202d">
+<p>
+This doesn't have to stop at peripherals. A phone, a tablet or a smart TV is
+just a bundle of parts: an SoC, a display, a touch controller, a modem,
+cameras, sensors, audio. When Samsung stops updating a tablet, Apple drops
+an old iPhone, or a TV maker decides your set no longer gets app updates,
+the hardware is usually fine. What dies is the software, and with it the
+only drivers that ever knew how to talk to those parts.
+</p>
+
+<p>
+Projects like <a href="https://postmarketos.org/">postmarketOS</a> and <a href="https://lineageos.org/">LineageOS</a> try to keep these devices alive,
+and most of their pain is the same problem as my Toughpad buttons, times a
+few hundred models: closed vendor blobs, undocumented chips, and drivers
+stuck on whatever kernel the vendor shipped.
+</p>
+
+<p>
+If every component carried a manifest, plus one for the whole device
+describing how the parts are wired together (which is most of what a device
+tree already does), then end of support wouldn't have to mean end of life.
+The community could build a maintained OS for the device from its own
+description, instead of reverse engineering it one chip at a time.
+</p>
+
+<p>
+The obvious catch is locked bootloaders. A perfect manifest doesn't help if
+the device won't run anything the vendor didn't sign. So I'd pair this with
+a simple rule: when the vendor stops supporting a device, they publish its
+manifests and unlock the bootloader.
+</p>
+</div>
+</div>
 </div>
 <div id="outline-container-ID-3A580E24-B120-47CE-BA3B-7B19BF3D6359" class="outline-2">
 <h2 id="ID-3A580E24-B120-47CE-BA3B-7B19BF3D6359">Verification, Safety, and the Adversarial Device Problem</h2>
-<div class="outline-text-2" id="text-org547580c">
+<div class="outline-text-2" id="text-orgd98b6af">
 <p>
 Now for the paranoid security part (who me ?). Letting an AI write driver
 code based on whatever a random USB stick tells it is a terrible idea if you
@@ -522,7 +567,7 @@ with tight rate and address limits before letting it loose.</li>
 </div>
 <div id="outline-container-ID-6B75AFF4-FA76-45C6-942F-31D2FD6677E7" class="outline-2">
 <h2 id="ID-6B75AFF4-FA76-45C6-942F-31D2FD6677E7">Tradeoffs and Open Questions</h2>
-<div class="outline-text-2" id="text-org6a0e1fb">
+<div class="outline-text-2" id="text-org9aeaa16">
 <p>
 This isn't free, and it doesn't fix everything. Some real problems:
 </p>
@@ -577,7 +622,7 @@ layer needs to be implemented with the same concepts.</li>
 </div>
 <div id="outline-container-ID-CDD6DF16-9BE7-48D9-8756-B90464FF8068" class="outline-2">
 <h2 id="ID-CDD6DF16-9BE7-48D9-8756-B90464FF8068">Why Not Just&hellip;?</h2>
-<div class="outline-text-2" id="text-org79dc57d">
+<div class="outline-text-2" id="text-org2baaf92">
 <p>
 Some questions I expect to get:
 </p>
@@ -610,7 +655,7 @@ whether the loop works.</li>
 </div>
 <div id="outline-container-ID-8023E035-17FE-4C2F-BBF4-CD05A7BA1EE0" class="outline-2">
 <h2 id="ID-8023E035-17FE-4C2F-BBF4-CD05A7BA1EE0">Conclusion</h2>
-<div class="outline-text-2" id="text-org81446ab">
+<div class="outline-text-2" id="text-org4a5eb34">
 <p>
 For me, "AI-forward hardware" isn't about putting an inference chip in
 everything. It's about hardware that stays usable after the vendor loses
@@ -634,7 +679,7 @@ a weekend. I might have a go.
 </div>
 <div id="outline-container-ID-3388F3AF-33F9-4685-A980-4D461401A0C0" class="outline-2">
 <h2 id="ID-3388F3AF-33F9-4685-A980-4D461401A0C0">Resources:</h2>
-<div class="outline-text-2" id="text-orgf9ad9ad">
+<div class="outline-text-2" id="text-orgfedcb7f">
 <ul class="org-ul">
 <li><a href="https://en.wikipedia.org/wiki/Open_Firmware">IEEE 1275 / Open Firmware and FCode</a> (device-hosted portable driver code)</li>
 <li>USB HID: <a href="https://www.usb.org/hid">USB-IF HID page</a> and the <a href="https://www.usb.org/document-library/device-class-definition-hid-111">HID 1.11 class definition</a> (report descriptors)</li>

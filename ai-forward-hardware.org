@@ -16,6 +16,9 @@
   AI can write a driver from it.
 - Manufacturers should have to prove an AI can build a working driver from
   that description alone, on more than one OS, before it ships.
+- The same idea scales up to whole devices. When a vendor drops a phone,
+  tablet or TV, its parts' descriptions (and an unlocked bootloader) would
+  let the community keep it running.
 - Generated drivers are untrusted code. Sandbox them and check them against
   the device's own self-tests.
 
@@ -29,6 +32,11 @@ and the host can ask for it. Plug it into an OS from twenty years in the
 future, or thirty years in the past, and the host reads the description and
 generates a driver. It's one of the saner ways I can think of to stretch the
 life of the hardware we already own.
+
+It doesn't have to stop at peripherals either. A phone, tablet or TV is just
+a bundle of parts, and when Samsung, Apple or a TV maker stops supporting
+it, the hardware is usually still fine. If every part could describe itself,
+end of support wouldn't have to mean landfill.
 
 If manufacturers do this, they should have to prove the description is good enough
 to build a working driver from before the box leaves the factory. Show me a score,
@@ -294,6 +302,31 @@ manifest off the device on a modern machine, give it to an AI with the old
 OS's SDK and a driver template, and get a small C or assembly driver out the
 other end. Beats spending three weekends in Wireshark staring at USB
 captures trying to work out what one control message does.
+
+** The abandoned device use-case
+
+This doesn't have to stop at peripherals. A phone, a tablet or a smart TV is
+just a bundle of parts: an SoC, a display, a touch controller, a modem,
+cameras, sensors, audio. When Samsung stops updating a tablet, Apple drops
+an old iPhone, or a TV maker decides your set no longer gets app updates,
+the hardware is usually fine. What dies is the software, and with it the
+only drivers that ever knew how to talk to those parts.
+
+Projects like [[https://postmarketos.org/][postmarketOS]] and [[https://lineageos.org/][LineageOS]] try to keep these devices alive,
+and most of their pain is the same problem as my Toughpad buttons, times a
+few hundred models: closed vendor blobs, undocumented chips, and drivers
+stuck on whatever kernel the vendor shipped.
+
+If every component carried a manifest, plus one for the whole device
+describing how the parts are wired together (which is most of what a device
+tree already does), then end of support wouldn't have to mean end of life.
+The community could build a maintained OS for the device from its own
+description, instead of reverse engineering it one chip at a time.
+
+The obvious catch is locked bootloaders. A perfect manifest doesn't help if
+the device won't run anything the vendor didn't sign. So I'd pair this with
+a simple rule: when the vendor stops supporting a device, they publish its
+manifests and unlock the bootloader.
 
 * Verification, Safety, and the Adversarial Device Problem
 :PROPERTIES:
