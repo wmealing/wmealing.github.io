@@ -388,6 +388,9 @@ This isn't free, and it doesn't fix everything. Some real problems:
   There is no reason why we couldnt address 'problems' that arrise from insuffient
   or incorrect interpretations of this standard in an open, vendor neutral online platform.
 
+- The underlying bus and transport also needs to be documented in the same way, each
+  layer needs to be implemented with the same concepts.
+
 * Why Not Just...?
 :PROPERTIES:
 :ID:       CDD6DF16-9BE7-48D9-8756-B90464FF8068

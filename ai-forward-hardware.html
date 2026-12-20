@@ -3,7 +3,7 @@
 "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
-<!-- 2026-12-20 Sun 23:37 -->
+<!-- 2026-12-20 Sun 23:41 -->
 <meta http-equiv="Content-Type" content="text/html;charset=utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Devices That Explain Themselves</title>
@@ -57,7 +57,7 @@
 </nav>
 <div id="outline-container-ID-FBFAD2A2-73EF-4146-A6F5-F9A72946BABE" class="outline-2">
 <h2 id="ID-FBFAD2A2-73EF-4146-A6F5-F9A72946BABE">Summary:</h2>
-<div class="outline-text-2" id="text-orgd6a660b">
+<div class="outline-text-2" id="text-org31c7737">
 <p>
 TL;DR:
 </p>
@@ -97,7 +97,7 @@ and operating systems.
 </div>
 <div id="outline-container-ID-E33CED7E-1B17-4570-A131-BAB929950F05" class="outline-2">
 <h2 id="ID-E33CED7E-1B17-4570-A131-BAB929950F05">Introduction</h2>
-<div class="outline-text-2" id="text-orgae6ad14">
+<div class="outline-text-2" id="text-org5b47401">
 <p>
 Hardware outlives software. Printers, scanners, capture cards, MIDI gear and
 odd laptop peripherals keep working electrically for years after the vendor
@@ -144,7 +144,7 @@ the device itself.
 </div>
 <div id="outline-container-ID-8A939DEF-7421-421F-840E-E52F60891C23" class="outline-2">
 <h2 id="ID-8A939DEF-7421-421F-840E-E52F60891C23">We Have Almost Done This Before</h2>
-<div class="outline-text-2" id="text-orgecff97a">
+<div class="outline-text-2" id="text-orge68e93a">
 <p>
 Self-describing hardware isn't new. People have been having a go at it for
 decades, and each attempt got some of it right. What's different now is that
@@ -254,7 +254,7 @@ timing and examples, and the model works out how that maps onto whatever driver 
 </div>
 <div id="outline-container-ID-70AB8F36-40B2-46F8-8D7E-135AC91DFA34" class="outline-2">
 <h2 id="ID-70AB8F36-40B2-46F8-8D7E-135AC91DFA34">What an AI-Readable Hardware Contract Looks Like</h2>
-<div class="outline-text-2" id="text-orgdd7b078">
+<div class="outline-text-2" id="text-org280b649">
 <p>
 Dumping a 400 page PDF datasheet into a flash chip isn't it. Datasheets are
 full of ambiguous tables, footnotes that contradict the text, and things
@@ -312,7 +312,7 @@ Roughly, the conversation when something gets plugged in would go like
 this (made up, obviously):
 </p>
 
-<pre class="example" id="org8467247">
+<pre class="example" id="org16fc236">
 Host -&gt; Device (standard bootstrap query): GET_CAPABILITY_MANIFEST
 Device -&gt; Host: chunked manifest (schema + state machine + invariants + probes)
 Host -&gt; Local Agent: OS driver ABI + manifest
@@ -354,7 +354,7 @@ the ones I've had to read at 2am.
 </div>
 <div id="outline-container-ID-A355CA1D-E3CB-427A-A190-BF49DFCCFAFB" class="outline-2">
 <h2 id="ID-A355CA1D-E3CB-427A-A190-BF49DFCCFAFB">Test the Explanation, Not Just the Silicon</h2>
-<div class="outline-text-2" id="text-org696e7f3">
+<div class="outline-text-2" id="text-org31a1ac5">
 <p>
 This is the bit I care about most, and I suspect it's the bit that would get
 skipped.
@@ -424,15 +424,15 @@ nothing but the manifest? I'd trust that over another multiple-choice quiz.
 </div>
 <div id="outline-container-ID-7D115709-0AD2-4710-9124-9C3CD53EF901" class="outline-2">
 <h2 id="ID-7D115709-0AD2-4710-9124-9C3CD53EF901">Future OSes and Past OSes</h2>
-<div class="outline-text-2" id="text-org7eec23d">
+<div class="outline-text-2" id="text-org87c7488">
 <p>
 Once a device can explain itself, its age (and the OS's age) matters a lot
 less.
 </p>
 </div>
-<div id="outline-container-org6fb6aa3" class="outline-3">
-<h3 id="org6fb6aa3">The future OS use-case</h3>
-<div class="outline-text-3" id="text-org6fb6aa3">
+<div id="outline-container-org786b3fd" class="outline-3">
+<h3 id="org786b3fd">The future OS use-case</h3>
+<div class="outline-text-3" id="text-org786b3fd">
 <p>
 Say you buy a sensor, an audio interface, a logic analyser or a weird
 keyboard today, and in 2046 you plug it into an OS that doesn't exist yet.
@@ -450,9 +450,9 @@ self-tests.
 </p>
 </div>
 </div>
-<div id="outline-container-orgf699899" class="outline-3">
-<h3 id="orgf699899">The past OS use-case</h3>
-<div class="outline-text-3" id="text-orgf699899">
+<div id="outline-container-org6b6b2f5" class="outline-3">
+<h3 id="org6b6b2f5">The past OS use-case</h3>
+<div class="outline-text-3" id="text-org6b6b2f5">
 <p>
 The other direction is just as fun. Plug a modern peripheral into an Amiga,
 a Classic Mac, DOS, BeOS or a 2.4 Linux kernel through some kind of bus
@@ -471,7 +471,7 @@ captures trying to work out what one control message does.
 </div>
 <div id="outline-container-ID-3A580E24-B120-47CE-BA3B-7B19BF3D6359" class="outline-2">
 <h2 id="ID-3A580E24-B120-47CE-BA3B-7B19BF3D6359">Verification, Safety, and the Adversarial Device Problem</h2>
-<div class="outline-text-2" id="text-orgcaa9888">
+<div class="outline-text-2" id="text-org861a560">
 <p>
 Now for the paranoid security part (who me ?). Letting an AI write driver
 code based on whatever a random USB stick tells it is a terrible idea if you
@@ -527,7 +527,7 @@ with tight rate and address limits before letting it loose.</li>
 </div>
 <div id="outline-container-ID-6B75AFF4-FA76-45C6-942F-31D2FD6677E7" class="outline-2">
 <h2 id="ID-6B75AFF4-FA76-45C6-942F-31D2FD6677E7">Tradeoffs and Open Questions</h2>
-<div class="outline-text-2" id="text-org5ccffde">
+<div class="outline-text-2" id="text-org31d68c8">
 <p>
 This isn't free, and it doesn't fix everything. Some real problems:
 </p>
@@ -574,12 +574,15 @@ unless the generated source and test results get logged.
 There is no reason why we couldnt address 'problems' that arrise from insuffient
 or incorrect interpretations of this standard in an open, vendor neutral online platform.
 </p></li>
+
+<li>The underlying bus and transport also needs to be documented in the same way, each
+layer needs to be implemented with the same concepts.</li>
 </ul>
 </div>
 </div>
 <div id="outline-container-ID-CDD6DF16-9BE7-48D9-8756-B90464FF8068" class="outline-2">
 <h2 id="ID-CDD6DF16-9BE7-48D9-8756-B90464FF8068">Why Not Just&hellip;?</h2>
-<div class="outline-text-2" id="text-org69792c3">
+<div class="outline-text-2" id="text-org5f38da8">
 <p>
 Some questions I expect to get:
 </p>
@@ -612,7 +615,7 @@ whether the loop works.</li>
 </div>
 <div id="outline-container-ID-8023E035-17FE-4C2F-BBF4-CD05A7BA1EE0" class="outline-2">
 <h2 id="ID-8023E035-17FE-4C2F-BBF4-CD05A7BA1EE0">Conclusion</h2>
-<div class="outline-text-2" id="text-org449f8d0">
+<div class="outline-text-2" id="text-orgd2e04af">
 <p>
 For me, "AI-forward hardware" isn't about putting an inference chip in
 everything. It's about hardware that stays usable after the vendor loses
@@ -636,7 +639,7 @@ a weekend. I might have a go.
 </div>
 <div id="outline-container-ID-3388F3AF-33F9-4685-A980-4D461401A0C0" class="outline-2">
 <h2 id="ID-3388F3AF-33F9-4685-A980-4D461401A0C0">Resources:</h2>
-<div class="outline-text-2" id="text-org8ee72ba">
+<div class="outline-text-2" id="text-org8253275">
 <ul class="org-ul">
 <li><a href="https://en.wikipedia.org/wiki/Open_Firmware">IEEE 1275 / Open Firmware and FCode</a> (device-hosted portable driver code)</li>
 <li>USB HID: <a href="https://www.usb.org/hid">USB-IF HID page</a> and the <a href="https://www.usb.org/document-library/device-class-definition-hid-111">HID 1.11 class definition</a> (report descriptors)</li>
