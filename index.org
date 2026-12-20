@@ -9,6 +9,21 @@
 
 * Recent Blog Posts
 
+* [[./ai-forward-hardware.html][AI-Forward Hardware: Devices That Explain Themselves - Dec 2026]]
+:PROPERTIES:
+:CUSTOM_ID: post-3c8a51e6
+:END:
+
+Everyone calls GPUs and NPUs "AI hardware", but I think the more interesting version is hardware
+that AI can /understand/. What if every device carried a tested, machine-readable description of
+itself, so any OS, from twenty years in the future or thirty years in the past, could ask it what
+it is and generate a working driver? I go through the history (Open Firmware, HID, ACPI, UDI), what
+such a manifest would need to contain, why manufacturers should have to prove an AI can build a
+driver from it before shipping, and the security mess if you do this naively.
+
+Don't worry, some dipshit from some shitty hardware compay will pretend they came up with this
+and call it innovative.
+
 * [[./columnar-compression.html][How Small Can a Stolen Database Get? - Dec 2026]]
 :PROPERTIES:
 :CUSTOM_ID: post-9f4df52a
