@@ -11,8 +11,13 @@
 :PUBDATE:  2026-12-20 Sun 13:16
 :END:
 
+When does a device become useless? Obviously when the hardware fails, but
+also when its driver is no longer supported. What if a device carried a
+description of its functionality, so that a host AI could rewrite, or even
+extend, its driver?
+
 - Hardware usually dies when its drivers do, not when the electronics fail.
-- Devices should carry a structured description of themselves, so the host's
+- Devices could carry a structured description of themselves, so the host's
   AI can write a driver from it.
 - Manufacturers should have to prove an AI can build a working driver from
   that description alone, on more than one OS, before it ships.
@@ -38,9 +43,9 @@ a bundle of parts, and when Samsung, Apple or a TV maker stops supporting
 it, the hardware is usually still fine. If every part could describe itself,
 end of support wouldn't have to mean landfill.
 
-If manufacturers do this, they should have to prove the description is good enough
-to build a working driver from before the box leaves the factory. Show me a score,
-and a demo on a few different platforms and operating systems.
+Ideally manufacturers can add this support, with a certification that the
+description is sufficient to build a working driver at time of assembly, and
+a score of support level for different operating systems and platforms.
 
 * Introduction
 :PROPERTIES:
@@ -235,7 +240,7 @@ from is to build a driver from it, using nothing else.
 
 So: a clean-room CI gate before the hardware is released.
 
-1. Take an agent with *no* access to internal datasheets, vendor driver
+1. Consider an agent with *no* access to internal datasheets, vendor driver
    source, firmware source, or Slack threads saying "oh yeah, ignore rev A."
 
 2. Give it two things: the manifest read straight off the device, and the
@@ -274,8 +279,8 @@ nothing but the manifest? I'd trust that over another multiple-choice quiz.
 :PUBDATE:  2026-12-20 Sun 13:16
 :END:
 
-Talking  is cheap, show me the code.  I built a small version of the loop:
-[[https://github.com/wmealing/self-describing-hardware-demo][self-describing-hardware-demo]]. It's an ESP32-C6 with a BME280 sensor. It sits on USB serial
+Here is an example to demonstrate how this might work for a sensor. I built a
+small version of the loop: [[https://github.com/wmealing/self-describing-hardware-demo][self-describing-hardware-demo]]. It's an ESP32-C6 with a BME280 sensor. It sits on USB serial
 and serves its own manifest over a tiny bootstrap protocol (=mnft-v1=). The repo also has
 a host-side tool to fetch the manifest, a simulator, a reference driver, a deliberately
 broken driver, and a conformance suite that every generated driver has to pass.
