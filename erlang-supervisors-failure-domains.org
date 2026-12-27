@@ -1,0 +1,596 @@
+#+TITLE: Supervisors: designing failure domains in Erlang/BEAM.
+
+#+OPTIONS: ^:nil num:nil toc:nil date:nil author:nil html-postamble:nil
+#+SETUPFILE: "./setupfile.org"
+#+FILETAGS: :systems:erlang:
+#+INCLUDE: "navbar.html" export html
+#+HTML_HEAD: <meta name="description" content="Supervising crashing jobs with OTP's supervisor behaviour, and measuring when the restart budget runs out." />
+
+# Series: Fault-tolerant, highly available systems - part 1.
+# Tested with OTP 28.
+
+* How many crashes are too many?
+:PROPERTIES:
+:ID:       C92A4914-55AC-434C-9649-27CF8DCD3FF7
+:PUBDATE:  2026-12-23 Wed 01:10
+:END:
+
+Erlang programmers like to say "let it crash".  Something goes wrong, the process dies, and a
+*supervisor* starts a fresh one in its place.  It sounds like fault tolerance for free.
+
+So I gave a supervisor thirty small jobs, each with a 30% chance of crashing, and allowed it five
+restarts to share between them.  It gave up on the batch 97 times out of 100.
+
+The supervisor wasn't broken.  Those five restarts were my guess at how much failure was normal, and I
+guessed badly.  Once they were gone it did what supervisors are meant to do: it stopped trying, and
+handed the problem to whoever was above it.
+
+So "let it crash" comes with a question attached: how many crashes are too many?  To answer it, we'll
+crash the batch without a supervisor, hand it to one, and then work out what my guess should have been.
+
+You don't need to know Erlang to follow along.  If you'd like the backstory, in [[file:robust-recovery.html][Robust Recovery of
+Erlang Crashes]] I did all of this tracking by hand.
+
+* Reading the code
+:PROPERTIES:
+:ID:       B1C0C653-E424-45D1-8C37-951E39ACA260
+:PUBDATE:  2026-12-23 Wed 01:10
+:END:
+
+If you already know Erlang, skip this section.
+
+Erlang programs run on a virtual machine called the *BEAM*, and are made of many small, cheap
+*processes*.  These aren't operating system processes: starting thousands is normal.  They share no
+memory, so the only way to get a result from one to another is to send it as a *message*.  *OTP* is the
+set of libraries that ships with Erlang, and supervisors are part of it.
+
+That leaves the syntax:
+
+| Erlang Syntax   | It means                                                                   |
+|-----------------+----------------------------------------------------------------------------|
+| =Item=, =Work=      | Capitalised names are variables.                                           |
+| =ok=, =error=       | Lowercase names are /atoms/: constants that stand for themselves.            |
+| ={ok, Value}=     | A tuple.  Used as a pattern, it matches by shape and fills in =Value=.       |
+| =_=               | Matches anything, and ignores it.                                          |
+| =Pid ! Message=   | Send =Message= to the process =Pid=.                                           |
+| =receive ... end= | Wait for a message matching one of the patterns inside.                    |
+| =fun(N) -> N end= | An anonymous function.  =fun demo:flaky/1= is a named one taking 1 argument. |
+| =#{key => value}=  | A map.                                                                     |
+| =?MODULE=         | The name of the current module.                                            |
+
+Two more doesn't fit in a table:
+
+- =[f(X) || X <- List]= is a list comprehension, giving =f(X)= for every =X= in =List=.
+
+- Multiple functions with the same name and only different arguements, erlang uses pattern matching to choose which function to run.
+
+* Scatter and gather - the naive version.
+:PROPERTIES:
+:ID:       99D193C6-F67F-4BD5-99A2-F91138B05B7D
+:PUBDATE:  2026-12-23 Wed 01:10
+:END:
+
+Before we use a supervisor to handle this, let's see how well a plain scatter/gather algorithm works.
+
+The example for this post takes a list of items and a =Work= function, and runs the work on
+every item, each in its own process.  The batch doesn't know or care what the work is, or why it
+might fail.  That stays out of the concurrency code entirely.
+
+** The pattern
+:PROPERTIES:
+:ID:       140B83D8-5278-486E-8D61-4316E58B61D2
+:END:
+
+The most common concurrency pattern on the BEAM is usually called *scatter/gather* (or
+fan-out/fan-in).  It needs two kinds of identifier:
+
+- *Pid* :: the address of one specific process.  Anyone holding a pid can send it a message; only that
+  process can receive it.
+- *Reference* :: a unique value from =make_ref()=.  Tagging messages with one lets a process pick out
+  the replies it is waiting for, and ignore anything else in its mailbox.
+
+The steps are:
+
+1. *Scatter*: create one reference for this batch, then start one process per item and hand each
+   process the caller's pid and that reference.
+2. *Work*: each process runs =Work(Item)= and *sends* the result, tagged with the reference, as a
+   message to the caller.
+3. *Gather*: the process that started them all *receives* tagged messages, one per item.
+
+#+BEGIN_EXAMPLE
+            spawn                              Parent ! {Ref, Result}
+          +-------> process(item 1): work --------+
+          |                                       |
+  run ----+-------> process(item 2): work --------+----> run's mailbox ----> gather:
+ (scatter)|                                       |                         receive N messages
+          +-------> process(item N): work --------+
+#+END_EXAMPLE
+
+Gather waits for exactly as many replies as there are items.  Results arrive in the order the work
+*finished*, not the order of the items.
+
+** The naive code
+:PROPERTIES:
+:ID:       4F58BDCE-3573-402B-866F-8F444390A981
+:END:
+
+Here the =Work= function returns a tagged tuple: ={ok, Value}= when it succeeds and ={error, Reason}=
+when it fails.  The batch retries an item while its work returns ={error, _}=, up to a fixed number
+of times.
+
+That's the usual Erlang way to handle a failure you *expect*.  "Let it crash" is for the failures you
+didn't expect and can't handle.
+
+Each process is started with =spawn_link=, which also creates a *link*: a two-way bond, where if one
+process dies abnormally, the other dies too.  That will matter shortly.
+
+#+BEGIN_SRC erlang
+-module(result_batch).
+-export([run/3]).
+
+run(Items, Work, Retries) ->
+    Parent = self(),
+    Ref = make_ref(),
+
+    %% Scatter: one process per item.
+    lists:foreach(fun(Item) ->
+                      spawn_link(fun() -> Parent ! {Ref, attempt(Item, Work, Retries)} end)
+                  end, Items),
+
+    %% Gather: one reply per item.
+    [receive {Ref, Result} -> Result after 5000 -> exit(timeout) end || _ <- Items].
+
+%% Retry Work on one item while it returns {error, _}.
+attempt(Item, Work, Retries) ->
+    case {Work(Item), Retries} of
+        {{ok, Value}, _} -> {ok, Value};
+        {{error, Error}, 0} -> {error, Error};
+        {{error, _}, _} -> attempt(Item, Work, Retries - 1)
+    end.
+#+END_SRC
+
+** Running it
+:PROPERTIES:
+:ID:       F35E50EA-962E-454E-A587-3B099BEDC235
+:END:
+
+In this post the items are the numbers 1 to 30, and the work fails 30% of the time.  =flaky_result=
+fails politely, by returning ={error, N}=.  =flaky= crashes instead, as a stand-in for a bug you didn't
+anticipate:
+
+#+BEGIN_SRC erlang
+-module(demo).
+-export([jobs/0, flaky_result/1, flaky/1]).
+
+jobs() -> lists:seq(1, 30).
+
+%% Work that fails 30% of the time, as a value.
+flaky_result(N) ->
+    case rand:uniform() < 0.3 of
+        true -> {error, N};
+        false -> {ok, N}
+    end.
+
+%% Work that crashes 30% of the time.
+flaky(N) ->
+    case rand:uniform() < 0.3 of
+        true -> error(job_failed);
+        false -> N
+    end.
+#+END_SRC
+
+Start with the polite version.  With 2 retries, =lists:partition= splits the outcome into the items
+that finished and the items that gave up:
+
+#+BEGIN_SRC erlang
+1> Results = result_batch:run(demo:jobs(), fun demo:flaky_result/1, 2).
+2> lists:partition(fun({ok, _}) -> true; (_) -> false end, Results).
+{[{ok,1},{ok,2},{ok,3}, ...],   % 29 items in total
+ [{error,27}]}
+#+END_SRC
+
+The failed job comes back as ={error, 27}=, ready to retry or report.
+
+(If you're following along, OTP also logs a report for each crash.  I've left those out of the output
+in this post.)
+
+** Watching it crash
+:PROPERTIES:
+:ID:       6A346272-0706-4111-8ACA-2F05A34AF9C8
+:END:
+
+That only handles failures you predicted.  Now give it work that crashes:
+
+#+BEGIN_SRC erlang
+1> self().
+<0.88.0>
+2> result_batch:run(demo:jobs(), fun(N) -> {ok, demo:flaky(N)} end, 2).
+,** exception exit: job_failed
+     in function  demo:flaky/1 (demo.erl:16)
+     ...
+3> self().
+<0.121.0>
+#+END_SRC
+
+One bad job took down everything.  There was no ={error, _}= to retry, so the job's process died, and
+its link took the caller down with it.  The caller here is the shell itself, which is why its pid
+changed: the old shell died and a new one was started.  Every other job's result is gone too.
+
+Running the jobs with plain =spawn=, which doesn't link, isn't much better.  The caller survives, but
+gather waits for a reply that never arrives, until the =after 5000= gives up and exits anyway.
+
+Handling the failures you /didn't/ predict is the job supervisors excel at.
+
+* Supervisors
+:PROPERTIES:
+:ID:       1641663A-4012-48E1-9814-DF672BD6B438
+:PUBDATE:  2026-12-23 Wed 01:10
+:END:
+
+A supervisor is a process whose only job is to start other processes (its *children*), watch them,
+and restart them when they die.
+
+** The smallest useful supervisor
+:PROPERTIES:
+:ID:       FD18A5D8-D009-48D1-A8E3-5CF0E2D858CD
+:END:
+
+This one looks after a single child, a process that sleeps forever:
+
+#+BEGIN_SRC erlang
+-module(tiny_sup).
+-behaviour(supervisor).
+-export([start_link/0, init/1, start_sleeper/0]).
+
+start_link() ->
+    supervisor:start_link(?MODULE, []).
+
+%% Called by the supervisor as it starts: how to behave, and what to run.
+init([]) ->
+    Flags = #{strategy => one_for_one, intensity => 1, period => 5},
+    Children = [#{id => sleeper, start => {?MODULE, start_sleeper, []}}],
+    {ok, {Flags, Children}}.
+
+%% The child: a process that does nothing, forever.
+start_sleeper() ->
+    {ok, spawn_link(fun() -> timer:sleep(infinity) end)}.
+#+END_SRC
+
+Start it, then kill the child:
+
+#+BEGIN_SRC erlang
+1> {ok, Sup} = tiny_sup:start_link().
+{ok,<0.90.0>}
+2> supervisor:which_children(Sup).
+[{sleeper,<0.91.0>,worker,[tiny_sup]}]
+3> [{_, Pid, _, _}] = supervisor:which_children(Sup), exit(Pid, kill).
+true
+4> supervisor:which_children(Sup).
+[{sleeper,<0.94.0>,worker,[tiny_sup]}]
+#+END_SRC
+
+The sleeper is back, with a new pid, and we wrote no recovery code.  Now kill the new one, within 5
+seconds of the first:
+
+#+BEGIN_SRC erlang
+5> [{_, Pid2, _, _}] = supervisor:which_children(Sup), exit(Pid2, kill).
+,** exception exit: shutdown
+6> is_process_alive(Sup).
+false
+#+END_SRC
+
+This time the supervisor gave up and exited.  It was allowed 1 restart in 5 seconds, and that was the
+second.  (It was linked to the shell, so the shell's process went with it.)
+
+A supervisor is linked to its children as well, so why didn't the first kill take it down?  Because it
+*traps exits*: a process can opt out of dying with its links, and the death of a linked process then
+arrives as an ordinary ={'EXIT', Pid, Reason}= message instead.  To a supervisor, a child's death is
+just a message to act on.
+
+** Strategies and budgets
+:PROPERTIES:
+:ID:       7DEECB45-5FDC-4B22-9DD8-6C3087BF33C0
+:END:
+
+Those =Flags= hold the two settings that decide how a supervisor behaves:
+
+- *Strategy* :: what gets restarted when one child dies.
+  - =one_for_one= :: only the child that died.
+  - =one_for_all= :: every child, the dead one and all its siblings.
+  - =rest_for_one= :: the dead child, and every child listed *after* it.
+
+- *Restart budget* :: how many restarts are allowed, and how quickly.  If more than =intensity=
+  restarts happen within =period= seconds, counted across all of its children, the supervisor stops
+  every child and exits.  The default is 1 restart in 5 seconds.
+
+Each child also has a *restart type*, which says when it should be restarted at all:
+
+- =permanent= :: always.  This is the default, and suits long-running services.
+- =transient= :: only if it exits abnormally, so a child that finishes its work is left alone.
+- =temporary= :: never.
+
+The sleeper didn't set one, so it was =permanent=.
+
+** Failure domains
+:PROPERTIES:
+:ID:       A29A1792-F3D6-409D-9B99-61ECC4B04C8B
+:END:
+
+The strategy and the restart budget together define a *failure domain*: the set of processes that go
+down together, and how many failures are tolerated before the problem is handed upward.
+
+"Upward" means another supervisor, because a supervisor can be a child too.  Take a small shop:
+
+#+BEGIN_EXAMPLE
+                    shop_sup
+                   /        \
+        payments_sup        search_sup
+         /        \              |
+     gateway    ledger         index
+#+END_EXAMPLE
+
+Say every supervisor here is =one_for_one=, every child is =permanent=, and =gateway=
+starts crashing:
+
+1. =payments_sup= restarts =gateway=.  =ledger= doesn't notice.
+2. =gateway= keeps crashing until =payments_sup= has used up its budget.  It stops =ledger= and exits.
+3. =shop_sup= sees one dead child, and restarts =payments_sup=.  That starts a new =gateway= and a new
+   =ledger=, with a fresh budget.  =search_sup= and =index= never stopped running.
+4. If that keeps happening, =shop_sup= uses up its own budget, and everything goes down.
+
+Each step up the tree tries a bigger reset, and takes more processes down with it.  Which processes
+share a supervisor is how you choose where those boundaries are.
+
+* Batch jobs, supervised
+:PROPERTIES:
+:ID:       9F2BED29-21B8-4329-9206-EB3AF10B170D
+:PUBDATE:  2026-12-23 Wed 01:10
+:END:
+
+This is the same scatter/gather batch, but now every item is a child of a =one_for_one= supervisor,
+so a crashed item is restarted on its own.
+
+** The supervisor
+:PROPERTIES:
+:ID:       30ADC8F1-567E-4355-AE55-A9E3D58197E6
+:END:
+
+This is all the supervision there is.  It has the same shape as =tiny_sup=, with one child per job:
+
+#+BEGIN_SRC erlang
+-module(batch_sup).
+-behaviour(supervisor).
+-export([run/4, init/1, start_job/1]).
+
+init({Jobs, Intensity}) ->
+    Flags = #{strategy => one_for_one, intensity => Intensity, period => 10},
+    Children = [#{id => Id,
+                  start => {?MODULE, start_job, [Job]},
+                  restart => transient}
+                || {Id, Job} <- lists:enumerate(Jobs)],
+    {ok, {Flags, Children}}.
+
+%% A restart calls start_job/1 again, retrying the same item.
+start_job(Job) ->
+    {ok, proc_lib:spawn_link(Job)}.
+#+END_SRC
+
+Each job is a function, and each gets a unique =id=.  A child's start function only has to return
+={ok, Pid}= for a process linked to the supervisor that called it.  (=proc_lib:spawn_link= is
+=spawn_link= with proper crash reports.)  The jobs are =transient=, so a crashed job is retried and a
+finished one is left alone.
+
+The rest of the module is about getting the results back out safely.
+
+** Scatter: declare every job up front
+:PROPERTIES:
+:ID:       D35D4139-CFAE-4F75-AD8A-49329F6C9E03
+:END:
+
+#+BEGIN_SRC erlang
+batch(Items, Work, Intensity, Timeout) ->
+    %% A supervisor that gives up exits with `shutdown`, which would take us
+    %% with it. Trapping exits turns that into a message gather can wait for.
+    process_flag(trap_exit, true),
+    Parent = self(),
+    Ref = make_ref(),
+    Timer = erlang:start_timer(Timeout, self(), batch),
+
+    %% Scatter: one supervised child per item, all returned from init/1, so
+    %% the supervisor can't give up while we're still adding jobs.
+    Jobs = [fun() -> Parent ! {Ref, {Item, Work(Item)}} end || Item <- Items],
+    {ok, Sup} = supervisor:start_link(?MODULE, {Jobs, Intensity}),
+
+    %% Gather: one reply per item, unless the supervisor gives up or the
+    %% time runs out first.
+    Outcome = gather(Ref, Sup, Timer, length(Items), []),
+    stop(Sup, Outcome),
+    Outcome.
+#+END_SRC
+
+Each reply now carries its item along with the result, so we can tell afterwards which items finished.
+
+There is also a timer.  A supervisor notices children that /die/, not children that /hang/, so the
+whole batch gets a deadline.
+
+** Gather: a reply, the supervisor giving up, or a timeout
+:PROPERTIES:
+:ID:       63A6F255-45D7-4537-B9BC-8E26345F8669
+:END:
+
+#+BEGIN_SRC erlang
+gather(_Ref, _Sup, _Timer, 0, Results) ->
+    {all_done, Results};
+gather(Ref, Sup, Timer, Remaining, Results) ->
+    receive
+        {Ref, Result} -> gather(Ref, Sup, Timer, Remaining - 1, [Result | Results]);
+        {'EXIT', Sup, _Reason} -> {gave_up, Results};
+        {timeout, Timer, batch} -> {timed_out, Results}
+    end.
+#+END_SRC
+
+Gather counts down from the number of items to zero, waiting for three kinds of message at once:
+
+- ={Ref, Result}= :: a job finished.  =Result= is the ={Item, Value}= pair.
+- ={'EXIT', Sup, Reason}= :: the supervisor died.  This is how the supervisor giving up shows up.
+- ={timeout, Timer, batch}= :: the batch ran out of time.
+
+The second message only exists because the batch process traps exits.  A supervisor that gives up
+exits with reason =shutdown=, which would otherwise take the linked batch process with it, along with
+the results gathered so far.
+
+** Cleaning up
+:PROPERTIES:
+:ID:       3D0D4629-4D23-48F9-A126-2D5942697470
+:END:
+
+If every job finished, or time ran out, the supervisor is still running when gather returns, so the
+batch has to stop it:
+
+#+BEGIN_SRC erlang
+stop(_Sup, {gave_up, _}) ->
+    ok;
+stop(Sup, _Outcome) ->
+    exit(Sup, shutdown),
+    receive {'EXIT', Sup, _} -> ok end.
+#+END_SRC
+
+A supervisor shuts its children down before it exits, and the =receive= waits for that.  So by the time
+the batch returns, no job from this batch is still running, even one that hung.
+
+** Keeping the caller out of it
+:PROPERTIES:
+:ID:       3A0BD22C-5F13-4B57-9971-AD13C600A688
+:END:
+
+The last piece is =run=, the function everyone else calls.  It runs the batch in a process of its own,
+so the supervisor is never linked to the caller:
+
+#+BEGIN_SRC erlang
+%% Run Work on every item, each in its own supervised process. An item
+%% whose work crashes is retried, until more than Intensity restarts
+%% happen within 10 seconds and the supervisor gives up. The whole batch
+%% has Timeout milliseconds to finish.
+run(Items, Work, Intensity, Timeout) ->
+    %% The batch hands back the outcome as its exit reason.
+    {Pid, Monitor} = spawn_monitor(fun() ->
+                         exit({outcome, batch(Items, Work, Intensity, Timeout)})
+                     end),
+    receive
+        {'DOWN', Monitor, process, Pid, {outcome, Outcome}} -> Outcome;
+        {'DOWN', Monitor, process, Pid, Reason} -> exit(Reason)
+    end.
+#+END_SRC
+
+=spawn_monitor= starts a process and *monitors* it.  A monitor is a one-way watch: when the process
+dies, the watcher gets a ={'DOWN', Ref, process, Pid, Reason}= message, and is otherwise unaffected.
+
+If =run= trapped exits in the caller instead, the caller would survive the crash of anything else it
+was linked to.  The price is that the batch no longer dies with its caller: if the caller is killed,
+the batch carries on until it finishes, gives up, or reaches its deadline.
+
+** Running it
+:PROPERTIES:
+:ID:       894ADF2C-7E1E-4ADA-A3D7-A354E6FB70A9
+:END:
+
+Here is the work that crashed the naive version, with 5 restarts allowed and a one minute deadline:
+
+#+BEGIN_SRC erlang
+1> {gave_up, Finished} = batch_sup:run(demo:jobs(), fun demo:flaky/1, 5, 60000).
+{gave_up,[{8,8},{23,23},{18,18},{17,17},{16,16}, ...]}
+2> demo:jobs() -- [Item || {Item, _} <- Finished].
+[1,9,10,11,15,26,27]
+#+END_SRC
+
+The caller survived, and kept the 23 results that arrived before the supervisor gave up.  Subtracting
+those from the full list leaves the 7 items still to do.
+
+With 50 restarts allowed, everything finishes:
+
+#+BEGIN_SRC erlang
+3> batch_sup:run(demo:jobs(), fun demo:flaky/1, 50, 60000).
+{all_done,[{28,28},{16,16},{30,30},{19,19},{17,17}, ...]}
+#+END_SRC
+
+So 5 was too few, and 50 was enough.  What's the right number?
+
+* How big should the restart budget be?
+:PROPERTIES:
+:ID:       A3ED7C6E-393B-44D2-934C-8C9CD5BDCD08
+:PUBDATE:  2026-12-23 Wed 01:10
+:END:
+
+The naive version gave each job its own =Retries=.  A supervisor's budget is shared, so one bad job can
+use up everyone else's.
+
+It's also a /rate/, not a total, and that matters in both directions:
+
+- *Fast crashes* burn through it.  A supervisor restarts a crashed child immediately, with no delay
+  between attempts.  If the jobs depend on something that is down for even a second, the whole budget
+  can be gone in milliseconds.
+- *Slow crashes* never reach it.  A job that takes 300 ms to crash restarts about 33 times in 10
+  seconds, so with an intensity of 50 it loops until the batch deadline stops it.
+
+The batch here finishes in well under a second, so every restart lands inside one 10 second period, and
+the intensity is simply the number of retries the whole batch gets.  I ran it 1,000 times at each
+intensity:
+
+# Chart data: 1,000 runs at each intensity from 0 to 30, OTP 28.  The outcome shouldn't depend on
+# hardware, since every run fits well inside one period.
+#+CAPTION: 30 jobs, 30% crash chance per attempt, 1,000 runs per intensity
+#+ATTR_HTML: :alt Line chart of how often the supervisor gave up against intensity. 97% at 5, 68% at 10, 43% at 13, 25% at 15, 5% at 20 and 0.1% at 30.
+[[./images/supervisor-restart-budget.svg]]
+
+An intensity of 5 fails 97% of the time.  By 20 that is down to 5%, and by 30 it is 0.1%.
+
+You can estimate the budget you need.  If each attempt crashes with probability =p=, a job crashes
+=p / (1 - p)= times on average before it succeeds.  For a batch:
+
+#+BEGIN_EXAMPLE
+expected restarts  =  Jobs × p / (1 - p)
+                   =  30 × 0.3 / 0.7
+                   ≈  12.9
+#+END_EXAMPLE
+
+An intensity near the expected number of restarts fails about half the time, which roughly matches the
+43% at intensity 13.  You need a margin above that: about 1.5× (20) to survive 95% of the time, and
+more than 2× (30) to make failures rare.
+
+The default of 1 restart in 5 seconds is reasonable for long-lived services that shouldn't crash at
+all, but this batch would blow it almost every time.  Whatever budget you pick is a claim about how
+often you expect the system to fail.  If the claim is wrong, the failure goes up to the next level
+whether you planned for it or not.
+
+A huge intensity doesn't make a system more robust, it just hides a crash loop.  If a job crashes every
+time because of bad input, more restarts only burn CPU for longer before anyone notices.
+
+In real code, combine the two approaches: workers return ={error, _}= for the failures you expect,
+under a supervisor that restarts them when something unexpected happens.  Then the restart budget only
+has to cover the bugs, and it can stay small.
+
+* Conclusion
+:PROPERTIES:
+:ID:       7F3ACE42-AD82-4FF1-A3FC-DE67B8B05559
+:PUBDATE:  2026-12-23 Wed 01:10
+:END:
+
+- *Tagged tuples* are for the failures you expect, and supervisors are for the ones you don't.
+- *Strategy* decides which processes fail together.  Group the ones that depend on
+  each other.
+- *Restart budget* is a claim about how often you expect failure.  Work it out from the failure rate
+  (=Jobs × p / (1 - p)= for retrying jobs), leave a margin, and don't use it to hide crash loops.
+
+Next up I plan to talk about circuit-breakers and backpressure, which handle different
+kinds of fault tolerance.
+
+* Resources:
+:PROPERTIES:
+:ID:       1067F47E-CD8B-463E-81D7-91CBFD510671
+:PUBDATE:  2026-12-23 Wed 01:10
+:END:
+
+- [[https://www.erlang.org/doc/system/sup_princ.html][OTP Design Principles: Supervisor Behaviour]]
+- [[https://www.erlang.org/doc/apps/stdlib/supervisor.html][supervisor module reference]]
+- [[https://ferd.ca/the-zen-of-erlang.html][The Zen of Erlang]] (Fred Hébert): the error kernel and supervision trees
+- [[file:robust-recovery.html][Robust Recovery of Erlang Crashes]], the post this follows on from

@@ -1,0 +1,834 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+"http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
+<head>
+<!-- 2026-12-28 Mon 00:42 -->
+<meta http-equiv="Content-Type" content="text/html;charset=utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Supervisors: designing failure domains in Erlang/BEAM.</title>
+<meta name="generator" content="Org Mode" />
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+<meta http-equiv="Content-Security-Policy" content="style-src-elem 'self' https://wmealing.bluegum.systems;">
+<link rel="stylesheet" href="index.css">
+<meta name="author" content="Wade Mealing" />
+<meta name="description" content="Supervising crashing jobs with OTP's supervisor behaviour, and measuring when the restart budget runs out." />
+</head>
+<body>
+<div id="content" class="content">
+<h1 class="title">Supervisors: designing failure domains in Erlang/BEAM.</h1>
+<nav class="navbar-custom">
+    <div class="navbar-container">
+        <div class="navbar-brand">
+            <a href="index.html">Wade Mealing</a>
+        </div>
+
+        <div class="navbar-grid">
+            <div class="navbar-section">
+                <a href="systems.html"><span class="navbar-heading">Systems</span></a>
+                <div class="navbar-tags">
+                    <a href="systems-erlang.html"><span class="navbar-tag">Erlang/OTP</span></a>
+                    <a href="systems-clojure.html"><span class="navbar-tag">Clojure</span></a>
+                    <a href="systems-lfe.html"><span class="navbar-tag">Lisp Flavored Erlang</span></a>
+                    <a href="systems-cellium.html"><span class="navbar-tag">Cellium (TUI Framework)</span></a>
+                </div>
+            </div>
+
+            <div class="navbar-section">
+                <a href="security.html"><span class="navbar-heading">Security</span></a>
+                <div class="navbar-tags">
+                    <a href="security-kernel.html"><span class="navbar-tag">Linux Kernel Analysis</span></a>
+                    <a href="security-ebpf.html"><span class="navbar-tag">eBPF</span></a>
+                    <a href="security-malware.html"><span class="navbar-tag">Malware Reversing</span></a>
+                    <a href="security-rust.html"><span class="navbar-tag">Rust</span></a>
+                </div>
+            </div>
+
+            <div class="navbar-section">
+                <a href="personal.html"><span class="navbar-heading">Personal</span></a>
+            </div>
+        </div>
+
+        <div class="navbar-utility">
+            <a href="rss.xml" class="rss-link">RSS</a>
+        </div>
+    </div>
+</nav>
+<div id="outline-container-ID-C92A4914-55AC-434C-9649-27CF8DCD3FF7" class="outline-2">
+<h2 id="ID-C92A4914-55AC-434C-9649-27CF8DCD3FF7">How many crashes are too many?</h2>
+<div class="outline-text-2" id="text-org39ca8ca">
+<p>
+Erlang programmers like to say "let it crash".  Something goes wrong, the process dies, and a
+<b>supervisor</b> starts a fresh one in its place.  It sounds like fault tolerance for free.
+</p>
+
+<p>
+So I gave a supervisor thirty small jobs, each with a 30% chance of crashing, and allowed it five
+restarts to share between them.  It gave up on the batch 97 times out of 100.
+</p>
+
+<p>
+The supervisor wasn't broken.  Those five restarts were my guess at how much failure was normal, and I
+guessed badly.  Once they were gone it did what supervisors are meant to do: it stopped trying, and
+handed the problem to whoever was above it.
+</p>
+
+<p>
+So "let it crash" comes with a question attached: how many crashes are too many?  To answer it, we'll
+crash the batch without a supervisor, hand it to one, and then work out what my guess should have been.
+</p>
+
+<p>
+You don't need to know Erlang to follow along.  If you'd like the backstory, in <a href="robust-recovery.html">Robust Recovery of
+Erlang Crashes</a> I did all of this tracking by hand.
+</p>
+</div>
+</div>
+<div id="outline-container-ID-B1C0C653-E424-45D1-8C37-951E39ACA260" class="outline-2">
+<h2 id="ID-B1C0C653-E424-45D1-8C37-951E39ACA260">Reading the code</h2>
+<div class="outline-text-2" id="text-orgb36414d">
+<p>
+If you already know Erlang, skip this section.
+</p>
+
+<p>
+Erlang programs run on a virtual machine called the <b>BEAM</b>, and are made of many small, cheap
+<b>processes</b>.  These aren't operating system processes: starting thousands is normal.  They share no
+memory, so the only way to get a result from one to another is to send it as a <b>message</b>.  <b>OTP</b> is the
+set of libraries that ships with Erlang, and supervisors are part of it.
+</p>
+
+<p>
+That leaves the syntax:
+</p>
+
+<table border="2" cellspacing="0" cellpadding="6" rules="groups" frame="hsides">
+
+
+<colgroup>
+<col  class="org-left" />
+
+<col  class="org-left" />
+</colgroup>
+<thead>
+<tr>
+<th scope="col" class="org-left">Erlang Syntax</th>
+<th scope="col" class="org-left">It means</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="org-left"><code>Item</code>, <code>Work</code></td>
+<td class="org-left">Capitalised names are variables.</td>
+</tr>
+
+<tr>
+<td class="org-left"><code>ok</code>, <code>error</code></td>
+<td class="org-left">Lowercase names are <i>atoms</i>: constants that stand for themselves.</td>
+</tr>
+
+<tr>
+<td class="org-left"><code>{ok, Value}</code></td>
+<td class="org-left">A tuple.  Used as a pattern, it matches by shape and fills in <code>Value</code>.</td>
+</tr>
+
+<tr>
+<td class="org-left"><code>_</code></td>
+<td class="org-left">Matches anything, and ignores it.</td>
+</tr>
+
+<tr>
+<td class="org-left"><code>Pid ! Message</code></td>
+<td class="org-left">Send <code>Message</code> to the process <code>Pid</code>.</td>
+</tr>
+
+<tr>
+<td class="org-left"><code>receive ... end</code></td>
+<td class="org-left">Wait for a message matching one of the patterns inside.</td>
+</tr>
+
+<tr>
+<td class="org-left"><code>fun(N) -&gt; N end</code></td>
+<td class="org-left">An anonymous function.  <code>fun demo:flaky/1</code> is a named one taking 1 argument.</td>
+</tr>
+
+<tr>
+<td class="org-left"><code>#{key =&gt; value}</code></td>
+<td class="org-left">A map.</td>
+</tr>
+
+<tr>
+<td class="org-left"><code>?MODULE</code></td>
+<td class="org-left">The name of the current module.</td>
+</tr>
+</tbody>
+</table>
+
+<p>
+Two more doesn't fit in a table:
+</p>
+
+<ul class="org-ul">
+<li><code>[f(X) || X &lt;- List]</code> is a list comprehension, giving <code>f(X)</code> for every <code>X</code> in <code>List</code>.</li>
+
+<li>Multiple functions with the same name and only different arguements, erlang uses pattern matching to choose which function to run.</li>
+</ul>
+</div>
+</div>
+<div id="outline-container-ID-99D193C6-F67F-4BD5-99A2-F91138B05B7D" class="outline-2">
+<h2 id="ID-99D193C6-F67F-4BD5-99A2-F91138B05B7D">Scatter and gather - the naive version.</h2>
+<div class="outline-text-2" id="text-org14874a6">
+<p>
+Before we use a supervisor to handle this, let's see how well a plain scatter/gather algorithm works.
+</p>
+
+<p>
+The example for this post takes a list of items and a <code>Work</code> function, and runs the work on
+every item, each in its own process.  The batch doesn't know or care what the work is, or why it
+might fail.  That stays out of the concurrency code entirely.
+</p>
+</div>
+<div id="outline-container-ID-140B83D8-5278-486E-8D61-4316E58B61D2" class="outline-3">
+<h3 id="ID-140B83D8-5278-486E-8D61-4316E58B61D2">The pattern</h3>
+<div class="outline-text-3" id="text-orgcc4f8ec">
+<p>
+The most common concurrency pattern on the BEAM is usually called <b>scatter/gather</b> (or
+fan-out/fan-in).  It needs two kinds of identifier:
+</p>
+
+<dl class="org-dl">
+<dt><b>Pid</b></dt><dd>the address of one specific process.  Anyone holding a pid can send it a message; only that
+process can receive it.</dd>
+<dt><b>Reference</b></dt><dd>a unique value from <code>make_ref()</code>.  Tagging messages with one lets a process pick out
+the replies it is waiting for, and ignore anything else in its mailbox.</dd>
+</dl>
+
+<p>
+The steps are:
+</p>
+
+<ol class="org-ol">
+<li><b>Scatter</b>: create one reference for this batch, then start one process per item and hand each
+process the caller's pid and that reference.</li>
+<li><b>Work</b>: each process runs <code>Work(Item)</code> and <b>sends</b> the result, tagged with the reference, as a
+message to the caller.</li>
+<li><b>Gather</b>: the process that started them all <b>receives</b> tagged messages, one per item.</li>
+</ol>
+
+<pre class="example" id="org118b0d1">
+           spawn                              Parent ! {Ref, Result}
+         +-------&gt; process(item 1): work --------+
+         |                                       |
+ run ----+-------&gt; process(item 2): work --------+----&gt; run's mailbox ----&gt; gather:
+(scatter)|                                       |                         receive N messages
+         +-------&gt; process(item N): work --------+
+</pre>
+
+<p>
+Gather waits for exactly as many replies as there are items.  Results arrive in the order the work
+<b>finished</b>, not the order of the items.
+</p>
+</div>
+</div>
+<div id="outline-container-ID-4F58BDCE-3573-402B-866F-8F444390A981" class="outline-3">
+<h3 id="ID-4F58BDCE-3573-402B-866F-8F444390A981">The naive code</h3>
+<div class="outline-text-3" id="text-org65b63b7">
+<p>
+Here the <code>Work</code> function returns a tagged tuple: <code>{ok, Value}</code> when it succeeds and <code>{error, Reason}</code>
+when it fails.  The batch retries an item while its work returns <code>{error, _}</code>, up to a fixed number
+of times.
+</p>
+
+<p>
+That's the usual Erlang way to handle a failure you <b>expect</b>.  "Let it crash" is for the failures you
+didn't expect and can't handle.
+</p>
+
+<p>
+Each process is started with <code>spawn_link</code>, which also creates a <b>link</b>: a two-way bond, where if one
+process dies abnormally, the other dies too.  That will matter shortly.
+</p>
+
+<div class="org-src-container">
+<pre class="src src-erlang"><code>-module(result_batch).
+-export([run/3]).
+
+run(Items, Work, Retries) -&gt;
+    Parent = self(),
+    Ref = make_ref(),
+
+    %% Scatter: one process per item.
+    lists:foreach(fun(Item) -&gt;
+                      spawn_link(fun() -&gt; Parent ! {Ref, attempt(Item, Work, Retries)} end)
+                  end, Items),
+
+    %% Gather: one reply per item.
+    [receive {Ref, Result} -&gt; Result after 5000 -&gt; exit(timeout) end || _ &lt;- Items].
+
+%% Retry Work on one item while it returns {error, _}.
+attempt(Item, Work, Retries) -&gt;
+    case {Work(Item), Retries} of
+        {{ok, Value}, _} -&gt; {ok, Value};
+        {{error, Error}, 0} -&gt; {error, Error};
+        {{error, _}, _} -&gt; attempt(Item, Work, Retries - 1)
+    end.
+</code></pre>
+</div>
+</div>
+</div>
+<div id="outline-container-ID-F35E50EA-962E-454E-A587-3B099BEDC235" class="outline-3">
+<h3 id="ID-F35E50EA-962E-454E-A587-3B099BEDC235">Running it</h3>
+<div class="outline-text-3" id="text-orga3c2730">
+<p>
+In this post the items are the numbers 1 to 30, and the work fails 30% of the time.  <code>flaky_result</code>
+fails politely, by returning <code>{error, N}</code>.  <code>flaky</code> crashes instead, as a stand-in for a bug you didn't
+anticipate:
+</p>
+
+<div class="org-src-container">
+<pre class="src src-erlang"><code>-module(demo).
+-export([jobs/0, flaky_result/1, flaky/1]).
+
+jobs() -&gt; lists:seq(1, 30).
+
+%% Work that fails 30% of the time, as a value.
+flaky_result(N) -&gt;
+    case rand:uniform() &lt; 0.3 of
+        true -&gt; {error, N};
+        false -&gt; {ok, N}
+    end.
+
+%% Work that crashes 30% of the time.
+flaky(N) -&gt;
+    case rand:uniform() &lt; 0.3 of
+        true -&gt; error(job_failed);
+        false -&gt; N
+    end.
+</code></pre>
+</div>
+
+<p>
+Start with the polite version.  With 2 retries, <code>lists:partition</code> splits the outcome into the items
+that finished and the items that gave up:
+</p>
+
+<div class="org-src-container">
+<pre class="src src-erlang"><code>1&gt; Results = result_batch:run(demo:jobs(), fun demo:flaky_result/1, 2).
+2&gt; lists:partition(fun({ok, _}) -&gt; true; (_) -&gt; false end, Results).
+{[{ok,1},{ok,2},{ok,3}, ...],   % 29 items in total
+ [{error,27}]}
+</code></pre>
+</div>
+
+<p>
+The failed job comes back as <code>{error, 27}</code>, ready to retry or report.
+</p>
+
+<p>
+(If you're following along, OTP also logs a report for each crash.  I've left those out of the output
+in this post.)
+</p>
+</div>
+</div>
+<div id="outline-container-ID-6A346272-0706-4111-8ACA-2F05A34AF9C8" class="outline-3">
+<h3 id="ID-6A346272-0706-4111-8ACA-2F05A34AF9C8">Watching it crash</h3>
+<div class="outline-text-3" id="text-org28fcaeb">
+<p>
+That only handles failures you predicted.  Now give it work that crashes:
+</p>
+
+<div class="org-src-container">
+<pre class="src src-erlang"><code>1&gt; self().
+&lt;0.88.0&gt;
+2&gt; result_batch:run(demo:jobs(), fun(N) -&gt; {ok, demo:flaky(N)} end, 2).
+** exception exit: job_failed
+     in function  demo:flaky/1 (demo.erl:16)
+     ...
+3&gt; self().
+&lt;0.121.0&gt;
+</code></pre>
+</div>
+
+<p>
+One bad job took down everything.  There was no <code>{error, _}</code> to retry, so the job's process died, and
+its link took the caller down with it.  The caller here is the shell itself, which is why its pid
+changed: the old shell died and a new one was started.  Every other job's result is gone too.
+</p>
+
+<p>
+Running the jobs with plain <code>spawn</code>, which doesn't link, isn't much better.  The caller survives, but
+gather waits for a reply that never arrives, until the <code>after 5000</code> gives up and exits anyway.
+</p>
+
+<p>
+Handling the failures you <i>didn't</i> predict is the job supervisors excel at.
+</p>
+</div>
+</div>
+</div>
+<div id="outline-container-ID-1641663A-4012-48E1-9814-DF672BD6B438" class="outline-2">
+<h2 id="ID-1641663A-4012-48E1-9814-DF672BD6B438">Supervisors</h2>
+<div class="outline-text-2" id="text-org447024f">
+<p>
+A supervisor is a process whose only job is to start other processes (its <b>children</b>), watch them,
+and restart them when they die.
+</p>
+</div>
+<div id="outline-container-ID-FD18A5D8-D009-48D1-A8E3-5CF0E2D858CD" class="outline-3">
+<h3 id="ID-FD18A5D8-D009-48D1-A8E3-5CF0E2D858CD">The smallest useful supervisor</h3>
+<div class="outline-text-3" id="text-org7ccc9c6">
+<p>
+This one looks after a single child, a process that sleeps forever:
+</p>
+
+<div class="org-src-container">
+<pre class="src src-erlang"><code>-module(tiny_sup).
+-behaviour(supervisor).
+-export([start_link/0, init/1, start_sleeper/0]).
+
+start_link() -&gt;
+    supervisor:start_link(?MODULE, []).
+
+%% Called by the supervisor as it starts: how to behave, and what to run.
+init([]) -&gt;
+    Flags = #{strategy =&gt; one_for_one, intensity =&gt; 1, period =&gt; 5},
+    Children = [#{id =&gt; sleeper, start =&gt; {?MODULE, start_sleeper, []}}],
+    {ok, {Flags, Children}}.
+
+%% The child: a process that does nothing, forever.
+start_sleeper() -&gt;
+    {ok, spawn_link(fun() -&gt; timer:sleep(infinity) end)}.
+</code></pre>
+</div>
+
+<p>
+Start it, then kill the child:
+</p>
+
+<div class="org-src-container">
+<pre class="src src-erlang"><code>1&gt; {ok, Sup} = tiny_sup:start_link().
+{ok,&lt;0.90.0&gt;}
+2&gt; supervisor:which_children(Sup).
+[{sleeper,&lt;0.91.0&gt;,worker,[tiny_sup]}]
+3&gt; [{_, Pid, _, _}] = supervisor:which_children(Sup), exit(Pid, kill).
+true
+4&gt; supervisor:which_children(Sup).
+[{sleeper,&lt;0.94.0&gt;,worker,[tiny_sup]}]
+</code></pre>
+</div>
+
+<p>
+The sleeper is back, with a new pid, and we wrote no recovery code.  Now kill the new one, within 5
+seconds of the first:
+</p>
+
+<div class="org-src-container">
+<pre class="src src-erlang"><code>5&gt; [{_, Pid2, _, _}] = supervisor:which_children(Sup), exit(Pid2, kill).
+** exception exit: shutdown
+6&gt; is_process_alive(Sup).
+false
+</code></pre>
+</div>
+
+<p>
+This time the supervisor gave up and exited.  It was allowed 1 restart in 5 seconds, and that was the
+second.  (It was linked to the shell, so the shell's process went with it.)
+</p>
+
+<p>
+A supervisor is linked to its children as well, so why didn't the first kill take it down?  Because it
+<b>traps exits</b>: a process can opt out of dying with its links, and the death of a linked process then
+arrives as an ordinary <code>{'EXIT', Pid, Reason}</code> message instead.  To a supervisor, a child's death is
+just a message to act on.
+</p>
+</div>
+</div>
+<div id="outline-container-ID-7DEECB45-5FDC-4B22-9DD8-6C3087BF33C0" class="outline-3">
+<h3 id="ID-7DEECB45-5FDC-4B22-9DD8-6C3087BF33C0">Strategies and budgets</h3>
+<div class="outline-text-3" id="text-orgc6dc447">
+<p>
+Those <code>Flags</code> hold the two settings that decide how a supervisor behaves:
+</p>
+
+<dl class="org-dl">
+<dt><b>Strategy</b></dt><dd>what gets restarted when one child dies.
+<dl class="org-dl">
+<dt><code>one_for_one</code></dt><dd>only the child that died.</dd>
+<dt><code>one_for_all</code></dt><dd>every child, the dead one and all its siblings.</dd>
+<dt><code>rest_for_one</code></dt><dd>the dead child, and every child listed <b>after</b> it.</dd>
+</dl></dd>
+
+<dt><b>Restart budget</b></dt><dd>how many restarts are allowed, and how quickly.  If more than <code>intensity</code>
+restarts happen within <code>period</code> seconds, counted across all of its children, the supervisor stops
+every child and exits.  The default is 1 restart in 5 seconds.</dd>
+</dl>
+
+<p>
+Each child also has a <b>restart type</b>, which says when it should be restarted at all:
+</p>
+
+<dl class="org-dl">
+<dt><code>permanent</code></dt><dd>always.  This is the default, and suits long-running services.</dd>
+<dt><code>transient</code></dt><dd>only if it exits abnormally, so a child that finishes its work is left alone.</dd>
+<dt><code>temporary</code></dt><dd>never.</dd>
+</dl>
+
+<p>
+The sleeper didn't set one, so it was <code>permanent</code>.
+</p>
+</div>
+</div>
+<div id="outline-container-ID-A29A1792-F3D6-409D-9B99-61ECC4B04C8B" class="outline-3">
+<h3 id="ID-A29A1792-F3D6-409D-9B99-61ECC4B04C8B">Failure domains</h3>
+<div class="outline-text-3" id="text-org081b89e">
+<p>
+The strategy and the restart budget together define a <b>failure domain</b>: the set of processes that go
+down together, and how many failures are tolerated before the problem is handed upward.
+</p>
+
+<p>
+"Upward" means another supervisor, because a supervisor can be a child too.  Take a small shop:
+</p>
+
+<pre class="example" id="orge110a10">
+               shop_sup
+              /        \
+   payments_sup        search_sup
+    /        \              |
+gateway    ledger         index
+</pre>
+
+<p>
+Say every supervisor here is <code>one_for_one</code>, every child is <code>permanent</code>, and <code>gateway</code>
+starts crashing:
+</p>
+
+<ol class="org-ol">
+<li><code>payments_sup</code> restarts <code>gateway</code>.  <code>ledger</code> doesn't notice.</li>
+<li><code>gateway</code> keeps crashing until <code>payments_sup</code> has used up its budget.  It stops <code>ledger</code> and exits.</li>
+<li><code>shop_sup</code> sees one dead child, and restarts <code>payments_sup</code>.  That starts a new <code>gateway</code> and a new
+<code>ledger</code>, with a fresh budget.  <code>search_sup</code> and <code>index</code> never stopped running.</li>
+<li>If that keeps happening, <code>shop_sup</code> uses up its own budget, and everything goes down.</li>
+</ol>
+
+<p>
+Each step up the tree tries a bigger reset, and takes more processes down with it.  Which processes
+share a supervisor is how you choose where those boundaries are.
+</p>
+</div>
+</div>
+</div>
+<div id="outline-container-ID-9F2BED29-21B8-4329-9206-EB3AF10B170D" class="outline-2">
+<h2 id="ID-9F2BED29-21B8-4329-9206-EB3AF10B170D">Batch jobs, supervised</h2>
+<div class="outline-text-2" id="text-orgfacc699">
+<p>
+This is the same scatter/gather batch, but now every item is a child of a <code>one_for_one</code> supervisor,
+so a crashed item is restarted on its own.
+</p>
+</div>
+<div id="outline-container-ID-30ADC8F1-567E-4355-AE55-A9E3D58197E6" class="outline-3">
+<h3 id="ID-30ADC8F1-567E-4355-AE55-A9E3D58197E6">The supervisor</h3>
+<div class="outline-text-3" id="text-org5743c1e">
+<p>
+This is all the supervision there is.  It has the same shape as <code>tiny_sup</code>, with one child per job:
+</p>
+
+<div class="org-src-container">
+<pre class="src src-erlang"><code>-module(batch_sup).
+-behaviour(supervisor).
+-export([run/4, init/1, start_job/1]).
+
+init({Jobs, Intensity}) -&gt;
+    Flags = #{strategy =&gt; one_for_one, intensity =&gt; Intensity, period =&gt; 10},
+    Children = [#{id =&gt; Id,
+                  start =&gt; {?MODULE, start_job, [Job]},
+                  restart =&gt; transient}
+                || {Id, Job} &lt;- lists:enumerate(Jobs)],
+    {ok, {Flags, Children}}.
+
+%% A restart calls start_job/1 again, retrying the same item.
+start_job(Job) -&gt;
+    {ok, proc_lib:spawn_link(Job)}.
+</code></pre>
+</div>
+
+<p>
+Each job is a function, and each gets a unique <code>id</code>.  A child's start function only has to return
+<code>{ok, Pid}</code> for a process linked to the supervisor that called it.  (<code>proc_lib:spawn_link</code> is
+<code>spawn_link</code> with proper crash reports.)  The jobs are <code>transient</code>, so a crashed job is retried and a
+finished one is left alone.
+</p>
+
+<p>
+The rest of the module is about getting the results back out safely.
+</p>
+</div>
+</div>
+<div id="outline-container-ID-D35D4139-CFAE-4F75-AD8A-49329F6C9E03" class="outline-3">
+<h3 id="ID-D35D4139-CFAE-4F75-AD8A-49329F6C9E03">Scatter: declare every job up front</h3>
+<div class="outline-text-3" id="text-org3016706">
+<div class="org-src-container">
+<pre class="src src-erlang"><code>batch(Items, Work, Intensity, Timeout) -&gt;
+    %% A supervisor that gives up exits with `shutdown`, which would take us
+    %% with it. Trapping exits turns that into a message gather can wait for.
+    process_flag(trap_exit, true),
+    Parent = self(),
+    Ref = make_ref(),
+    Timer = erlang:start_timer(Timeout, self(), batch),
+
+    %% Scatter: one supervised child per item, all returned from init/1, so
+    %% the supervisor can't give up while we're still adding jobs.
+    Jobs = [fun() -&gt; Parent ! {Ref, {Item, Work(Item)}} end || Item &lt;- Items],
+    {ok, Sup} = supervisor:start_link(?MODULE, {Jobs, Intensity}),
+
+    %% Gather: one reply per item, unless the supervisor gives up or the
+    %% time runs out first.
+    Outcome = gather(Ref, Sup, Timer, length(Items), []),
+    stop(Sup, Outcome),
+    Outcome.
+</code></pre>
+</div>
+
+<p>
+Each reply now carries its item along with the result, so we can tell afterwards which items finished.
+</p>
+
+<p>
+There is also a timer.  A supervisor notices children that <i>die</i>, not children that <i>hang</i>, so the
+whole batch gets a deadline.
+</p>
+</div>
+</div>
+<div id="outline-container-ID-63A6F255-45D7-4537-B9BC-8E26345F8669" class="outline-3">
+<h3 id="ID-63A6F255-45D7-4537-B9BC-8E26345F8669">Gather: a reply, the supervisor giving up, or a timeout</h3>
+<div class="outline-text-3" id="text-orgfbc822e">
+<div class="org-src-container">
+<pre class="src src-erlang"><code>gather(_Ref, _Sup, _Timer, 0, Results) -&gt;
+    {all_done, Results};
+gather(Ref, Sup, Timer, Remaining, Results) -&gt;
+    receive
+        {Ref, Result} -&gt; gather(Ref, Sup, Timer, Remaining - 1, [Result | Results]);
+        {'EXIT', Sup, _Reason} -&gt; {gave_up, Results};
+        {timeout, Timer, batch} -&gt; {timed_out, Results}
+    end.
+</code></pre>
+</div>
+
+<p>
+Gather counts down from the number of items to zero, waiting for three kinds of message at once:
+</p>
+
+<dl class="org-dl">
+<dt><code>{Ref, Result}</code></dt><dd>a job finished.  <code>Result</code> is the <code>{Item, Value}</code> pair.</dd>
+<dt><code>{'EXIT', Sup, Reason}</code></dt><dd>the supervisor died.  This is how the supervisor giving up shows up.</dd>
+<dt><code>{timeout, Timer, batch}</code></dt><dd>the batch ran out of time.</dd>
+</dl>
+
+<p>
+The second message only exists because the batch process traps exits.  A supervisor that gives up
+exits with reason <code>shutdown</code>, which would otherwise take the linked batch process with it, along with
+the results gathered so far.
+</p>
+</div>
+</div>
+<div id="outline-container-ID-3D0D4629-4D23-48F9-A126-2D5942697470" class="outline-3">
+<h3 id="ID-3D0D4629-4D23-48F9-A126-2D5942697470">Cleaning up</h3>
+<div class="outline-text-3" id="text-orgfff8dfe">
+<p>
+If every job finished, or time ran out, the supervisor is still running when gather returns, so the
+batch has to stop it:
+</p>
+
+<div class="org-src-container">
+<pre class="src src-erlang"><code>stop(_Sup, {gave_up, _}) -&gt;
+    ok;
+stop(Sup, _Outcome) -&gt;
+    exit(Sup, shutdown),
+    receive {'EXIT', Sup, _} -&gt; ok end.
+</code></pre>
+</div>
+
+<p>
+A supervisor shuts its children down before it exits, and the <code>receive</code> waits for that.  So by the time
+the batch returns, no job from this batch is still running, even one that hung.
+</p>
+</div>
+</div>
+<div id="outline-container-ID-3A0BD22C-5F13-4B57-9971-AD13C600A688" class="outline-3">
+<h3 id="ID-3A0BD22C-5F13-4B57-9971-AD13C600A688">Keeping the caller out of it</h3>
+<div class="outline-text-3" id="text-org93a4844">
+<p>
+The last piece is <code>run</code>, the function everyone else calls.  It runs the batch in a process of its own,
+so the supervisor is never linked to the caller:
+</p>
+
+<div class="org-src-container">
+<pre class="src src-erlang"><code>%% Run Work on every item, each in its own supervised process. An item
+%% whose work crashes is retried, until more than Intensity restarts
+%% happen within 10 seconds and the supervisor gives up. The whole batch
+%% has Timeout milliseconds to finish.
+run(Items, Work, Intensity, Timeout) -&gt;
+    %% The batch hands back the outcome as its exit reason.
+    {Pid, Monitor} = spawn_monitor(fun() -&gt;
+                         exit({outcome, batch(Items, Work, Intensity, Timeout)})
+                     end),
+    receive
+        {'DOWN', Monitor, process, Pid, {outcome, Outcome}} -&gt; Outcome;
+        {'DOWN', Monitor, process, Pid, Reason} -&gt; exit(Reason)
+    end.
+</code></pre>
+</div>
+
+<p>
+<code>spawn_monitor</code> starts a process and <b>monitors</b> it.  A monitor is a one-way watch: when the process
+dies, the watcher gets a <code>{'DOWN', Ref, process, Pid, Reason}</code> message, and is otherwise unaffected.
+</p>
+
+<p>
+If <code>run</code> trapped exits in the caller instead, the caller would survive the crash of anything else it
+was linked to.  The price is that the batch no longer dies with its caller: if the caller is killed,
+the batch carries on until it finishes, gives up, or reaches its deadline.
+</p>
+</div>
+</div>
+<div id="outline-container-ID-894ADF2C-7E1E-4ADA-A3D7-A354E6FB70A9" class="outline-3">
+<h3 id="ID-894ADF2C-7E1E-4ADA-A3D7-A354E6FB70A9">Running it</h3>
+<div class="outline-text-3" id="text-org04d5c61">
+<p>
+Here is the work that crashed the naive version, with 5 restarts allowed and a one minute deadline:
+</p>
+
+<div class="org-src-container">
+<pre class="src src-erlang"><code>1&gt; {gave_up, Finished} = batch_sup:run(demo:jobs(), fun demo:flaky/1, 5, 60000).
+{gave_up,[{8,8},{23,23},{18,18},{17,17},{16,16}, ...]}
+2&gt; demo:jobs() -- [Item || {Item, _} &lt;- Finished].
+[1,9,10,11,15,26,27]
+</code></pre>
+</div>
+
+<p>
+The caller survived, and kept the 23 results that arrived before the supervisor gave up.  Subtracting
+those from the full list leaves the 7 items still to do.
+</p>
+
+<p>
+With 50 restarts allowed, everything finishes:
+</p>
+
+<div class="org-src-container">
+<pre class="src src-erlang"><code>3&gt; batch_sup:run(demo:jobs(), fun demo:flaky/1, 50, 60000).
+{all_done,[{28,28},{16,16},{30,30},{19,19},{17,17}, ...]}
+</code></pre>
+</div>
+
+<p>
+So 5 was too few, and 50 was enough.  What's the right number?
+</p>
+</div>
+</div>
+</div>
+<div id="outline-container-ID-A3ED7C6E-393B-44D2-934C-8C9CD5BDCD08" class="outline-2">
+<h2 id="ID-A3ED7C6E-393B-44D2-934C-8C9CD5BDCD08">How big should the restart budget be?</h2>
+<div class="outline-text-2" id="text-org0cc7ef8">
+<p>
+The naive version gave each job its own <code>Retries</code>.  A supervisor's budget is shared, so one bad job can
+use up everyone else's.
+</p>
+
+<p>
+It's also a <i>rate</i>, not a total, and that matters in both directions:
+</p>
+
+<ul class="org-ul">
+<li><b>Fast crashes</b> burn through it.  A supervisor restarts a crashed child immediately, with no delay
+between attempts.  If the jobs depend on something that is down for even a second, the whole budget
+can be gone in milliseconds.</li>
+<li><b>Slow crashes</b> never reach it.  A job that takes 300 ms to crash restarts about 33 times in 10
+seconds, so with an intensity of 50 it loops until the batch deadline stops it.</li>
+</ul>
+
+<p>
+The batch here finishes in well under a second, so every restart lands inside one 10 second period, and
+the intensity is simply the number of retries the whole batch gets.  I ran it 1,000 times at each
+intensity:
+</p>
+
+
+<div id="orgeb7b612" class="figure">
+<p><img src="./images/supervisor-restart-budget.svg" alt="Line chart of how often the supervisor gave up against intensity. 97% at 5, 68% at 10, 43% at 13, 25% at 15, 5% at 20 and 0.1% at 30." class="org-svg" />
+</p>
+<p><span class="figure-number">Figure 1: </span>30 jobs, 30% crash chance per attempt, 1,000 runs per intensity</p>
+</div>
+
+<p>
+An intensity of 5 fails 97% of the time.  By 20 that is down to 5%, and by 30 it is 0.1%.
+</p>
+
+<p>
+You can estimate the budget you need.  If each attempt crashes with probability <code>p</code>, a job crashes
+<code>p / (1 - p)</code> times on average before it succeeds.  For a batch:
+</p>
+
+<pre class="example" id="org110dd34">
+expected restarts  =  Jobs × p / (1 - p)
+                   =  30 × 0.3 / 0.7
+                   ≈  12.9
+</pre>
+
+<p>
+An intensity near the expected number of restarts fails about half the time, which roughly matches the
+43% at intensity 13.  You need a margin above that: about 1.5× (20) to survive 95% of the time, and
+more than 2× (30) to make failures rare.
+</p>
+
+<p>
+The default of 1 restart in 5 seconds is reasonable for long-lived services that shouldn't crash at
+all, but this batch would blow it almost every time.  Whatever budget you pick is a claim about how
+often you expect the system to fail.  If the claim is wrong, the failure goes up to the next level
+whether you planned for it or not.
+</p>
+
+<p>
+A huge intensity doesn't make a system more robust, it just hides a crash loop.  If a job crashes every
+time because of bad input, more restarts only burn CPU for longer before anyone notices.
+</p>
+
+<p>
+In real code, combine the two approaches: workers return <code>{error, _}</code> for the failures you expect,
+under a supervisor that restarts them when something unexpected happens.  Then the restart budget only
+has to cover the bugs, and it can stay small.
+</p>
+</div>
+</div>
+<div id="outline-container-ID-7F3ACE42-AD82-4FF1-A3FC-DE67B8B05559" class="outline-2">
+<h2 id="ID-7F3ACE42-AD82-4FF1-A3FC-DE67B8B05559">Conclusion</h2>
+<div class="outline-text-2" id="text-orgf641983">
+<ul class="org-ul">
+<li><b>Tagged tuples</b> are for the failures you expect, and supervisors are for the ones you don't.</li>
+<li><b>Strategy</b> decides which processes fail together.  Group the ones that depend on
+each other.</li>
+<li><b>Restart budget</b> is a claim about how often you expect failure.  Work it out from the failure rate
+(<code>Jobs × p / (1 - p)</code> for retrying jobs), leave a margin, and don't use it to hide crash loops.</li>
+</ul>
+
+<p>
+Next up I plan to talk about circuit-breakers and backpressure, which handle different
+kinds of fault tolerance.
+</p>
+</div>
+</div>
+<div id="outline-container-ID-1067F47E-CD8B-463E-81D7-91CBFD510671" class="outline-2">
+<h2 id="ID-1067F47E-CD8B-463E-81D7-91CBFD510671">Resources:</h2>
+<div class="outline-text-2" id="text-orga527384">
+<ul class="org-ul">
+<li><a href="https://www.erlang.org/doc/system/sup_princ.html">OTP Design Principles: Supervisor Behaviour</a></li>
+<li><a href="https://www.erlang.org/doc/apps/stdlib/supervisor.html">supervisor module reference</a></li>
+<li><a href="https://ferd.ca/the-zen-of-erlang.html">The Zen of Erlang</a> (Fred Hébert): the error kernel and supervision trees</li>
+<li><a href="robust-recovery.html">Robust Recovery of Erlang Crashes</a>, the post this follows on from</li>
+</ul>
+</div>
+</div>
+</div>
+</body>
+</html>

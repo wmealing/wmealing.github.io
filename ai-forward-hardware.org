@@ -388,7 +388,7 @@ captures trying to work out what one control message does.
 
 This doesn't have to stop at peripherals. A phone, a tablet or a smart TV is
 just a bundle of parts: an SoC, a display, a touch controller, a modem,
-cameras, sensors, audio. When Samsung stops updating a tablet, Apple drops
+cameras, sensors, audio. When Samsung stops updating a tablet, Apple dropswai
 an old iPhone, or a TV maker decides your set no longer gets app updates,
 the hardware is usually fine. What dies is the software, and with it the
 only drivers that ever knew how to talk to those parts.
