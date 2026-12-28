@@ -3,7 +3,7 @@
 "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
-<!-- 2026-12-29 Tue 02:50 -->
+<!-- 2026-12-29 Tue 02:57 -->
 <meta http-equiv="Content-Type" content="text/html;charset=utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Supervisors: designing failure domains in Erlang/BEAM.</title>
@@ -58,7 +58,7 @@
 </nav>
 <div id="outline-container-ID-C92A4914-55AC-434C-9649-27CF8DCD3FF7" class="outline-2">
 <h2 id="ID-C92A4914-55AC-434C-9649-27CF8DCD3FF7">How many crashes are too many?</h2>
-<div class="outline-text-2" id="text-org3939e26">
+<div class="outline-text-2" id="text-org303a4a7">
 <p>
 Erlang programmers like to say "let it crash".  Something goes wrong, the process dies, and a
 <b>supervisor</b> starts a fresh one in its place.  It sounds like fault tolerance for free.
@@ -93,7 +93,7 @@ Erlang Crashes</a> I did all of this tracking by hand.
 </div>
 <div id="outline-container-ID-B1C0C653-E424-45D1-8C37-951E39ACA260" class="outline-2">
 <h2 id="ID-B1C0C653-E424-45D1-8C37-951E39ACA260">Reading the code</h2>
-<div class="outline-text-2" id="text-org45e157e">
+<div class="outline-text-2" id="text-org32cb83b">
 <p>
 If you already know Erlang, skip this section.
 </p>
@@ -185,7 +185,7 @@ pattern matching to choose which one to run.</li>
 </div>
 <div id="outline-container-ID-99D193C6-F67F-4BD5-99A2-F91138B05B7D" class="outline-2">
 <h2 id="ID-99D193C6-F67F-4BD5-99A2-F91138B05B7D">Making the invoices - the naive version.</h2>
-<div class="outline-text-2" id="text-orgc060a17">
+<div class="outline-text-2" id="text-orgad35691">
 <p>
 Before we use a supervisor, let's see how far we get without one.  We have a list of orders, and a function
 that makes the invoice for one order.  Each invoice gets a process of its own, so they can all be made at
@@ -194,7 +194,7 @@ the same time.
 </div>
 <div id="outline-container-ID-140B83D8-5278-486E-8D61-4316E58B61D2" class="outline-3">
 <h3 id="ID-140B83D8-5278-486E-8D61-4316E58B61D2">The pattern</h3>
-<div class="outline-text-3" id="text-org80bdd17">
+<div class="outline-text-3" id="text-org552b8dc">
 <p>
 Handing out work to many processes and collecting the results is usually called <b>scatter/gather</b> (or
 fan-out/fan-in).  It needs two kinds of identifier:
@@ -218,7 +218,7 @@ reference.</li>
 <li><b>Gather</b>: the process that started them all <b>receives</b> the tagged messages, one for each order.</li>
 </ol>
 
-<pre class="example" id="org07eb569">
+<pre class="example" id="org6b71c9d">
            spawn                      Parent ! {Ref, Result}
          +-------&gt; order 1: make invoice ---+
          |                                  |
@@ -235,7 +235,7 @@ were <b>finished</b>, not the order they were started.
 </div>
 <div id="outline-container-ID-4F58BDCE-3573-402B-866F-8F444390A981" class="outline-3">
 <h3 id="ID-4F58BDCE-3573-402B-866F-8F444390A981">The naive code</h3>
-<div class="outline-text-3" id="text-orgb052115">
+<div class="outline-text-3" id="text-org2117ba3">
 <p>
 To begin with, the function that makes an invoice returns <code>{ok, Order}</code> when it succeeds and
 <code>{error, Order}</code> when it fails.  An invoice that fails is tried again, up to a fixed number of times.
@@ -282,7 +282,7 @@ attempt(Order, MakeInvoice, Retries) -&gt;
 </div>
 <div id="outline-container-ID-F35E50EA-962E-454E-A587-3B099BEDC235" class="outline-3">
 <h3 id="ID-F35E50EA-962E-454E-A587-3B099BEDC235">Running it</h3>
-<div class="outline-text-3" id="text-orgf845581">
+<div class="outline-text-3" id="text-orgcba7abe">
 <p>
 Tonight's orders are numbered 1 to 30, and making an invoice fails 30% of the time.  There are two versions.
 <code>try_make</code> fails politely, by returning <code>{error, Order}</code>.  <code>make</code> has the bug, and crashes:
@@ -335,7 +335,7 @@ in this post.)
 </div>
 <div id="outline-container-ID-6A346272-0706-4111-8ACA-2F05A34AF9C8" class="outline-3">
 <h3 id="ID-6A346272-0706-4111-8ACA-2F05A34AF9C8">Watching it crash</h3>
-<div class="outline-text-3" id="text-orgce04f0d">
+<div class="outline-text-3" id="text-orgd1767ef">
 <p>
 That only handles failures you predicted.  Now use the version with the bug:
 </p>
@@ -371,7 +371,7 @@ Handling the failures you <i>didn't</i> predict is the job supervisors excel at.
 </div>
 <div id="outline-container-ID-1641663A-4012-48E1-9814-DF672BD6B438" class="outline-2">
 <h2 id="ID-1641663A-4012-48E1-9814-DF672BD6B438">Supervisors</h2>
-<div class="outline-text-2" id="text-org8106c5e">
+<div class="outline-text-2" id="text-org6311b02">
 <p>
 A supervisor is a process whose only job is to start other processes (its <b>children</b>), watch them,
 and restart them when they die.
@@ -379,7 +379,7 @@ and restart them when they die.
 </div>
 <div id="outline-container-ID-FD18A5D8-D009-48D1-A8E3-5CF0E2D858CD" class="outline-3">
 <h3 id="ID-FD18A5D8-D009-48D1-A8E3-5CF0E2D858CD">The smallest useful supervisor</h3>
-<div class="outline-text-3" id="text-org350fc18">
+<div class="outline-text-3" id="text-org8e61868">
 <p>
 Leave the invoices for a moment, and look at another part of the shop: the <code>gateway</code>, which will talk to the
 company that handles card payments.  For now it does nothing, forever, which is enough to show a supervisor
@@ -450,7 +450,7 @@ just a message to act on.
 </div>
 <div id="outline-container-ID-7DEECB45-5FDC-4B22-9DD8-6C3087BF33C0" class="outline-3">
 <h3 id="ID-7DEECB45-5FDC-4B22-9DD8-6C3087BF33C0">Strategies and budgets</h3>
-<div class="outline-text-3" id="text-org881f7cc">
+<div class="outline-text-3" id="text-org8eff1b8">
 <p>
 Those <code>Flags</code> hold the two settings that decide how a supervisor behaves:
 </p>
@@ -486,7 +486,7 @@ don't want to make it again.
 </div>
 <div id="outline-container-ID-A29A1792-F3D6-409D-9B99-61ECC4B04C8B" class="outline-3">
 <h3 id="ID-A29A1792-F3D6-409D-9B99-61ECC4B04C8B">Failure domains</h3>
-<div class="outline-text-3" id="text-orgfb4bbf2">
+<div class="outline-text-3" id="text-org4218564">
 <p>
 The strategy and the restart budget together define a <b>failure domain</b>: the set of processes that go
 down together, and how many failures are tolerated before the problem is handed upward.
@@ -498,7 +498,7 @@ the <code>invoice_sup</code> we'll build in the next section:
 </p>
 
 
-<div id="org9857de1" class="figure">
+<div id="org729067b" class="figure">
 <p><img src="./images/shop-supervision-tree.svg" alt="Supervision tree. shop_sup supervises payments_sup and invoice_sup. payments_sup supervises gateway and receipts. invoice_sup supervises invoices 1 to 30, one process each. Each lower supervisor and its children form one failure domain." class="org-svg" />
 </p>
 <p><span class="figure-number">Figure 1: </span>The shop's supervision tree.  Each dashed box is a failure domain.</p>
@@ -527,7 +527,7 @@ the invoices, unless it goes on long enough to bring down the whole shop.
 </div>
 <div id="outline-container-ID-9F2BED29-21B8-4329-9206-EB3AF10B170D" class="outline-2">
 <h2 id="ID-9F2BED29-21B8-4329-9206-EB3AF10B170D">Making the invoices, supervised</h2>
-<div class="outline-text-2" id="text-org83f629d">
+<div class="outline-text-2" id="text-orgd991404">
 <p>
 Back to the invoices.  This is the same scatter/gather, but now every invoice is a child of a <code>one_for_one</code>
 supervisor, so one that crashes is restarted on its own.
@@ -535,7 +535,7 @@ supervisor, so one that crashes is restarted on its own.
 </div>
 <div id="outline-container-ID-30ADC8F1-567E-4355-AE55-A9E3D58197E6" class="outline-3">
 <h3 id="ID-30ADC8F1-567E-4355-AE55-A9E3D58197E6">The supervisor</h3>
-<div class="outline-text-3" id="text-orge0ab7d3">
+<div class="outline-text-3" id="text-orge4ec627">
 <p>
 This is all the supervision there is.  It has the same shape as <code>payments_sup</code>, with one child per
 invoice:
@@ -578,7 +578,7 @@ The rest of the module is about getting the results back out safely.
 </div>
 <div id="outline-container-ID-D35D4139-CFAE-4F75-AD8A-49329F6C9E03" class="outline-3">
 <h3 id="ID-D35D4139-CFAE-4F75-AD8A-49329F6C9E03">Scatter: declare every invoice up front</h3>
-<div class="outline-text-3" id="text-org7565477">
+<div class="outline-text-3" id="text-orgba0dcf1">
 <div class="org-src-container">
 <pre class="src src-erlang"><code>batch(Orders, MakeInvoice, Intensity, Timeout) -&gt;
     %% A supervisor that gives up exits with `shutdown`, which would take us
@@ -614,7 +614,7 @@ whole batch gets a deadline.
 </div>
 <div id="outline-container-ID-63A6F255-45D7-4537-B9BC-8E26345F8669" class="outline-3">
 <h3 id="ID-63A6F255-45D7-4537-B9BC-8E26345F8669">Gather: a reply, the supervisor giving up, or a timeout</h3>
-<div class="outline-text-3" id="text-org92e14c2">
+<div class="outline-text-3" id="text-org40f390a">
 <div class="org-src-container">
 <pre class="src src-erlang"><code>gather(_Ref, _Sup, _Timer, 0, Results) -&gt;
     {all_done, Results};
@@ -646,7 +646,7 @@ the results gathered so far.
 </div>
 <div id="outline-container-ID-3D0D4629-4D23-48F9-A126-2D5942697470" class="outline-3">
 <h3 id="ID-3D0D4629-4D23-48F9-A126-2D5942697470">Cleaning up</h3>
-<div class="outline-text-3" id="text-org1429bdc">
+<div class="outline-text-3" id="text-org9f0485b">
 <p>
 If every invoice was made, or time ran out, the supervisor is still running when gather returns, so the
 batch has to stop it:
@@ -669,7 +669,7 @@ the batch returns, no invoice process is still running, even one that hung.
 </div>
 <div id="outline-container-ID-3A0BD22C-5F13-4B57-9971-AD13C600A688" class="outline-3">
 <h3 id="ID-3A0BD22C-5F13-4B57-9971-AD13C600A688">Keeping the caller out of it</h3>
-<div class="outline-text-3" id="text-orgab3da4d">
+<div class="outline-text-3" id="text-org4eb3fac">
 <p>
 The last piece is <code>run</code>, the function everyone else calls.  It runs the batch in a process of its own,
 so the supervisor is never linked to the caller:
@@ -706,7 +706,7 @@ the batch carries on until it finishes, gives up, or reaches its deadline.
 </div>
 <div id="outline-container-ID-894ADF2C-7E1E-4ADA-A3D7-A354E6FB70A9" class="outline-3">
 <h3 id="ID-894ADF2C-7E1E-4ADA-A3D7-A354E6FB70A9">Running it</h3>
-<div class="outline-text-3" id="text-orga522dec">
+<div class="outline-text-3" id="text-orgd2fb3e3">
 <p>
 Here is the invoice code that crashed the naive version, with 5 restarts allowed and a one minute deadline:
 </p>
@@ -742,7 +742,7 @@ So 5 was too few, and 50 was enough.  What's the right number?
 </div>
 <div id="outline-container-ID-A3ED7C6E-393B-44D2-934C-8C9CD5BDCD08" class="outline-2">
 <h2 id="ID-A3ED7C6E-393B-44D2-934C-8C9CD5BDCD08">How big should the restart budget be?</h2>
-<div class="outline-text-2" id="text-org2f35417">
+<div class="outline-text-2" id="text-org96d2a74">
 <p>
 The naive version gave each invoice its own <code>Retries</code>.  A supervisor's budget is shared, so one bad invoice
 can use up everyone else's.
@@ -766,7 +766,7 @@ intensity is simply the number of retries the whole batch gets.  I ran it 10,000
 </p>
 
 
-<div id="orgfd51726" class="figure">
+<div id="org92fe270" class="figure">
 <p><img src="./images/supervisor-restart-budget.svg" alt="Line chart of how often the supervisor gave up against intensity. 97% at 5, 70% at 10, 40% at 13, 26% at 15, 5% at 20 and 0.02% at 30." class="org-svg" />
 </p>
 <p><span class="figure-number">Figure 2: </span>30 invoices, 30% crash chance per attempt, 10,000 runs per intensity</p>
@@ -781,7 +781,7 @@ You can estimate the budget you need.  If each attempt crashes with probability 
 <code>p / (1 - p)</code> times on average before it is made.  For the whole batch:
 </p>
 
-<pre class="example" id="org68b67dc">
+<pre class="example" id="org4516d65">
 expected restarts  =  Invoices × p / (1 - p)
                    =  30 × 0.3 / 0.7
                    ≈  12.9
@@ -814,7 +814,7 @@ has to cover the bugs, and it can stay small.
 </div>
 <div id="outline-container-ID-7F3ACE42-AD82-4FF1-A3FC-DE67B8B05559" class="outline-2">
 <h2 id="ID-7F3ACE42-AD82-4FF1-A3FC-DE67B8B05559">Conclusion</h2>
-<div class="outline-text-2" id="text-org4da5f69">
+<div class="outline-text-2" id="text-orgff63b5a">
 <ul class="org-ul">
 <li><b>Tagged tuples</b> are for the failures you expect, and supervisors are for the ones you don't.</li>
 <li><b>Strategy</b> decides which processes fail together.  Group the ones that depend on
@@ -831,7 +831,7 @@ kinds of fault tolerance.
 </div>
 <div id="outline-container-ID-1067F47E-CD8B-463E-81D7-91CBFD510671" class="outline-2">
 <h2 id="ID-1067F47E-CD8B-463E-81D7-91CBFD510671">Resources:</h2>
-<div class="outline-text-2" id="text-org5eb3528">
+<div class="outline-text-2" id="text-org48b2438">
 <ul class="org-ul">
 <li><a href="https://www.erlang.org/doc/system/sup_princ.html">OTP Design Principles: Supervisor Behaviour</a></li>
 <li><a href="https://www.erlang.org/doc/apps/stdlib/supervisor.html">supervisor module reference</a></li>

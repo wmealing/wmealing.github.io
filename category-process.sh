@@ -35,9 +35,10 @@ generate_index() {
         fi
     done
 
-    # Export the generated index to HTML
-    emacs --batch -l ./canonical.el "$INDEX_FILE" --eval '(setq org-export-with-broken-links t)' -f org-html-export-to-html
+    INDEX_FILES+=("$INDEX_FILE")
 }
+
+INDEX_FILES=()
 
 # 1. Generate Main Category Pages
 # Systems
@@ -78,5 +79,10 @@ for SUB in emacs cicd openscad git janet; do
     if [[ "$SUB" == "openscad" ]]; then CAP_SUB="OpenSCAD"; fi
     generate_index "$SUB" "tooling-${SUB}" "$CAP_SUB posts"
 done
+
+# 3. Export the generated indexes to HTML, several at a time
+printf '%s\0' "${INDEX_FILES[@]}" | xargs -0 -n 1 -P "${JOBS:-4}" sh -c '
+    emacs --batch -l ./canonical.el "$1" --eval "(setq org-export-with-broken-links t)" -f org-html-export-to-html
+' sh
 
 echo "Category and subcategory generation complete."

@@ -5,6 +5,11 @@
 <link>https://wmealing.bluegum.systems</link>
 <description>RSS generated via Erlang</description>
 <item>
+<title>OpenSCAD posts</title>
+<link>https://wmealing.bluegum.systems/tooling-openscad.html</link>
+<description></description>
+</item>
+<item>
 <title>Janet posts</title>
 <link>https://wmealing.bluegum.systems/tooling-janet.html</link>
 <description></description>
@@ -15,8 +20,8 @@
 <description></description>
 </item>
 <item>
-<title>OpenSCAD posts</title>
-<link>https://wmealing.bluegum.systems/tooling-openscad.html</link>
+<title>Emacs posts</title>
+<link>https://wmealing.bluegum.systems/tooling-emacs.html</link>
 <description></description>
 </item>
 <item>
@@ -25,8 +30,28 @@
 <description></description>
 </item>
 <item>
-<title>Emacs posts</title>
-<link>https://wmealing.bluegum.systems/tooling-emacs.html</link>
+<title>MIDI posts</title>
+<link>https://wmealing.bluegum.systems/systems-midi.html</link>
+<description></description>
+</item>
+<item>
+<title>Common Lisp posts</title>
+<link>https://wmealing.bluegum.systems/systems-lisp.html</link>
+<description></description>
+</item>
+<item>
+<title>Lisp Flavored Erlang (LFE) posts</title>
+<link>https://wmealing.bluegum.systems/systems-lfe.html</link>
+<description></description>
+</item>
+<item>
+<title>COBOL posts</title>
+<link>https://wmealing.bluegum.systems/systems-cobol.html</link>
+<description></description>
+</item>
+<item>
+<title>Cellium (Erlang TUI) posts</title>
+<link>https://wmealing.bluegum.systems/systems-cellium.html</link>
 <description></description>
 </item>
 <item>
@@ -40,53 +65,13 @@
 <description></description>
 </item>
 <item>
-<title>eBPF posts</title>
-<link>https://wmealing.bluegum.systems/security-ebpf.html</link>
-<description></description>
-</item>
-<item>
 <title>Linux kernel security posts</title>
 <link>https://wmealing.bluegum.systems/security-kernel.html</link>
 <description></description>
 </item>
 <item>
-<title>MIDI posts</title>
-<link>https://wmealing.bluegum.systems/systems-midi.html</link>
-<description></description>
-</item>
-<item>
-<title>COBOL posts</title>
-<link>https://wmealing.bluegum.systems/systems-cobol.html</link>
-<description></description>
-</item>
-<item>
-<title>Common Lisp posts</title>
-<link>https://wmealing.bluegum.systems/systems-lisp.html</link>
-<description></description>
-</item>
-<item>
-<title>Cellium (Erlang TUI) posts</title>
-<link>https://wmealing.bluegum.systems/systems-cellium.html</link>
-<description></description>
-</item>
-<item>
-<title>Lisp Flavored Erlang (LFE) posts</title>
-<link>https://wmealing.bluegum.systems/systems-lfe.html</link>
-<description></description>
-</item>
-<item>
-<title>Clojure posts</title>
-<link>https://wmealing.bluegum.systems/systems-clojure.html</link>
-<description></description>
-</item>
-<item>
-<title>Erlang/OTP posts</title>
-<link>https://wmealing.bluegum.systems/systems-erlang.html</link>
-<description></description>
-</item>
-<item>
-<title>Personal posts</title>
-<link>https://wmealing.bluegum.systems/personal.html</link>
+<title>eBPF posts</title>
+<link>https://wmealing.bluegum.systems/security-ebpf.html</link>
 <description></description>
 </item>
 <item>
@@ -95,13 +80,28 @@
 <description></description>
 </item>
 <item>
+<title>Systems programming posts</title>
+<link>https://wmealing.bluegum.systems/systems.html</link>
+<description></description>
+</item>
+<item>
+<title>Erlang/OTP posts</title>
+<link>https://wmealing.bluegum.systems/systems-erlang.html</link>
+<description></description>
+</item>
+<item>
+<title>Clojure posts</title>
+<link>https://wmealing.bluegum.systems/systems-clojure.html</link>
+<description></description>
+</item>
+<item>
 <title>Linux security posts</title>
 <link>https://wmealing.bluegum.systems/security.html</link>
 <description></description>
 </item>
 <item>
-<title>Systems programming posts</title>
-<link>https://wmealing.bluegum.systems/systems.html</link>
+<title>Personal posts</title>
+<link>https://wmealing.bluegum.systems/personal.html</link>
 <description></description>
 </item>
 <item>
