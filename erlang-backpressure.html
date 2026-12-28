@@ -1,0 +1,894 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+"http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
+<head>
+<!-- 2026-12-29 Tue 03:47 -->
+<meta http-equiv="Content-Type" content="text/html;charset=utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Backpressure: when the one who cannot keep up is you.</title>
+<meta name="generator" content="Org Mode" />
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+<meta http-equiv="Content-Security-Policy" content="style-src-elem 'self' https://wmealing.bluegum.systems;">
+<link rel="stylesheet" href="index.css">
+<meta name="author" content="Wade Mealing" />
+<meta name="description" content="Why Erlang mailboxes grow without limit, and how to say no to work you cannot do." />
+</head>
+<body>
+<div id="content" class="content">
+<h1 class="title">Backpressure: when the one who cannot keep up is you.</h1>
+<nav class="navbar-custom">
+    <div class="navbar-container">
+        <div class="navbar-brand">
+            <a href="index.html">Wade Mealing</a>
+        </div>
+
+        <div class="navbar-grid">
+            <div class="navbar-section">
+                <a href="systems.html"><span class="navbar-heading">Systems</span></a>
+                <div class="navbar-tags">
+                    <a href="systems-erlang.html"><span class="navbar-tag">Erlang/OTP</span></a>
+                    <a href="systems-clojure.html"><span class="navbar-tag">Clojure</span></a>
+                    <a href="systems-lfe.html"><span class="navbar-tag">Lisp Flavored Erlang</span></a>
+                    <a href="systems-cellium.html"><span class="navbar-tag">Cellium (TUI Framework)</span></a>
+                </div>
+            </div>
+
+            <div class="navbar-section">
+                <a href="security.html"><span class="navbar-heading">Security</span></a>
+                <div class="navbar-tags">
+                    <a href="security-kernel.html"><span class="navbar-tag">Linux Kernel Analysis</span></a>
+                    <a href="security-ebpf.html"><span class="navbar-tag">eBPF</span></a>
+                    <a href="security-malware.html"><span class="navbar-tag">Malware Reversing</span></a>
+                    <a href="security-rust.html"><span class="navbar-tag">Rust</span></a>
+                </div>
+            </div>
+
+            <div class="navbar-section">
+                <a href="personal.html"><span class="navbar-heading">Personal</span></a>
+            </div>
+        </div>
+
+        <div class="navbar-utility">
+            <a href="rss.xml" class="rss-link">RSS</a>
+        </div>
+    </div>
+</nav>
+<div id="outline-container-ID-B5564EAA-B160-4478-813E-290E180CD7F0" class="outline-2">
+<h2 id="ID-B5564EAA-B160-4478-813E-290E180CD7F0">What if the problem is success?</h2>
+<div class="outline-text-2" id="text-orgea81ac7">
+<p>
+The shop from <a href="erlang-circuit-breakers.html">part 2</a> survived its payment provider going quiet.  Now it has a better problem: a sale.
+Orders arrive twice as fast as they can be packed.  Nothing is broken, nothing has crashed, and every
+supplier is answering.  There are just too many customers.
+</p>
+
+<p>
+You might expect half of them to be served.  The packing bench can handle about 48 orders a second, and
+100 are arriving, so about half should go home with a parcel.
+</p>
+
+<p>
+I simulated a ten second sale.  Of the 1,000 customers who came, 89 got their parcel.
+</p>
+
+<p>
+The packer never stopped working.  It packed all 1,000 orders, but by the time it reached most of them, the
+customer had given up and left.  And it didn't end with the sale: customers were still being let down 21
+seconds after things had gone quiet.
+</p>
+
+<p>
+Then I put someone on the door, to turn people away when it was full inside.  The same packer, at the same
+speed, served 485.
+</p>
+
+<p>
+Saying no to customers got five times as many of them served.  This is called <b>backpressure</b>: when work
+arrives faster than you can do it, you push back, instead of accepting it all and hoping.
+</p>
+
+<p>
+In <a href="erlang-supervisors-failure-domains.html">part 1</a>, supervisors dealt with broken processes.  In part 2, circuit breakers dealt with broken
+dependencies.  This post is about what to do when nothing is broken, and the one who can't keep up is you.
+</p>
+
+<p>
+If you're new to Erlang, part 1 has a short guide to reading the code.
+</p>
+</div>
+</div>
+<div id="outline-container-ID-6B4654FA-CD31-494E-A30A-0871AEB35E11" class="outline-2">
+<h2 id="ID-6B4654FA-CD31-494E-A30A-0871AEB35E11">A worker that can't keep up</h2>
+<div class="outline-text-2" id="text-orgcfc9c61">
+<p>
+Once an order is paid for, it has to be packed.  There is one packing bench, and one packer, who takes 20 ms
+for each order:
+</p>
+
+<div class="org-src-container">
+<pre class="src src-erlang"><code>-module(packer).
+-behaviour(gen_server).
+-export([start_link/0, pack/2, pack_later/1, init/1, handle_call/3, handle_cast/2]).
+
+start_link() -&gt; gen_server:start_link({local, packer}, ?MODULE, [], []).
+
+%% Runs in the customer: wait at most Timeout milliseconds for the parcel.
+pack(Order, Timeout) -&gt;
+    try gen_server:call(packer, {pack, Order}, Timeout)
+    catch exit:{timeout, _} -&gt; {error, timeout}
+    end.
+
+%% Runs in the customer: leave the order on the bench, and don't wait.
+pack_later(Order) -&gt; gen_server:cast(packer, {pack, Order}).
+
+init([]) -&gt; {ok, no_state}.
+
+%% Runs in the packer, one order at a time.
+handle_call({pack, _Order}, _From, State) -&gt;
+    timer:sleep(20),
+    {reply, {ok, packed}, State}.
+
+handle_cast({pack, _Order}, State) -&gt;
+    timer:sleep(20),
+    {noreply, State}.
+</code></pre>
+</div>
+
+<p>
+There are two ways to hand over an order.  <code>pack</code> waits for the parcel, but only for so long.
+<code>pack_later</code> leaves the order on the bench and walks away.
+</p>
+
+<p>
+Part 2 got rid of a process that made everyone queue, because it had no reason to exist.  This one does.
+There really is only one bench, so only one order can be packed at a time.  Your own system will have
+something like it: a disk, a database connection, or a CPU.
+</p>
+
+<p>
+How fast is it?
+</p>
+
+<div class="org-src-container">
+<pre class="src src-erlang"><code>1&gt; {ok, _} = packer:start_link().
+{ok,&lt;0.90.0&gt;}
+2&gt; packer:pack(1, 1000).
+{ok,packed}
+3&gt; timer:tc(fun() -&gt; [packer:pack(N, 1000) || N &lt;- lists:seq(1, 50)], ok end, millisecond).
+{1050,ok}
+</code></pre>
+</div>
+
+<p>
+Fifty orders took 1,050 ms.  That's 21 ms each, because a sleep always runs slightly over, or about 48
+orders a second.
+</p>
+
+<p>
+So we can predict what happens when 100 a second arrive.  Every second, 48 are packed and the other 52 join
+the queue.  After ten seconds there should be about 520 orders waiting.
+</p>
+</div>
+</div>
+<div id="outline-container-ID-9B031CF9-4CE7-402E-8ED3-7A823DBCE866" class="outline-2">
+<h2 id="ID-9B031CF9-4CE7-402E-8ED3-7A823DBCE866">The mailbox has no limit</h2>
+<div class="outline-text-2" id="text-orgb2bac2a">
+<p>
+That queue is the packer's <b>mailbox</b>.  Every message sent to a process waits there until the process is
+ready for it, and nobody checks whether there is room.
+</p>
+
+<p>
+<code>pack_later</code> shows how far that goes.  It uses <code>gen_server:cast</code>, which sends a message and carries on.  Leave
+a million orders on the bench:
+</p>
+
+<div class="org-src-container">
+<pre class="src src-erlang"><code>4&gt; [packer:pack_later(N) || N &lt;- lists:seq(1, 1000000)], ok.
+ok
+5&gt; process_info(whereis(packer), [message_queue_len, memory]).
+[{message_queue_len,999974},{memory,145621992}]
+</code></pre>
+</div>
+
+<p>
+All one million were accepted.  The packer had managed 26 of them, and the rest are using 145 MB.  These
+orders are only a number each; real ones would be bigger.
+</p>
+
+<p>
+At 21 ms each, the packer will be finished in just under six hours.  The next customer isn't going to wait
+that long:
+</p>
+
+<div class="org-src-container">
+<pre class="src src-erlang"><code>6&gt; packer:pack(1000001, 1000).
+{error,timeout}
+</code></pre>
+</div>
+
+<p>
+First the waiting gets longer, then the memory runs out.  When it does, it isn't just the packer that dies.
+The BEAM itself stops, and takes every process with it.  There's no supervisor step in between, because until
+that moment nothing has crashed.
+</p>
+
+<p>
+<code>gen_server:call</code> is safer, because each caller has to wait for its answer before it can ask for anything else.
+One customer can't fill the mailbox alone.  But a thousand customers, each with a process of their own, can
+still send a thousand calls.
+</p>
+</div>
+</div>
+<div id="outline-container-ID-3719934B-111B-45C2-ACFA-33CDB2189AB7" class="outline-2">
+<h2 id="ID-3719934B-111B-45C2-ACFA-33CDB2189AB7">Work for callers who have left</h2>
+<div class="outline-text-2" id="text-org5ba7fa1">
+<p>
+You might think that timeouts keep the queue under control.  The customer gives up, so their order goes away.
+</p>
+
+<p>
+It doesn't.  Start with an empty bench, and send in ten customers who will each wait 100 ms:
+</p>
+
+<div class="org-src-container">
+<pre class="src src-erlang"><code>1&gt; {ok, _} = packer:start_link().
+{ok,&lt;0.90.0&gt;}
+2&gt; Customer = fun(N) -&gt;
+       spawn(fun() -&gt; io:format("~p: ~p~n", [N, packer:pack(N, 100)]) end)
+   end.
+3&gt; [Customer(N) || N &lt;- lists:seq(1, 10)], ok.
+ok
+4&gt; timer:sleep(120), process_info(whereis(packer), message_queue_len).
+1: {ok,packed}
+2: {ok,packed}
+3: {ok,packed}
+4: {ok,packed}
+8: {error,timeout}
+9: {error,timeout}
+5: {error,timeout}
+10: {error,timeout}
+6: {error,timeout}
+7: {error,timeout}
+{message_queue_len,4}
+</code></pre>
+</div>
+
+<p>
+Four customers got a parcel, and six gave up.  By then everyone had gone, but there were still four orders in
+the mailbox and one on the bench.  The packer is going to pack them all, for nobody.
+</p>
+
+<p>
+A timeout only tells the <i>caller</i> to stop waiting.  The message has already been delivered, and it can't be
+taken back.
+</p>
+
+<p>
+This is why the sale went so badly.  Once the queue is a second long, every customer waits their full second
+and leaves just before their order is reached.  The packer is busy all the time, and none of its work is any
+use to anyone.
+</p>
+
+<p>
+If those customers try again, it gets worse.  Each retry is another order in the queue, behind the one they
+have already abandoned.
+</p>
+</div>
+</div>
+<div id="outline-container-ID-89D6EE47-4436-4412-BB33-D0FC8C905301" class="outline-2">
+<h2 id="ID-89D6EE47-4436-4412-BB33-D0FC8C905301">Saying no</h2>
+<div class="outline-text-2" id="text-orgceafd34">
+<p>
+The queue isn't the real problem.  Accepting work we can't finish in time is.  A bigger queue doesn't help
+either: if orders arrive too fast on average, it only takes longer to fill, and everyone in it waits longer.
+</p>
+
+<p>
+There are three common ways to say no:
+</p>
+
+<dl class="org-dl">
+<dt><b>Limit the work in progress</b></dt><dd>only let so many customers in at once, and turn the rest away at the door.</dd>
+<dt><b>Drop from a full queue</b></dt><dd>keep a queue of a fixed length.  When it is full, drop either the newest order
+or the oldest.  Dropping the oldest sounds unfair, but that customer is the one most likely to have left.</dd>
+<dt><b>Give each order a deadline</b></dt><dd>the customer says how long they will wait, and the packer skips any order
+that is already too late.  That stops the wasted work, but the mailbox can still grow.</dd>
+</dl>
+
+<p>
+We'll build the first.  It's the simplest, and the customer gets their answer straight away.
+</p>
+</div>
+<div id="outline-container-ID-7E32EBD7-7082-4CDB-AA32-3BA5A3C0AC2B" class="outline-3">
+<h3 id="ID-7E32EBD7-7082-4CDB-AA32-3BA5A3C0AC2B">Someone on the door</h3>
+<div class="outline-text-3" id="text-org6619d0e">
+<p>
+The packer can't turn people away itself.  The refusal would have to wait in the same mailbox as everything
+else, and arrive just as late.  So the limit goes in front, in a process of its own.
+</p>
+
+<p>
+It works like part 2's breaker.  Each customer:
+</p>
+
+<ol class="org-ol">
+<li>asks the door if they can come in,</li>
+<li>goes to the packer, if the answer was yes,</li>
+<li>tells the door when they leave.</li>
+</ol>
+
+<p>
+This is the first half of the module:
+</p>
+
+<div class="org-src-container">
+<pre class="src src-erlang"><code>-module(door).
+-behaviour(gen_server).
+-export([start_link/2, call/2]).
+-export([init/1, handle_call/3, handle_cast/2, handle_info/2]).
+
+%% Let at most Limit callers in at once.
+start_link(Name, Limit) -&gt;
+    gen_server:start_link({local, Name}, ?MODULE, Limit, []).
+
+%% Run Fun, unless it is already full inside.
+call(Name, Fun) -&gt;
+    case gen_server:call(Name, enter) of
+        {ok, Ticket} -&gt;
+            try Fun()
+            after gen_server:cast(Name, {leave, Ticket})
+            end;
+        busy -&gt; {error, busy}
+    end.
+</code></pre>
+</div>
+
+<p>
+The <code>after</code> part runs whether <code>Fun</code> returns or crashes, so the door always hears that the customer has left.
+</p>
+
+<p>
+Well, nearly always.  If the customer's process is <i>killed</i>, it doesn't get to run anything.  Every time that
+happened there would be one place fewer inside, until nobody could come in at all.
+</p>
+</div>
+</div>
+<div id="outline-container-ID-E541961F-A346-4A38-88D2-D54F8F5D9998" class="outline-3">
+<h3 id="ID-E541961F-A346-4A38-88D2-D54F8F5D9998">Keeping count</h3>
+<div class="outline-text-3" id="text-orgc383c38">
+<p>
+So the door watches everyone it lets in, using a <b>monitor</b>, the one-way watch from part 1:
+</p>
+
+<div class="org-src-container">
+<pre class="src src-erlang"><code>init(Limit) -&gt; {ok, #{limit =&gt; Limit, inside =&gt; #{}}}.
+
+%% Room for one more: watch the caller, and use the monitor as a ticket.
+handle_call(enter, {Pid, _}, #{limit := Limit, inside := Inside} = State)
+  when map_size(Inside) &lt; Limit -&gt;
+    Ticket = monitor(process, Pid),
+    {reply, {ok, Ticket}, State#{inside := Inside#{Ticket =&gt; Pid}}};
+handle_call(enter, _From, State) -&gt;
+    {reply, busy, State}.
+
+%% Finished, and said so.
+handle_cast({leave, Ticket}, State) -&gt;
+    demonitor(Ticket, [flush]),
+    {noreply, remove(Ticket, State)}.
+
+%% Died without saying so.
+handle_info({'DOWN', Ticket, process, _Pid, _Reason}, State) -&gt;
+    {noreply, remove(Ticket, State)}.
+
+remove(Ticket, #{inside := Inside} = State) -&gt;
+    State#{inside := maps:remove(Ticket, Inside)}.
+</code></pre>
+</div>
+
+<p>
+The monitor's reference doubles as a ticket.  The customer hands it back when they leave.  If they die first,
+the <code>'DOWN'</code> message arrives with the same ticket in it, and the door frees their place.
+</p>
+</div>
+</div>
+<div id="outline-container-ID-7EBA9FE8-E21C-43FC-977A-500FBC4EFF88" class="outline-3">
+<h3 id="ID-7EBA9FE8-E21C-43FC-977A-500FBC4EFF88">Running it</h3>
+<div class="outline-text-3" id="text-orgf911306">
+<p>
+Let in three at a time, and send six customers:
+</p>
+
+<div class="org-src-container">
+<pre class="src src-erlang"><code>1&gt; {ok, _} = packer:start_link(), {ok, _} = door:start_link(bench, 3).
+2&gt; Customer = fun(N) -&gt;
+       spawn(fun() -&gt;
+           Pack = fun() -&gt; packer:pack(N, 1000) end,
+           io:format("~p: ~p~n", [N, door:call(bench, Pack)])
+       end)
+   end.
+3&gt; [Customer(N) || N &lt;- lists:seq(1, 6)], ok.
+ok
+5: {error,busy}
+4: {error,busy}
+6: {error,busy}
+1: {ok,packed}
+2: {ok,packed}
+3: {ok,packed}
+</code></pre>
+</div>
+
+<p>
+The three who were turned away heard first.
+</p>
+
+<p>
+Now check that a killed customer gives their place back:
+</p>
+
+<div class="org-src-container">
+<pre class="src src-erlang"><code>4&gt; Inside = fun() -&gt; map_size(maps:get(inside, sys:get_state(bench))) end.
+5&gt; Doomed = spawn(fun() -&gt; door:call(bench, fun() -&gt; timer:sleep(infinity) end) end).
+6&gt; Inside().
+1
+7&gt; exit(Doomed, kill).
+true
+8&gt; Inside().
+0
+</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div id="outline-container-ID-B7A8614B-FD6C-4C28-A3F1-EFB91DCE4017" class="outline-2">
+<h2 id="ID-B7A8614B-FD6C-4C28-A3F1-EFB91DCE4017">Supervisor, breaker or backpressure?</h2>
+<div class="outline-text-2" id="text-orgd637b58">
+<p>
+We now have three tools that all do something when there's trouble, and it's easy to reach for the wrong one:
+</p>
+
+<table border="2" cellspacing="0" cellpadding="6" rules="groups" frame="hsides">
+
+
+<colgroup>
+<col  class="org-left" />
+
+<col  class="org-left" />
+
+<col  class="org-left" />
+
+<col  class="org-left" />
+</colgroup>
+<thead>
+<tr>
+<th scope="col" class="org-left">Question</th>
+<th scope="col" class="org-left">Supervisor</th>
+<th scope="col" class="org-left">Circuit breaker</th>
+<th scope="col" class="org-left">Backpressure</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="org-left">What went wrong?</td>
+<td class="org-left">A process crashed</td>
+<td class="org-left">A dependency is failing</td>
+<td class="org-left">Too much work</td>
+</tr>
+
+<tr>
+<td class="org-left">What does it do?</td>
+<td class="org-left">Restarts it</td>
+<td class="org-left">Stops calling for a while</td>
+<td class="org-left">Rejects or slows work</td>
+</tr>
+
+<tr>
+<td class="org-left">Who is protected?</td>
+<td class="org-left">The rest of the tree</td>
+<td class="org-left">Callers, and the dependency</td>
+<td class="org-left">This process and node</td>
+</tr>
+
+<tr>
+<td class="org-left">When it gives up</td>
+<td class="org-left">Failure moves up</td>
+<td class="org-left">Tries again later</td>
+<td class="org-left">Accepts when it has room</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div id="outline-container-ID-8EC99866-8002-48FE-B4B5-726521DAD6C2" class="outline-3">
+<h3 id="ID-8EC99866-8002-48FE-B4B5-726521DAD6C2">What if the door is overloaded?</h3>
+<div class="outline-text-3" id="text-orgc7bf55d">
+<p>
+The door is a process with a mailbox, just like the packer.  So is part 2's breaker.  Haven't we only moved the
+problem?
+</p>
+
+<p>
+We have, but to somewhere much faster.  The packer handles 48 orders a second.  I measured the door turning
+people away at about a million a second.  Saying no is cheap, as long as you do it before any of the work.
+</p>
+
+<p>
+It isn't unlimited, though.  If a million customers a second is a real possibility, the door needs to be
+something other than one process.
+</p>
+</div>
+</div>
+<div id="outline-container-ID-02957040-4F87-4AEF-B4AD-90D7D3992515" class="outline-3">
+<h3 id="ID-02957040-4F87-4AEF-B4AD-90D7D3992515">Using both</h3>
+<div class="outline-text-3" id="text-org03677f2">
+<p>
+A limit also helps with part 2's problem.  I ran that outage again: fifty customers a second, and a provider
+that turns slow for ten seconds.  This time there was a door in front of the provider, letting in 10 at once:
+</p>
+
+<table border="2" cellspacing="0" cellpadding="6" rules="groups" frame="hsides">
+
+
+<colgroup>
+<col  class="org-left" />
+
+<col  class="org-right" />
+</colgroup>
+<thead>
+<tr>
+<th scope="col" class="org-left">&nbsp;</th>
+<th scope="col" class="org-right">Calls that reached the slow provider</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="org-left">Neither</td>
+<td class="org-right">500</td>
+</tr>
+
+<tr>
+<td class="org-left">Breaker only</td>
+<td class="org-right">200</td>
+</tr>
+
+<tr>
+<td class="org-left">Door only</td>
+<td class="org-right">100</td>
+</tr>
+
+<tr>
+<td class="org-left">Door and breaker</td>
+<td class="org-right">51</td>
+</tr>
+</tbody>
+</table>
+
+<p>
+In part 2, 55 customers had already made their call by the time the breaker opened.  The door cuts that to
+about 10, because nobody else can get in while those 10 are waiting.
+</p>
+
+<p>
+The order matters.  The door goes on the outside:
+</p>
+
+<div class="org-src-container">
+<pre class="src src-erlang"><code>door:call(till, fun() -&gt;
+    breaker:call(payments, fun() -&gt; provider:charge(Amount, 1000) end)
+end).
+</code></pre>
+</div>
+
+<p>
+The other way round, the breaker sees <code>{error, busy}</code> and counts it as a failure.  A busy afternoon would
+then open the breaker, and cut you off from a provider that was working perfectly.
+</p>
+</div>
+</div>
+</div>
+<div id="outline-container-ID-446A1224-B860-4AF8-B0C3-C6A40CDC96DC" class="outline-2">
+<h2 id="ID-446A1224-B860-4AF8-B0C3-C6A40CDC96DC">What did the customers see?</h2>
+<div class="outline-text-2" id="text-org4e49da7">
+<p>
+Back to the sale.  Normally 25 customers arrive every second, which the packer handles easily.  After 5
+seconds the sale starts, and it's 100 a second.  Ten seconds later it's over, and back to 25.  Every customer
+waits at most 1 second.
+</p>
+
+<p>
+I ran it with no limit, and then with a door that lets in 10 at a time, on OTP 28 and an Apple M2:
+</p>
+
+
+<div id="org0b58f9a" class="figure">
+<p><img src="./images/backpressure-sale.svg" alt="Scatter chart of how long each customer waited. With no limit, waits climb to 1000 ms within a second of the sale starting, and stay there until 21 seconds after it ends. With a limit of 10, customers during the sale either wait about 200 ms or are refused at once, and waits return to normal as soon as it ends." class="org-svg" />
+</p>
+<p><span class="figure-number">Figure 1: </span>25 customers a second, rising to 100 during the sale.  Each dot is one customer.</p>
+</div>
+
+<table border="2" cellspacing="0" cellpadding="6" rules="groups" frame="hsides">
+
+
+<colgroup>
+<col  class="org-left" />
+
+<col  class="org-right" />
+
+<col  class="org-right" />
+</colgroup>
+<thead>
+<tr>
+<th scope="col" class="org-left">&nbsp;</th>
+<th scope="col" class="org-right">No limit</th>
+<th scope="col" class="org-right">Limit of 10</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="org-left">Customers during the sale</td>
+<td class="org-right">1000</td>
+<td class="org-right">1000</td>
+</tr>
+
+<tr>
+<td class="org-left">Got their parcel</td>
+<td class="org-right">89</td>
+<td class="org-right">485</td>
+</tr>
+
+<tr>
+<td class="org-left">Waited a second for nothing</td>
+<td class="org-right">911</td>
+<td class="org-right">0</td>
+</tr>
+
+<tr>
+<td class="org-left">Turned away at the door</td>
+<td class="org-right">0</td>
+<td class="org-right">515</td>
+</tr>
+
+<tr>
+<td class="org-left">Let down <i>after</i> the sale had finished</td>
+<td class="org-right">531</td>
+<td class="org-right">0</td>
+</tr>
+
+<tr>
+<td class="org-left">Longest queue</td>
+<td class="org-right">524</td>
+<td class="org-right">9</td>
+</tr>
+</tbody>
+</table>
+
+<p>
+Our guess of 520 orders in the queue was close.  Three other things stand out.
+</p>
+
+<p>
+<b>The no-limit shop broke in under a second.</b>  The first 89 customers were served, and nobody else in the sale was.
+Being twice as busy as you can handle doesn't get you half the results.  It gets you almost none.
+</p>
+
+<p>
+<b>The sale lasted ten seconds, and the damage lasted thirty.</b>  When the sale ended there were over 500 orders
+in the queue, nearly all for people who had left.  The packer had to get through those before it could help
+anyone new.  531 customers who came <i>after</i> the sale, at a perfectly normal time, got nothing.
+</p>
+
+<p>
+<b>The door didn't make the packer any faster.</b>  It was busy the whole time in both runs.  The only difference is
+that with a door, everything it packed was for someone who was still there.
+</p>
+
+<p>
+The 515 who were turned away still didn't get a parcel.  But they found out in about 0.02 ms, not a second,
+while there was still time to offer them something else.
+</p>
+</div>
+</div>
+<div id="outline-container-ID-A4542199-E226-4460-A554-31696EC2EDDA" class="outline-2">
+<h2 id="ID-A4542199-E226-4460-A554-31696EC2EDDA">Choosing the limit</h2>
+<div class="outline-text-2" id="text-orgdc494ac">
+<p>
+I chose 10, and the longest anyone waited was about 210 ms.  That isn't a coincidence.  The last person let
+in waits for everyone in front of them, and then for their own order:
+</p>
+
+<pre class="example" id="org794429d">
+longest wait  =  limit × time for each order
+              =  10 × 21 ms
+              =  210 ms
+</pre>
+
+<p>
+Turn it around, and you get the highest limit that makes sense.  Customers wait at most 1 second, so:
+</p>
+
+<pre class="example" id="org412d5cf">
+highest limit  =  timeout / time for each order
+               =  1000 / 21
+               ≈  47
+</pre>
+
+<p>
+I ran just the sale again with different limits:
+</p>
+
+<table border="2" cellspacing="0" cellpadding="6" rules="groups" frame="hsides">
+
+
+<colgroup>
+<col  class="org-right" />
+
+<col  class="org-right" />
+
+<col  class="org-left" />
+</colgroup>
+<thead>
+<tr>
+<th scope="col" class="org-right">Limit</th>
+<th scope="col" class="org-right">Got their parcel</th>
+<th scope="col" class="org-left">Longest wait for a parcel</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="org-right">1</td>
+<td class="org-right">334</td>
+<td class="org-left">23 ms</td>
+</tr>
+
+<tr>
+<td class="org-right">2</td>
+<td class="org-right">477</td>
+<td class="org-left">42 ms</td>
+</tr>
+
+<tr>
+<td class="org-right">10</td>
+<td class="org-right">485</td>
+<td class="org-left">210 ms</td>
+</tr>
+
+<tr>
+<td class="org-right">47</td>
+<td class="org-right">522</td>
+<td class="org-left">988 ms</td>
+</tr>
+
+<tr>
+<td class="org-right">60</td>
+<td class="org-right">89</td>
+<td class="org-left">990 ms</td>
+</tr>
+
+<tr>
+<td class="org-right">100</td>
+<td class="org-right">89</td>
+<td class="org-left">990 ms</td>
+</tr>
+</tbody>
+</table>
+
+<p>
+With a limit of 1, the packer sometimes stood idle, waiting for the next customer to walk in.  Everything
+from 2 to 47 did well.  Past 47 it falls off a cliff: a limit of 60 was no better than having no limit at all.
+</p>
+
+<p>
+There's a second reason for that cliff.  A customer who gives up tells the door they have left, but their
+order is still in the packer's mailbox.  The door lets in someone new, and the queue grows past the limit.
+The door only works if the people inside are served before they give up.
+</p>
+
+<p>
+So stay well below the highest limit.  Going from 10 to 47 served 37 more people, who were in the queue when the
+sale ended, and made the wait nearly five times longer.
+</p>
+</div>
+</div>
+<div id="outline-container-ID-6D21BE28-DE60-42D2-8880-ED833DDBF0FE" class="outline-2">
+<h2 id="ID-6D21BE28-DE60-42D2-8880-ED833DDBF0FE">Do you need to write your own?</h2>
+<div class="outline-text-2" id="text-org9014a11">
+<p>
+Ours is about 40 lines, and does one job.  If you need more, there is a library, <a href="https://github.com/uwiger/jobs">jobs</a>, by Ulf Wiger.
+Its last release, <a href="https://hex.pm/packages/jobs/0.10.0">0.10.0</a>, is from 2021, but it builds and runs on OTP 28.  With rebar3:
+</p>
+
+<div class="org-src-container">
+<pre class="src src-erlang"><code>{deps, [{jobs, "0.10.0"}]}.
+</code></pre>
+</div>
+
+<p>
+You create a queue with rules, and run work through it.  This one runs 1 job at a time, with up to 9 more
+waiting:
+</p>
+
+<div class="org-src-container">
+<pre class="src src-erlang"><code>1&gt; application:ensure_all_started(jobs).
+{ok,[jobs]}
+2&gt; jobs:add_queue(bench, [{regulators, [{counter, [{limit, 1}]}]}, {max_size, 9}]).
+ok
+3&gt; {ok, _} = packer:start_link().
+4&gt; jobs:run(bench, fun() -&gt; packer:pack(1, 1000) end).
+{ok,packed}
+</code></pre>
+</div>
+
+<p>
+I put the same ten second sale through it, and it served 485 customers, exactly as many as our door.
+</p>
+
+<p>
+One thing to watch for: when the queue is full, <code>jobs:run</code> crashes the caller with <code>rejected</code>.  Being busy is
+something we <i>expect</i>, so catch it and return <code>{error, busy}</code>.
+</p>
+
+<p>
+<code>jobs</code> can also limit how many jobs start each second, reject ones that have waited too long (<code>max_time</code>), and
+slow down when the whole node is short of CPU or memory.  I'd use the door for a single limit, and <code>jobs</code> when I
+needed any of those.
+</p>
+</div>
+</div>
+<div id="outline-container-ID-B8E0A004-6B46-478F-9312-F4F669E097A2" class="outline-2">
+<h2 id="ID-B8E0A004-6B46-478F-9312-F4F669E097A2">Trade offs</h2>
+<div class="outline-text-2" id="text-orga9fa20c">
+<ul class="org-ul">
+<li>Turning people away only helps if the caller does something sensible with <code>{error, busy}</code>.  If they try again
+immediately, you have a crowd at the door instead.</li>
+<li>A limit set too low turns away work you could have done.  Too high, and it does nothing.</li>
+<li>The right limit depends on how long the work takes.  If packing slows down to 100 ms, the highest limit drops
+from 47 to 10.</li>
+<li>The door doesn't care who it turns away.  A customer with a full basket is treated the same as one buying a
+pencil.</li>
+<li>If the door crashes and is restarted, it forgets who is inside, and lets in too many until they have left.</li>
+<li>In a cluster, each node has its own door.  If they share something, like a database, their limits add up.</li>
+</ul>
+
+<p>
+As in parts 1 and 2, each number is a claim about how the system behaves.  This one says how long the work
+takes, and how long people will wait for it.
+</p>
+</div>
+</div>
+<div id="outline-container-ID-6EDAB326-AB23-487D-9A6A-BBFA3A5A2DD0" class="outline-2">
+<h2 id="ID-6EDAB326-AB23-487D-9A6A-BBFA3A5A2DD0">Conclusion</h2>
+<div class="outline-text-2" id="text-orgf6bbdc0">
+<ul class="org-ul">
+<li><b>Supervisors</b> are for broken processes, <b>circuit breakers</b> are for broken dependencies, and <b>backpressure</b> is
+for too much work.</li>
+<li><b>A mailbox has no limit.</b>  If you want one, you have to add it.</li>
+<li><b>A timeout doesn't cancel the work.</b>  It only stops you waiting for it.</li>
+<li><b>Say no early.</b>  A refusal is only cheap if it comes before the work.</li>
+</ul>
+
+<p>
+All three tools are ways of deciding, in advance, when to give up.
+</p>
+
+<p>
+But the 515 people we turned away still wanted a parcel, and most would have been happy to wait for it at home.
+Next up is <a href="erlang-durable-queues.html">durable queues</a>: how to say "yes, but not now", and keep the promise.
+</p>
+</div>
+</div>
+<div id="outline-container-ID-D4CFAC3C-DAE6-4B9A-A082-70B03F47E701" class="outline-2">
+<h2 id="ID-D4CFAC3C-DAE6-4B9A-A082-70B03F47E701">Resources:</h2>
+<div class="outline-text-2" id="text-org5cbd23c">
+<ul class="org-ul">
+<li><a href="erlang-supervisors-failure-domains.html">Supervisors: designing failure domains in Erlang/BEAM</a>, part 1 of this series</li>
+<li><a href="erlang-circuit-breakers.html">Circuit breakers</a>, part 2 of this series</li>
+<li><a href="https://ferd.ca/queues-don-t-fix-overload.html">Queues Don't Fix Overload</a> (Fred Hébert)</li>
+<li><a href="https://ferd.ca/handling-overload.html">Handling Overload</a> (Fred Hébert)</li>
+<li><a href="https://github.com/uwiger/jobs">jobs</a>, load regulation for Erlang</li>
+</ul>
+</div>
+</div>
+</div>
+</body>
+</html>
