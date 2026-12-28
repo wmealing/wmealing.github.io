@@ -3,7 +3,7 @@
 "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
-<!-- 2026-12-29 Tue 02:58 -->
+<!-- 2026-12-29 Tue 03:00 -->
 <meta http-equiv="Content-Type" content="text/html;charset=utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Signed Linux kernel modules and Secure Boot</title>
@@ -58,7 +58,7 @@
 </nav>
 <div id="outline-container-ID-D8AB82DC-B7CA-4AF6-A29C-E221E92E04B8" class="outline-2">
 <h2 id="ID-D8AB82DC-B7CA-4AF6-A29C-E221E92E04B8">What is a “signed” kernel module?</h2>
-<div class="outline-text-2" id="text-org8b1d511">
+<div class="outline-text-2" id="text-org9657b46">
 <p>
 A digital signature is a method of verifying the authenticity of
 digital data.   A valid digital signature can be used to reason that
@@ -82,7 +82,7 @@ signature belongs to a trusted party in the systems ‘key chain’.
 </div>
 <div id="outline-container-ID-702317F7-78A1-40BE-9C22-2D70D1093B38" class="outline-2">
 <h2 id="ID-702317F7-78A1-40BE-9C22-2D70D1093B38">How is it signed ?</h2>
-<div class="outline-text-2" id="text-org26a368e">
+<div class="outline-text-2" id="text-org1f06ffe">
 <p>
 Each kernel module is signed with a industry standard PKCS#7 standard
 (<a href="https://tools.ietf.org/html/rfc5652">https://tools.ietf.org/html/rfc5652</a>).   Modules that are built when
@@ -136,11 +136,11 @@ signatures.
 </div>
 <div id="outline-container-ID-90DE73F5-AC38-4DC2-AACF-78EF6A7A555E" class="outline-2">
 <h2 id="ID-90DE73F5-AC38-4DC2-AACF-78EF6A7A555E">Kernel modules information.</h2>
-<div class="outline-text-2" id="text-orge7fda34">
+<div class="outline-text-2" id="text-org6eb74cd">
 </div>
 <div id="outline-container-ID-116E2664-0F49-48C3-A884-30B732DDB1F1" class="outline-3">
 <h3 id="ID-116E2664-0F49-48C3-A884-30B732DDB1F1">Module location</h3>
-<div class="outline-text-3" id="text-org46ab403">
+<div class="outline-text-3" id="text-org7d1416a">
 <p>
 Kernel modules provided by the operating system vendors are located in the
 root or subdirectory of the default search path (of /lib/modules/(\`uname -a\`)
@@ -157,7 +157,7 @@ searching and priority is documented in the depmod and depmod.d man pages.
 </div>
 <div id="outline-container-ID-2126B116-96BB-4852-A7E7-A78FC88A12A0" class="outline-3">
 <h3 id="ID-2126B116-96BB-4852-A7E7-A78FC88A12A0">Loading kernel modules.</h3>
-<div class="outline-text-3" id="text-orgf7a9b9c">
+<div class="outline-text-3" id="text-org59ebe8f">
 <p>
 Modules can be loaded manually using the insmod/modprobe but also the kernel
 can load modules on demand to meet attached hardware requirements or
@@ -179,11 +179,11 @@ depmod to locate the relevant module to meet the kernels request.
 </div>
 <div id="outline-container-ID-D949B34D-DFFE-4F9C-B347-D0B75670AE8C" class="outline-3">
 <h3 id="ID-D949B34D-DFFE-4F9C-B347-D0B75670AE8C">The signature</h3>
-<div class="outline-text-3" id="text-org8f8af44">
+<div class="outline-text-3" id="text-org14fcb8a">
 </div>
 <div id="outline-container-ID-3D266D10-CBAB-4188-A597-1F5EDD2E3920" class="outline-4">
 <h4 id="ID-3D266D10-CBAB-4188-A597-1F5EDD2E3920">Signature metadata.</h4>
-<div class="outline-text-4" id="text-org14f42ac">
+<div class="outline-text-4" id="text-org5a1f246">
 <p>
 The /sbin/modinfo program can inspect details about the kernel module.  The  
 </p>
@@ -234,7 +234,7 @@ The signature itself is at the tail end of the file, using the hex editor xxd
 you can see it.
 </p>
 
-<pre class="example" id="orga7b2054">
+<pre class="example" id="org3376e04">
 0008d650: 0101 0500 0482 0180 7ba1 373d 4486 1a99  ........{.7=D... &lt;-- STARTS HERE ON 7BA1
 0008d660: 1964 b21c 96a7 5e8f 4d47 52f9 de1f 6f81  .d....^.MGR...o.
 0008d670: 6ece fbdb f9d6 6c97 ac58 59bb d67e d1f5  n.....l..XY..~..
@@ -346,7 +346,7 @@ When IMA is enabled, kernel module signing support is enforced.
 </div>
 <div id="outline-container-ID-784CE2FB-6746-4CA1-AC76-02D9FD278E58" class="outline-2">
 <h2 id="ID-784CE2FB-6746-4CA1-AC76-02D9FD278E58">Source</h2>
-<div class="outline-text-2" id="text-org5c52bc7">
+<div class="outline-text-2" id="text-orgf2d1eed">
 <p>
 The kernel has two entry paths of loading a module.  The init\_module()
 function was the traditional path 
@@ -367,7 +367,7 @@ modules that are labeled ?]
 An overview of the function calls in the 'useful' codepath.
 </p>
 
-<pre class="example" id="orgcf77a7a">
+<pre class="example" id="org7839073">
 init_module() 
  -&gt; load_module() 
   -&gt; module_sig_check()  &lt;-- checks to see if it has a sig
@@ -526,7 +526,7 @@ Create a file configuration\_file.config  with the following contents,
 modifying O and CN options.
 </p>
 
-<pre class="example" id="org34c3f97">
+<pre class="example" id="orgeefa580">
 
 [ req ]
 default_bits = 4096
@@ -636,7 +636,7 @@ practices for public/private keys.
 </div>
 <div id="outline-container-ID-6AE89007-2846-479B-9833-0DCF28FE0969" class="outline-2">
 <h2 id="ID-6AE89007-2846-479B-9833-0DCF28FE0969">Additional Resources:</h2>
-<div class="outline-text-2" id="text-org8b8e663">
+<div class="outline-text-2" id="text-org212689e">
 <p>
 <a href="https://access.redhat.com/documentation/en-us/red_hat_enterprise_linux/7/html/kernel_administration_guide/chap-documentation-kernel_administration_guide-working_with_kernel_modules#sect-signing-kernel-modules-for-secure-boot">Red Hat Guide for secure boot</a>
 </p>

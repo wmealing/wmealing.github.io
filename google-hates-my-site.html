@@ -3,7 +3,7 @@
 "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
-<!-- 2026-12-29 Tue 02:58 -->
+<!-- 2026-12-29 Tue 03:00 -->
 <meta http-equiv="Content-Type" content="text/html;charset=utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Google hates my site</title>
@@ -58,7 +58,7 @@
 </nav>
 <div id="outline-container-ID-0B1E4C7A-9D3F-4A21-B8E6-5C7D2F914A3B" class="outline-2">
 <h2 id="ID-0B1E4C7A-9D3F-4A21-B8E6-5C7D2F914A3B">Summary:</h2>
-<div class="outline-text-2" id="text-org1fa4ba9">
+<div class="outline-text-2" id="text-org5930229">
 <p>
 Google had indexed five pages of this site. There are eighty-four.
 </p>
@@ -71,13 +71,13 @@ Search Console at each step. Some of it was my fault. Some of it was not.
 </div>
 <div id="outline-container-ID-1C2F5D8B-AE40-4B32-C9F7-6D8E3A025B4C" class="outline-2">
 <h2 id="ID-1C2F5D8B-AE40-4B32-C9F7-6D8E3A025B4C">The state I started from</h2>
-<div class="outline-text-2" id="text-orgc6ed1a2">
+<div class="outline-text-2" id="text-org53e0278">
 <p>
 Search Console, property <code>https://wmealing.github.io/</code>:
 </p>
 
 
-<div id="orgb9ce94d" class="figure">
+<div id="orgd573a87" class="figure">
 <p><img src="./images/gsc-pages-old-domain.jpg" alt="gsc-pages-old-domain.jpg" />
 </p>
 </div>
@@ -92,7 +92,7 @@ The sitemap report explained why:
 </p>
 
 
-<div id="org0766d43" class="figure">
+<div id="org9283228" class="figure">
 <p><img src="./images/gsc-sitemap-old-domain.jpg" alt="gsc-sitemap-old-domain.jpg" />
 </p>
 </div>
@@ -108,21 +108,21 @@ Status: "Success".
 </div>
 <div id="outline-container-ID-2D3A6E9C-BF51-4C43-DA08-7E9F4B136C5D" class="outline-2">
 <h2 id="ID-2D3A6E9C-BF51-4C43-DA08-7E9F4B136C5D">What was broken on my end</h2>
-<div class="outline-text-2" id="text-org1e4d3db">
+<div class="outline-text-2" id="text-orgb2d02f2">
 <p>
 Three real defects, all mine.
 </p>
 </div>
-<div id="outline-container-org897822c" class="outline-3">
-<h3 id="org897822c">The sitemap generator emitted a doubled slash</h3>
-<div class="outline-text-3" id="text-org897822c">
+<div id="outline-container-orgec78406" class="outline-3">
+<h3 id="orgec78406">The sitemap generator emitted a doubled slash</h3>
+<div class="outline-text-3" id="text-orgec78406">
 <p>
 The <code>Makefile</code> runs <code>sitemap_maker --url https://wmealing.github.io/</code>. That tool
 joins the base URL, which ends in a slash, with paths that also begin with a
 slash. The result:
 </p>
 
-<pre class="example" id="org0cec85e">
+<pre class="example" id="orga92dc06">
 &lt;loc&gt;https://wmealing.github.io//index.html&lt;/loc&gt;
 &lt;loc&gt;https://wmealing.github.io//systems.html&lt;/loc&gt;
 </pre>
@@ -143,9 +143,9 @@ Fixed by collapsing the slash after generation, so it cannot come back:
 </div>
 </div>
 </div>
-<div id="outline-container-org3aac0f3" class="outline-3">
-<h3 id="org3aac0f3">The sitemap was missing a quarter of the site</h3>
-<div class="outline-text-3" id="text-org3aac0f3">
+<div id="outline-container-org34bf287" class="outline-3">
+<h3 id="org34bf287">The sitemap was missing a quarter of the site</h3>
+<div class="outline-text-3" id="text-org34bf287">
 <p>
 <code>sitemap_maker</code> crawls two levels deep from the homepage. Pages not reachable in
 two hops were never in the file. Seventeen live pages, including <code>systems-cobol</code>,
@@ -157,10 +157,10 @@ After deduplicating and adding them back: 84 unique URLs, all verified 200.
 </p>
 </div>
 </div>
-<div id="outline-container-orgc8f4722" class="outline-3">
-<h3 id="orgc8f4722">robots.txt never declared the sitemap</h3>
-<div class="outline-text-3" id="text-orgc8f4722">
-<pre class="example" id="org7d01f63">
+<div id="outline-container-org702b658" class="outline-3">
+<h3 id="org702b658">robots.txt never declared the sitemap</h3>
+<div class="outline-text-3" id="text-org702b658">
+<pre class="example" id="orgefd10bf">
 User-agent: *
 Allow: /
 </pre>
@@ -174,12 +174,12 @@ HTML fragments that are includes rather than pages.
 </div>
 <div id="outline-container-ID-3E4B7F0D-C062-4D54-EB19-8F0A5C247D6E" class="outline-2">
 <h2 id="ID-3E4B7F0D-C062-4D54-EB19-8F0A5C247D6E">The bug I found by accident</h2>
-<div class="outline-text-2" id="text-org5e50227">
+<div class="outline-text-2" id="text-org9a01eb3">
 <p>
 While changing the domain, <code>xmllint</code> rejected my own RSS feed:
 </p>
 
-<pre class="example" id="org89d4833">
+<pre class="example" id="org2c6474c">
 rss.xml:25: namespace error : Failed to parse QName ':component'
 &lt;description&gt;Giving &lt;:component&gt; a persistent identity, a mount/2 hook, and a re
                                ^
@@ -200,15 +200,15 @@ This had been live. Fixed with an <code>escape_xml/1</code> over <code>&amp;</co
 </div>
 <div id="outline-container-ID-4F5C8A1E-D173-4E65-FC2A-9A1B6D358E7F" class="outline-2">
 <h2 id="ID-4F5C8A1E-D173-4E65-FC2A-9A1B6D358E7F">Where Google failed me</h2>
-<div class="outline-text-2" id="text-org549b2fe">
+<div class="outline-text-2" id="text-org24864b5">
 <p>
 The defects above are mine. I found them, I fixed them, I have shown you the
 diffs. Now the other half.
 </p>
 </div>
-<div id="outline-container-orgf8be2b8" class="outline-3">
-<h3 id="orgf8be2b8">"Success" on a file it had not opened in 22 months</h3>
-<div class="outline-text-3" id="text-orgf8be2b8">
+<div id="outline-container-org08760ed" class="outline-3">
+<h3 id="org08760ed">"Success" on a file it had not opened in 22 months</h3>
+<div class="outline-text-3" id="text-org08760ed">
 <p>
 The status column said <b>Success</b>. The last-read column said <b>15 Oct 2024</b>.
 Simultaneously. For nearly two years. While I kept resubmitting.
@@ -231,9 +231,9 @@ behalf.
 </p>
 </div>
 </div>
-<div id="outline-container-org0e40c8c" class="outline-3">
-<h3 id="org0e40c8c">The only lever provided is documented not to work</h3>
-<div class="outline-text-3" id="text-org0e40c8c">
+<div id="outline-container-org5d11df2" class="outline-3">
+<h3 id="org5d11df2">The only lever provided is documented not to work</h3>
+<div class="outline-text-3" id="text-org5d11df2">
 <p>
 Resubmitting updates "Submitted" to today's date and leaves "Last read" at
 15 Oct 2024. It changes nothing. Google says so itself, in its own dialog:
@@ -253,15 +253,15 @@ timestamp in a column, for you to look at.
 </p>
 </div>
 </div>
-<div id="outline-container-org3036207" class="outline-3">
-<h3 id="org3036207">A diagnostic that cannot distinguish between two opposite problems</h3>
-<div class="outline-text-3" id="text-org3036207">
+<div id="outline-container-orgd56c963" class="outline-3">
+<h3 id="orgd56c963">A diagnostic that cannot distinguish between two opposite problems</h3>
+<div class="outline-text-3" id="text-orgd56c963">
 <p>
 URL Inspection on <code>cellium-tabs.html</code>, a URL that was <b>in the sitemap I had
 submitted</b>:
 </p>
 
-<pre class="example" id="org26817ce">
+<pre class="example" id="org46309cb">
 Page is not indexed: URL is unknown to Google
 Discovery
   Sitemaps        No referring sitemaps detected
@@ -282,9 +282,9 @@ cannot tell them apart, and does not hint that it can't.
 </p>
 </div>
 </div>
-<div id="outline-container-orga76c501" class="outline-3">
-<h3 id="orga76c501">Reports stale by days, presented as current</h3>
-<div class="outline-text-3" id="text-orga76c501">
+<div id="outline-container-org033aa78" class="outline-3">
+<h3 id="org033aa78">Reports stale by days, presented as current</h3>
+<div class="outline-text-3" id="text-org033aa78">
 <p>
 The Pages report above is stamped "Last update: 21/08/2026" — five days old when
 I screenshotted it, sitting under numbers displayed as though they described the
@@ -299,9 +299,9 @@ cannot measure, and the measurements are a week behind and never say so.
 </p>
 </div>
 </div>
-<div id="outline-container-orgdb9a075" class="outline-3">
-<h3 id="orgdb9a075">"Crawled - currently not indexed", and no way to learn more</h3>
-<div class="outline-text-3" id="text-orgdb9a075">
+<div id="outline-container-org77bb577" class="outline-3">
+<h3 id="org77bb577">"Crawled - currently not indexed", and no way to learn more</h3>
+<div class="outline-text-3" id="text-org77bb577">
 <p>
 Fetched successfully. Crawl allowed: yes. Indexing allowed: yes. Not indexed.
 </p>
@@ -325,12 +325,12 @@ whole thing.
 </div>
 <div id="outline-container-ID-5A6D9B2F-E284-4F76-0D3B-AB2C7E469F80" class="outline-2">
 <h2 id="ID-5A6D9B2F-E284-4F76-0D3B-AB2C7E469F80">The part that is hard to read any other way</h2>
-<div class="outline-text-2" id="text-org980a401">
+<div class="outline-text-2" id="text-org852fc5b">
 <p>
 I moved the site to a domain I own, <code>wmealing.bluegum.systems</code>. One CNAME:
 </p>
 
-<pre class="example" id="org683dcc4">
+<pre class="example" id="org968ef5c">
 Type: CNAME    Name: wmealing    Data: wmealing.github.io    TTL: 4 hrs
 </pre>
 
@@ -339,7 +339,7 @@ Then added it as a Search Console property and submitted the same sitemap file.
 </p>
 
 
-<div id="org4340ee3" class="figure">
+<div id="org463dbdc" class="figure">
 <p><img src="./images/gsc-sitemap-new-domain.jpg" alt="gsc-sitemap-new-domain.jpg" />
 </p>
 </div>
@@ -367,7 +367,7 @@ The difference was the address.
 </div>
 <div id="outline-container-ID-6B7E0C3A-F395-4A87-1E4C-BC3D8F570A91" class="outline-2">
 <h2 id="ID-6B7E0C3A-F395-4A87-1E4C-BC3D8F570A91">Current state</h2>
-<div class="outline-text-2" id="text-orge5fcedb">
+<div class="outline-text-2" id="text-org35cdf43">
 <table border="2" cellspacing="0" cellpadding="6" rules="groups" frame="hsides">
 
 
@@ -427,7 +427,7 @@ sitemap report now proves it rather than merely claiming "Success".
 </div>
 <div id="outline-container-ID-7C8F1D4B-A406-4B98-2F5D-CD4E9A681B02" class="outline-2">
 <h2 id="ID-7C8F1D4B-A406-4B98-2F5D-CD4E9A681B02">Conclusion</h2>
-<div class="outline-text-2" id="text-org224ae3c">
+<div class="outline-text-2" id="text-org0fb6693">
 <p>
 The part that bothers me is not that it was broken. Things break. It is that
 nothing told me.

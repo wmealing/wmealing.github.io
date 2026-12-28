@@ -3,7 +3,7 @@
 "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
-<!-- 2026-12-29 Tue 02:58 -->
+<!-- 2026-12-29 Tue 03:00 -->
 <meta http-equiv="Content-Type" content="text/html;charset=utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Stateless rendering with the Elm Architecture in Erlang — Cellium 007</title>
@@ -56,9 +56,9 @@
         </div>
     </div>
 </nav>
-<div id="outline-container-orga4701a4" class="outline-2">
-<h2 id="orga4701a4">Summary:</h2>
-<div class="outline-text-2" id="text-orga4701a4">
+<div id="outline-container-org94fe8fe" class="outline-2">
+<h2 id="org94fe8fe">Summary:</h2>
+<div class="outline-text-2" id="text-org94fe8fe">
 <p>
 <a href="https://github.com/wmealing/cellium">Cellium</a> implements the <a href="https://guide.elm-lang.org/architecture/">Elm Architecture</a>, I've been working on some minor changes to make working with it in erlang as simply as I can.
 </p>
@@ -74,9 +74,9 @@ Maybe its a bad idea to have 'widget data' in the Model, fortunately its optiona
 </p>
 </div>
 </div>
-<div id="outline-container-orgad2502f" class="outline-2">
-<h2 id="orgad2502f">Introduction</h2>
-<div class="outline-text-2" id="text-orgad2502f">
+<div id="outline-container-orgb497b01" class="outline-2">
+<h2 id="orgb497b01">Introduction</h2>
+<div class="outline-text-2" id="text-orgb497b01">
 <p>
 While writing applications using my Cellium application, I found myself writing the same pattern of code over and over again.  This can not stand.
 </p>
@@ -149,9 +149,9 @@ and merge the values for that widget id, into the dsl automatically.
 This magic is optional magic though, you dont need to put or have a widget_states in your mode, I'm not your mum.
 </p>
 </div>
-<div id="outline-container-org9e96270" class="outline-4">
-<h4 id="org9e96270">Example:</h4>
-<div class="outline-text-4" id="text-org9e96270">
+<div id="outline-container-orgaa7b06b" class="outline-4">
+<h4 id="orgaa7b06b">Example:</h4>
+<div class="outline-text-4" id="text-orgaa7b06b">
 <p>
 In the example below, notice how `text_input` and `list` are defined with only an `id`.
 The framework "fills in" the text and scroll position automatically from the Model.
@@ -167,9 +167,9 @@ The framework "fills in" the text and scroll position automatically from the Mod
 </div>
 </div>
 </div>
-<div id="outline-container-org06a6ff3" class="outline-4">
-<h4 id="org06a6ff3">Initializing State</h4>
-<div class="outline-text-4" id="text-org06a6ff3">
+<div id="outline-container-org8181649" class="outline-4">
+<h4 id="org8181649">Initializing State</h4>
+<div class="outline-text-4" id="text-org8181649">
 <p>
 You can provide initial values for components in your <code>init/1</code> function:
 </p>
@@ -248,9 +248,9 @@ other parts of your system.  If you had multiple values to merge, just save it f
 </p>
 </div>
 </div>
-<div id="outline-container-org3f8aca8" class="outline-4">
-<h4 id="org3f8aca8">What does this look like ?</h4>
-<div class="outline-text-4" id="text-org3f8aca8">
+<div id="outline-container-org299aeb3" class="outline-4">
+<h4 id="org299aeb3">What does this look like ?</h4>
+<div class="outline-text-4" id="text-org299aeb3">
 <p>
 This means that updating the widget_states of the model, eventually will affect the rendered widget, so that
 modification in <code>update/2</code> above would turn:
@@ -278,17 +278,17 @@ This means you can update the widgets in the modules <code>update/2</code> funct
 </div>
 </div>
 </div>
-<div id="outline-container-org0c5f094" class="outline-2">
-<h2 id="org0c5f094">Conclusion</h2>
-<div class="outline-text-2" id="text-org0c5f094">
+<div id="outline-container-orgf8e1a19" class="outline-2">
+<h2 id="orgf8e1a19">Conclusion</h2>
+<div class="outline-text-2" id="text-orgf8e1a19">
 <p>
 Just do things, this is my thing.
 </p>
 </div>
 </div>
-<div id="outline-container-orge6a3300" class="outline-2">
-<h2 id="orge6a3300">Resources:</h2>
-<div class="outline-text-2" id="text-orge6a3300">
+<div id="outline-container-orgfea8979" class="outline-2">
+<h2 id="orgfea8979">Resources:</h2>
+<div class="outline-text-2" id="text-orgfea8979">
 <ul class="org-ul">
 <li><a href="https://erlang.org/documentation/doc-6.0/doc/reference_manual/maps.html">Erlang maps docs</a></li>
 </ul>
