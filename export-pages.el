@@ -10,6 +10,8 @@
 (setq org-export-with-broken-links t
       org-html-prefer-user-labels t
       make-backup-files nil
+      ;; No build date in the pages, so unchanged pages stay identical.
+      org-export-time-stamp-file nil
       ;; Never stop to ask about .dir-locals.el.
       enable-local-variables :safe
       enable-local-eval nil)
@@ -26,6 +28,9 @@ status is 1 if any page failed."
           (let ((buffer (find-file-noselect (expand-file-name file))))
             (unwind-protect
                 (with-current-buffer buffer
+                  ;; Org makes up random org... IDs.  Seeding from the file
+                  ;; name gives each page the same ones on every build.
+                  (random (file-name-nondirectory file))
                   (org-html-export-to-html))
               (with-current-buffer buffer (set-buffer-modified-p nil))
               (kill-buffer buffer)))
