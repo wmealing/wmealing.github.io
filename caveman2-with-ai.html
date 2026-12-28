@@ -3,7 +3,7 @@
 "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
-<!-- 2026-12-04 Fri 03:21 -->
+<!-- 2026-12-29 Tue 01:47 -->
 <meta http-equiv="Content-Type" content="text/html;charset=utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Pair programming Caveman2 (Common Lisp) with Claude</title>
@@ -58,7 +58,7 @@
 </nav>
 <div id="outline-container-ID-C7E09A4D-B367-4280-8324-D81F661BB18E" class="outline-2">
 <h2 id="ID-C7E09A4D-B367-4280-8324-D81F661BB18E">Summary:</h2>
-<div class="outline-text-2" id="text-orgbfb27c7">
+<div class="outline-text-2" id="text-orgd28db67">
 <p>
 Everyone says AI is going to take programmers jobs, I'm going to take claudes job and find all the
 mistakes that the "revolutionary" software is supposed to do, that'll show em!
@@ -67,7 +67,7 @@ mistakes that the "revolutionary" software is supposed to do, that'll show em!
 </div>
 <div id="outline-container-ID-A653995D-CE27-49A2-9073-D9B477183DF5" class="outline-2">
 <h2 id="ID-A653995D-CE27-49A2-9073-D9B477183DF5">Introduction</h2>
-<div class="outline-text-2" id="text-org6287570">
+<div class="outline-text-2" id="text-org5dbe201">
 <p>
 I keep hearing that there are people who haven't written software since 2020, and that all the work that
 code they have written is written by AI.  Usually whenever I ask any of the AI questions the lack of quality
@@ -85,7 +85,7 @@ idea works by walking through the answer to ensure its sanity.  My omments inlin
 The prompt:
 </p>
 
-<pre class="example" id="org0c21173">
+<pre class="example" id="org0f722f4">
 You are a common lisp expert, who will be helping me with a
 front end and back end of the site.  We will be pair programming together.
 I will provide prompts for you and you can assist me by providing code.  I want to start with how to make a
@@ -127,22 +127,12 @@ First, let's create a new Caveman2 project:
 </div>
 
 
-<table border="2" cellspacing="0" cellpadding="6" rules="groups" frame="hsides">
-
-
-<colgroup>
-<col  class="org-left" />
-</colgroup>
-<tbody>
-<tr>
-<td class="org-left">Ok, this is kinda ok, my quicklisp loadable projects live in ~/quicklisp/local-projects/ , which is where unicorn should</td>
-</tr>
-
-<tr>
-<td class="org-left">be created, but lets issue that and try.</td>
-</tr>
-</tbody>
-</table>
+<blockquote>
+<p>
+Ok, this is kinda ok, my quicklisp loadable projects live in ~/quicklisp/local-projects/ , which is where unicorn should
+be created, but lets issue that and try.
+</p>
+</blockquote>
 
 <div class="org-src-container">
 <pre class="src src-lisp"><code>CL-USER&gt;   (ql:quickload :caveman2)
@@ -172,18 +162,11 @@ writing ~/quicklisp/local-projects/unicorn/tests/unicorn.lispn&gt;
 </code></pre>
 </div>
 
-<table border="2" cellspacing="0" cellpadding="6" rules="groups" frame="hsides">
-
-
-<colgroup>
-<col  class="org-left" />
-</colgroup>
-<tbody>
-<tr>
-<td class="org-left">Ok, thats a start.</td>
-</tr>
-</tbody>
-</table>
+<blockquote>
+<p>
+Ok, thats a start.
+</p>
+</blockquote>
 
 
 
@@ -306,22 +289,15 @@ Now, let's modify the main application file. Open ~/projects/unicorn/src/web.lis
 </code></pre>
 </div>
 
-<table border="2" cellspacing="0" cellpadding="6" rules="groups" frame="hsides">
+<blockquote>
+<p>
+This misses our custom style sheet, which was the line:
+</p>
 
-
-<colgroup>
-<col  class="org-left" />
-</colgroup>
-<tbody>
-<tr>
-<td class="org-left">This misses our custom style sheet, which was the line:</td>
-</tr>
-
-<tr>
-<td class="org-left">&lt;link rel="stylesheet" type="text/css" media="screen" href="/css/main.css"&gt;</td>
-</tr>
-</tbody>
-</table>
+<p>
+<code>&lt;link rel="stylesheet" type="text/css" media="screen" href="/css/main.css"&gt;</code>
+</p>
+</blockquote>
 
 
 <p>
@@ -368,7 +344,7 @@ And the template templates/index.html:
 </div>
 <div id="outline-container-ID-942DC6E9-ECB7-46E1-A86F-55EE8757A7AD" class="outline-2">
 <h2 id="ID-942DC6E9-ECB7-46E1-A86F-55EE8757A7AD">Conclusion</h2>
-<div class="outline-text-2" id="text-org13b2690">
+<div class="outline-text-2" id="text-orgfb919a9">
 <p>
 Wrap it up here.
 </p>
@@ -376,7 +352,7 @@ Wrap it up here.
 </div>
 <div id="outline-container-ID-F57339F2-26C8-4D8F-9A0E-7021B436C1CD" class="outline-2">
 <h2 id="ID-F57339F2-26C8-4D8F-9A0E-7021B436C1CD">Resources:</h2>
-<div class="outline-text-2" id="text-org7d6debb">
+<div class="outline-text-2" id="text-orgdc7974f">
 </div>
 </div>
 </div>

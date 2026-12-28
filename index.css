@@ -461,7 +461,12 @@ table {
   border-collapse: collapse;
   margin: 1.5rem 0;
   font-size: 0.9rem;
+  /* block, so a wide table scrolls instead of widening the page. fit-content
+     stops org's top and bottom rules (frame="hsides") running past the
+     columns. */
   display: block;
+  width: fit-content;
+  max-width: 100%;
   overflow-x: auto;
 }
 
@@ -469,6 +474,7 @@ th, td {
   padding: 0.4rem 0.8rem;
   border-bottom: 1px solid var(--color-border-muted);
   text-align: left;
+  overflow-wrap: normal; /* undo body's anywhere: keep words whole, and scroll */
 }
 
 th {

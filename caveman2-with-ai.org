@@ -64,8 +64,10 @@ First, let's create a new Caveman2 project:
 #+END_SRC
 
 
-| Ok, this is kinda ok, my quicklisp loadable projects live in ~/quicklisp/local-projects/ , which is where unicorn should
-| be created, but lets issue that and try.
+#+BEGIN_QUOTE
+Ok, this is kinda ok, my quicklisp loadable projects live in ~/quicklisp/local-projects/ , which is where unicorn should
+be created, but lets issue that and try.
+#+END_QUOTE
 
 #+BEGIN_SRC lisp
 CL-USER>   (ql:quickload :caveman2)
@@ -94,7 +96,9 @@ writing ~/quicklisp/local-projects/unicorn/templates/layouts/default.html
 writing ~/quicklisp/local-projects/unicorn/tests/unicorn.lispn> 
 #+END_SRC
 
-| Ok, thats a start.
+#+BEGIN_QUOTE
+Ok, thats a start.
+#+END_QUOTE
 
 
 
@@ -205,8 +209,11 @@ Now, let's modify the main application file. Open ~/projects/unicorn/src/web.lis
 </html>
 #+END_SRC
 
-| This misses our custom style sheet, which was the line:
-| <link rel="stylesheet" type="text/css" media="screen" href="/css/main.css">
+#+BEGIN_QUOTE
+This misses our custom style sheet, which was the line:
+
+~<link rel="stylesheet" type="text/css" media="screen" href="/css/main.css">~
+#+END_QUOTE
 
 
 And the template templates/index.html:
