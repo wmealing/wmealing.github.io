@@ -5,10 +5,14 @@
 main(_) ->
     %% 1. Find all .org files and sort by creation/modification time
     %%    leaving out anything with :draft: in its #+FILETAGS line, and
-    %%    anything whose page isn't in git, as its link would be broken
+    %%    anything whose page isn't in git, as its link would be broken.
+    %%    The homepage and category pages aren't posts, and every build
+    %%    rewrites the category pages, so they would crowd out the posts.
     Tracked = string:lexemes(os:cmd("git ls-files '*.html'"), "\n"),
     Files = [F || F <- filelib:wildcard("*.org"),
+                  F =/= "index.org",
                   not is_draft(F),
+                  not is_category_page(F),
                   lists:member(filename:rootname(F) ++ ".html", Tracked)],
     
     %% Get file info for each and sort descending (newest first)
@@ -29,6 +33,11 @@ main(_) ->
 is_draft(Filename) ->
     {ok, Content} = file:read_file(Filename),
     re:run(Content, "^#\\+FILETAGS:.*:draft:", [multiline, caseless, {capture, none}]) =:= match.
+
+%% category-process.sh gives every page it generates this heading.
+is_category_page(Filename) ->
+    {ok, Content} = file:read_file(Filename),
+    re:run(Content, "^\\* Posts tagged with", [multiline, {capture, none}]) =:= match.
 
 file_info(Filename) ->
     {ok, Info} = file:read_file_info(Filename),
