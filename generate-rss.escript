@@ -4,7 +4,8 @@
 
 main(_) ->
     %% 1. Find all .org files and sort by creation/modification time
-    Files = filelib:wildcard("*.org"),
+    %%    leaving out anything with :draft: in its #+FILETAGS line
+    Files = [F || F <- filelib:wildcard("*.org"), not is_draft(F)],
     
     %% Get file info for each and sort descending (newest first)
     FileInfoList = lists:map(fun(F) -> {F, file_info(F)} end, Files),
@@ -20,6 +21,10 @@ main(_) ->
     RSS = generate_rss(Items),
     file:write_file("rss.xml", RSS),
     io:format("Generated rss.xml with ~p items.~n", [length(Items)]).
+
+is_draft(Filename) ->
+    {ok, Content} = file:read_file(Filename),
+    re:run(Content, "^#\\+FILETAGS:.*:draft:", [multiline, caseless, {capture, none}]) =:= match.
 
 file_info(Filename) ->
     {ok, Info} = file:read_file_info(Filename),
