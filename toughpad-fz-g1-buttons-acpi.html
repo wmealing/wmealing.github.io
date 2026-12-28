@@ -3,7 +3,7 @@
 "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
-<!-- 2026-12-04 Fri 03:23 -->
+<!-- 2026-12-29 Tue 02:52 -->
 <meta http-equiv="Content-Type" content="text/html;charset=utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Debugging the Panasonic Toughpad FZ-G1 A1/A2 buttons through ACPI</title>
@@ -56,9 +56,9 @@
         </div>
     </div>
 </nav>
-<div id="outline-container-orgc917c32" class="outline-2">
-<h2 id="orgc917c32">Purpose</h2>
-<div class="outline-text-2" id="text-orgc917c32">
+<div id="outline-container-org72f8de0" class="outline-2">
+<h2 id="org72f8de0">Purpose</h2>
+<div class="outline-text-2" id="text-org72f8de0">
 <p>
 The A1 and A2 buttons on the Panasonic Toughpad FZ-G1-mk3 that I have don't work in Linux. They are supposed to work and
 rumour has it that newer models have it working. I'm documenting the path that explains the path that I have had to take
@@ -71,9 +71,9 @@ someone else along their journey. I plan to map my path to understanding how to 
 all the steps that I have taken along the way.
 </p>
 </div>
-<div id="outline-container-org1193f7e" class="outline-3">
-<h3 id="org1193f7e">Existing work</h3>
-<div class="outline-text-3" id="text-org1193f7e">
+<div id="outline-container-org0dc1ffe" class="outline-3">
+<h3 id="org0dc1ffe">Existing work</h3>
+<div class="outline-text-3" id="text-org0dc1ffe">
 <p>
 A number of people have written a driver for 'panasonic-hbtn' for other toughbook and toughpad devices (see
 <a href="https://github.com/nagyrobi/panasonic-hbtn/network/members">https://github.com/nagyrobi/panasonic-hbtn/network/members</a>) although none of them seem to have something working for the
@@ -86,14 +86,14 @@ successor to the FZ-G1 family, but not the same.
 </p>
 </div>
 </div>
-<div id="outline-container-org026ec93" class="outline-3">
-<h3 id="org026ec93">Goal state</h3>
-<div class="outline-text-3" id="text-org026ec93">
+<div id="outline-container-org6881c85" class="outline-3">
+<h3 id="org6881c85">Goal state</h3>
+<div class="outline-text-3" id="text-org6881c85">
 <p>
 Have libinput recognise this as a key:
 </p>
 
-<pre class="example" id="org2a1c5ad">
+<pre class="example" id="org1709484">
 $ libinput debug-events
 
 -event2   KEYBOARD_KEY     +4.976s	KEY_VOLUMEDOWN (114) pressed
@@ -111,9 +111,9 @@ I'm expecting a new <code>KEY_SOMETHING</code> to happen.
 </p>
 </div>
 </div>
-<div id="outline-container-orgf34959c" class="outline-3">
-<h3 id="orgf34959c">Enabling ACPI events</h3>
-<div class="outline-text-3" id="text-orgf34959c">
+<div id="outline-container-orgf57ba69" class="outline-3">
+<h3 id="orgf57ba69">Enabling ACPI events</h3>
+<div class="outline-text-3" id="text-orgf57ba69">
 <p>
 As per (<a href="https://www.kernel.org/doc/Documentation/acpi/debug.txt">https://www.kernel.org/doc/Documentation/acpi/debug.txt</a>), it mentions that you must be booting a kernel
 with <code>CONFIG_ACPI_DEBUG=y</code> enabled. The standard fedora kernel does is not compiled with this parameter.
@@ -128,7 +128,7 @@ with <code>CONFIG_ACPI_DEBUG=y</code> enabled. The standard fedora kernel does i
 Reboot the system, and choose the debug kernel.
 </p>
 
-<pre class="example" id="org1535d48">
+<pre class="example" id="org0b44b3e">
 [wmealing@toughpad ~]$ uname -a
 Linux toughpad.localdomain 5.6.14-300.fc32.x86_64+debug #1 SMP Wed May 20 20:26:12 UTC 2020 x86_64 x86_64 x86_64 GNU/Linux
 </pre>
@@ -137,7 +137,7 @@ Linux toughpad.localdomain 5.6.14-300.fc32.x86_64+debug #1 SMP Wed May 20 20:26:
 When you're booting the right kernel, the acpi module should have this file created in sysfs.
 </p>
 
-<pre class="example" id="org2a4ecdc">
+<pre class="example" id="org63de2db">
 /sys/module/acpi/parameters/debug_layer
 </pre>
 
@@ -150,7 +150,7 @@ this is a 'button' so why not start there.
 What is in that file:
 </p>
 
-<pre class="example" id="orgdda3229">
+<pre class="example" id="orgbed7de1">
 [wmealing@toughpad parameters]$ cat debug_layer
 Description              	Hex        SET
 ACPI_UTILITIES           	0x00000001 [ ]
@@ -190,7 +190,7 @@ debug_layer = 0x00000000 ( * = enabled)
 Wow, thats kinda nice, a nice layout of the bitwise debugging. Lets enable the button (<code>0x00080000</code>)
 </p>
 
-<pre class="example" id="org71f51fe">
+<pre class="example" id="org15b8529">
 # echo 0x00080000 &gt; /sys/module/acpi/parameters/debug_layer
 # cat  /sys/module/acpi/parameters/debug_layer  |grep BUTTON
 ACPI_BUTTON_COMPONENT    	0x00080000 [*]
@@ -220,7 +220,7 @@ at the ACPI.
 The same debug.txt talks about "debug_level" file in the same module directory.
 </p>
 
-<pre class="example" id="org455cf7e">
+<pre class="example" id="orga75e6f4">
 # cat /sys/module/acpi/parameters/debug_level
 Description              	Hex        SET
 ACPI_LV_INIT             	0x00000001 [ ]
@@ -282,7 +282,7 @@ This is an 'opcode' and execution dump of the ACPI tables. I can't make much sen
 these might be important.
 </p>
 
-<pre class="example" id="org8e4c121">
+<pre class="example" id="orgd338add">
 $ dmesg |grep Notify
 
 [ 3161.313553]    exdump-0603 ex_dump_operand       : 0000000077ead245 Namespace Node:  0  HKEY Device       0000000077ead245 001 Notify Object: 0000000037c289c4
@@ -308,9 +308,9 @@ dispatch takes place.. I assume that 'events' come in here, somehow and are matc
 </p>
 </div>
 </div>
-<div id="outline-container-org8b993b3" class="outline-3">
-<h3 id="org8b993b3">ACPI tables</h3>
-<div class="outline-text-3" id="text-org8b993b3">
+<div id="outline-container-org2840850" class="outline-3">
+<h3 id="org2840850">ACPI tables</h3>
+<div class="outline-text-3" id="text-org2840850">
 <p>
 Grab the dstd from the system.
 </p>
@@ -337,7 +337,7 @@ Decompile the code with the command.
 In an attempt to figure out what the hell this is I came across:
 </p>
 
-<pre class="example" id="org2c9ffb1">
+<pre class="example" id="org20c3eaf">
 Scope (_SB) // system bus ?
 {
     Device (HKEY) //  hardware key
@@ -394,10 +394,10 @@ TBC.
 </div>
 </div>
 </div>
-<div id="outline-container-org6decf5e" class="outline-2">
-<h2 id="org6decf5e">Writing the kernel driver</h2>
-<div class="outline-text-2" id="text-org6decf5e">
-<pre class="example" id="orgdc07d51">
+<div id="outline-container-org1b213a4" class="outline-2">
+<h2 id="org1b213a4">Writing the kernel driver</h2>
+<div class="outline-text-2" id="text-org1b213a4">
+<pre class="example" id="org44815bb">
 [root@toughpad dstd]# cat *.dsl |grep MAT0 -B
 --
 
@@ -426,25 +426,25 @@ TBC.
 Three possible "MAT0" devices, "HKEY"
 </p>
 </div>
-<div id="outline-container-org1079def" class="outline-3">
-<h3 id="org1079def">Name (_HID, EisaId ("MAT0021"))</h3>
-<div class="outline-text-3" id="text-org1079def">
+<div id="outline-container-org9cc6d74" class="outline-3">
+<h3 id="org9cc6d74">Name (_HID, EisaId ("MAT0021"))</h3>
+<div class="outline-text-3" id="text-org9cc6d74">
 <p>
 "MISC" could be it, but
 </p>
 </div>
 </div>
-<div id="outline-container-org91324a4" class="outline-3">
-<h3 id="org91324a4">Name (_HID, EisaId ("MAT0019"))</h3>
-<div class="outline-text-3" id="text-org91324a4">
+<div id="outline-container-org560a0f5" class="outline-3">
+<h3 id="org560a0f5">Name (_HID, EisaId ("MAT0019"))</h3>
+<div class="outline-text-3" id="text-org560a0f5">
 <p>
 HKEY sounds more like keyboard.
 </p>
 </div>
 </div>
-<div id="outline-container-orgce1a5dd" class="outline-3">
-<h3 id="orgce1a5dd">Name (_HID, EisaId ("MAT0028"))</h3>
-<div class="outline-text-3" id="text-orgce1a5dd">
+<div id="outline-container-org26b8bca" class="outline-3">
+<h3 id="org26b8bca">Name (_HID, EisaId ("MAT0028"))</h3>
+<div class="outline-text-3" id="text-org26b8bca">
 <p>
 Is a child of "WLSW", after googling around I found that this is likely related to wifi and probaly related to the rfkill
 switch (<a href="https://lwn.net/Articles/358574/">https://lwn.net/Articles/358574/</a>)
@@ -452,9 +452,9 @@ switch (<a href="https://lwn.net/Articles/358574/">https://lwn.net/Articles/3585
 </div>
 </div>
 </div>
-<div id="outline-container-org9ea90b8" class="outline-2">
-<h2 id="org9ea90b8">Resources</h2>
-<div class="outline-text-2" id="text-org9ea90b8">
+<div id="outline-container-org1d34eef" class="outline-2">
+<h2 id="org1d34eef">Resources</h2>
+<div class="outline-text-2" id="text-org1d34eef">
 <ul class="org-ul">
 <li><a href="https://lwn.net/Articles/367630/">https://lwn.net/Articles/367630/</a></li>
 <li><a href="https://www.slideshare.net/suselab/acpi-debugging-from-linux-kernel">https://www.slideshare.net/suselab/acpi-debugging-from-linux-kernel</a></li>

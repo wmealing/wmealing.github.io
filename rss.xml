@@ -5,16 +5,6 @@
 <link>https://wmealing.bluegum.systems</link>
 <description>RSS generated via Erlang</description>
 <item>
-<title>Wade Mealing </title>
-<link>https://wmealing.bluegum.systems/index.html</link>
-<description></description>
-</item>
-<item>
-<title>Distributed FizzBuzz: When Does Distribution Actually Pay Off?</title>
-<link>https://wmealing.bluegum.systems/distributed-fizzbuzz.html</link>
-<description></description>
-</item>
-<item>
 <title>Janet posts</title>
 <link>https://wmealing.bluegum.systems/tooling-janet.html</link>
 <description></description>
@@ -115,18 +105,28 @@
 <description></description>
 </item>
 <item>
-<title>Debugging the Panasonic Toughpad FZ-G1 A1/A2 buttons through ACPI</title>
-<link>https://wmealing.bluegum.systems/toughpad-fz-g1-buttons-acpi.html</link>
+<title>Wade Mealing </title>
+<link>https://wmealing.bluegum.systems/index.html</link>
 <description></description>
 </item>
 <item>
-<title>Linux on the Panasonic Toughpad FZ-G1 mk3</title>
-<link>https://wmealing.bluegum.systems/panasonic-toughpad-fz-g1-3.html</link>
+<title>Circuit breakers: when restarting does not help.</title>
+<link>https://wmealing.bluegum.systems/erlang-circuit-breakers.html</link>
+<description>Building a circuit breaker in Erlang with gen_statem, and measuring what customers see when a payment provider stops answering.</description>
+</item>
+<item>
+<title>Supervisors: designing failure domains in Erlang/BEAM.</title>
+<link>https://wmealing.bluegum.systems/erlang-supervisors-failure-domains.html</link>
+<description>Supervising crashing processes with OTP&apos;s supervisor behaviour, and measuring when the restart budget runs out.</description>
+</item>
+<item>
+<title>Pair programming Caveman2 (Common Lisp) with Claude</title>
+<link>https://wmealing.bluegum.systems/caveman2-with-ai.html</link>
 <description></description>
 </item>
 <item>
-<title>Why I deleted my social media accounts</title>
-<link>https://wmealing.bluegum.systems/minimise.html</link>
+<title>Distributed FizzBuzz: When Does Distribution Actually Pay Off?</title>
+<link>https://wmealing.bluegum.systems/distributed-fizzbuzz.html</link>
 <description></description>
 </item>
 </channel>

@@ -27,11 +27,11 @@ breaker, measure what it costs you, and compare it with the fuse library.
 :END:
 
 Back in [[./robust-recovery.html][Robust Recovery]] I tracked crashing jobs by hand and promised I'd let supervisors do the
-work. Supervisors will happily retry your jobs, but they only get so many restarts before they give
-up, and the defaults are tiny. I ran a 30 job batch with a 30% crash rate a thousand times at each
-restart limit. With the OTP default of 1 restart in 5 seconds, the supervisor gave up on every
-single run. I work out how big the budget actually needs to be, and show how a restart can leave
-you holding the pid of a dead process while the supervisor reports everything is fine.
+work. Supervisors will happily retry your work, but they only get so many restarts before they give
+up, and the defaults are tiny. Picture a shop with 30 invoices to make at closing time, and a bug
+that crashes the code 30% of the time. I allowed five restarts, and on 97 nights out of 100 some
+customers never got their invoice. I work out how big the budget actually needs to be, and how to
+stop one broken part of the shop taking the rest down with it. No Erlang needed to follow along.
 
 * [[./ai-forward-hardware.html][Devices That Explain Themselves (So Any OS Can Write Their Driver) - Dec 2026]]
 :PROPERTIES:

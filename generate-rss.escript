@@ -4,8 +4,12 @@
 
 main(_) ->
     %% 1. Find all .org files and sort by creation/modification time
-    %%    leaving out anything with :draft: in its #+FILETAGS line
-    Files = [F || F <- filelib:wildcard("*.org"), not is_draft(F)],
+    %%    leaving out anything with :draft: in its #+FILETAGS line, and
+    %%    anything whose page isn't in git, as its link would be broken
+    Tracked = string:lexemes(os:cmd("git ls-files '*.html'"), "\n"),
+    Files = [F || F <- filelib:wildcard("*.org"),
+                  not is_draft(F),
+                  lists:member(filename:rootname(F) ++ ".html", Tracked)],
     
     %% Get file info for each and sort descending (newest first)
     FileInfoList = lists:map(fun(F) -> {F, file_info(F)} end, Files),

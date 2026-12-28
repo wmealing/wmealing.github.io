@@ -4,3 +4,9 @@ all:
 	# See generate-sitemap.sh for what is included.
 	bash generate-sitemap.sh
 	escript generate-rss.escript
+
+# Build everything, commit and push: make publish m="Commit message"
+publish:
+	@bash publish.sh "$$m"
+
+.PHONY: all publish

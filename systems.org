@@ -6,6 +6,7 @@
 * Posts tagged with systems
 
 - [[file:abstraction-vs-transformation.html][Abstraction vs Transformation]]
+- [[file:ai-forward-hardware.html][Devices That Explain Themselves]]
 - [[file:atomic-operations-in-common-lisp.html][Atomic operations in Common Lisp]]
 - [[file:caveman2-with-ai.html][Pair programming Caveman2 (Common Lisp) with Claude]]
 - [[file:cellium-css.html][CSS styling for Erlang terminal UIs — Cellium 006]]
@@ -28,6 +29,8 @@
 - [[file:concrete-pages.html][Pages, routing and layouts in Erlang — Concrete 003]]
 - [[file:concrete-templates.html][Inside the .slab template parser — Concrete 004]]
 - [[file:distributed-fizzbuzz.html][Distributed FizzBuzz: When Does Distribution Actually Pay Off?]]
+- [[file:erlang-circuit-breakers.html][Circuit breakers: when restarting does not help.]]
+- [[file:erlang-supervisors-failure-domains.html][Supervisors: designing failure domains in Erlang/BEAM.]]
 - [[file:grokking-simplicty.html][Grokking Simplicity: reading notes]]
 - [[file:htmx-common-lisp.html][HTMX in Common Lisp]]
 - [[file:KO2-EP-133-midi-sysex-messages.html][Decoding Teenage Engineering EP-133 KO II SysEx messages]]

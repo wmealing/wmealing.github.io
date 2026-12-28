@@ -5,6 +5,10 @@
 <lastmod>2026-12-04</lastmod>
 </url>
 <url>
+<loc>https://wmealing.bluegum.systems/ai-forward-hardware.html</loc>
+<lastmod>2026-12-28</lastmod>
+</url>
+<url>
 <loc>https://wmealing.bluegum.systems/atomic-operations-in-common-lisp.html</loc>
 <lastmod>2026-12-04</lastmod>
 </url>
@@ -14,7 +18,7 @@
 </url>
 <url>
 <loc>https://wmealing.bluegum.systems/caveman2-with-ai.html</loc>
-<lastmod>2026-12-04</lastmod>
+<lastmod>2026-12-29</lastmod>
 </url>
 <url>
 <loc>https://wmealing.bluegum.systems/cellium-css.html</loc>
@@ -121,8 +125,16 @@
 <lastmod>2026-12-04</lastmod>
 </url>
 <url>
+<loc>https://wmealing.bluegum.systems/erlang-circuit-breakers.html</loc>
+<lastmod>2026-12-29</lastmod>
+</url>
+<url>
 <loc>https://wmealing.bluegum.systems/erlang-emacs-2025.html</loc>
 <lastmod>2026-12-04</lastmod>
+</url>
+<url>
+<loc>https://wmealing.bluegum.systems/erlang-supervisors-failure-domains.html</loc>
+<lastmod>2026-12-29</lastmod>
 </url>
 <url>
 <loc>https://wmealing.bluegum.systems/eunit-parallel.html</loc>
@@ -170,7 +182,7 @@
 </url>
 <url>
 <loc>https://wmealing.bluegum.systems/</loc>
-<lastmod>2026-12-20</lastmod>
+<lastmod>2026-12-29</lastmod>
 </url>
 <url>
 <loc>https://wmealing.bluegum.systems/KO2-EP-133-midi-sysex-messages.html</loc>
@@ -294,7 +306,7 @@
 </url>
 <url>
 <loc>https://wmealing.bluegum.systems/systems-erlang.html</loc>
-<lastmod>2026-12-04</lastmod>
+<lastmod>2026-12-20</lastmod>
 </url>
 <url>
 <loc>https://wmealing.bluegum.systems/systems-lfe.html</loc>
@@ -310,7 +322,7 @@
 </url>
 <url>
 <loc>https://wmealing.bluegum.systems/systems.html</loc>
-<lastmod>2026-12-04</lastmod>
+<lastmod>2026-12-20</lastmod>
 </url>
 <url>
 <loc>https://wmealing.bluegum.systems/tooling-cicd.html</loc>
