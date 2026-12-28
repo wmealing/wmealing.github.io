@@ -80,9 +80,7 @@ for SUB in emacs cicd openscad git janet; do
     generate_index "$SUB" "tooling-${SUB}" "$CAP_SUB posts"
 done
 
-# 3. Export the generated indexes to HTML, several at a time
-printf '%s\0' "${INDEX_FILES[@]}" | xargs -0 -n 1 -P "${JOBS:-4}" sh -c '
-    emacs --batch -l ./canonical.el "$1" --eval "(setq org-export-with-broken-links t)" -f org-html-export-to-html
-' sh
+# 3. Export the generated indexes to HTML
+bash ./export-pages.sh "${INDEX_FILES[@]}" || exit 1
 
 echo "Category and subcategory generation complete."

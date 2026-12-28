@@ -3,7 +3,7 @@
 "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
-<!-- 2026-12-29 Tue 02:57 -->
+<!-- 2026-12-29 Tue 02:58 -->
 <meta http-equiv="Content-Type" content="text/html;charset=utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Distributed FizzBuzz: When Does Distribution Actually Pay Off?</title>
@@ -58,7 +58,7 @@
 </nav>
 <div id="outline-container-ID-2FA3E730-4884-48AC-B4AE-EBB8865555DF" class="outline-2">
 <h2 id="ID-2FA3E730-4884-48AC-B4AE-EBB8865555DF">Summary:</h2>
-<div class="outline-text-2" id="text-org213a4bd">
+<div class="outline-text-2" id="text-org589ffe7">
 <p>
 I wrote a small Erlang program that spreads the 'interview challenge' of FizzBuzz across
 multiple nodes, mostly to explore distribution mechanics rather than to solve anything real.
@@ -85,7 +85,7 @@ which counts from 1 upward, it prints:
 So the output would be something like this:
 </p>
 
-<pre class="example" id="org19d09a3">
+<pre class="example" id="org03a7664">
 1
 2
 fizz
@@ -108,7 +108,7 @@ the algorithm.  With AI now doing the bulk of the coding I expect to see it used
 </div>
 <div id="outline-container-ID-A0566254-291F-4A4F-AD8F-EC69409B15DB" class="outline-2">
 <h2 id="ID-A0566254-291F-4A4F-AD8F-EC69409B15DB">Introduction</h2>
-<div class="outline-text-2" id="text-orgfff7b9c">
+<div class="outline-text-2" id="text-orgae33491">
 <p>
 In this example we plan to 'distribute' the work across multiple processes, these can be run
 on the same computer, or across the network.
@@ -152,7 +152,7 @@ which lines, so the merged output can be traced back to the node that actually d
 </div>
 <div id="outline-container-ID-6B594676-1220-41F1-A09E-257EFAA9E02D" class="outline-2">
 <h2 id="ID-6B594676-1220-41F1-A09E-257EFAA9E02D">Benchmark: when is distributing actually worth it?</h2>
-<div class="outline-text-2" id="text-orgda2090b">
+<div class="outline-text-2" id="text-org74bff24">
 <p>
 Before knowing what to solve for, I benchmarked my local system:
 </p>
@@ -241,7 +241,7 @@ So we're looking at ~2500 µs before the first packet is received on the remote 
 to the time it takes to do the fizzbuzz processing and send the return the first packet (with no data in this measurement)
 </p>
 
-<pre class="example" id="orgabdf648">
+<pre class="example" id="org685a309">
 |---------|----------------------------|--------------|
 | SEND    | PROCESSING                 | SEND         |
 |---------|----------------------------|--------------|
@@ -252,7 +252,7 @@ to the time it takes to do the fizzbuzz processing and send the return the first
 We can process on my machine about 1.8 µs per fizzbuzz number, so that means:
 </p>
 
-<pre class="example" id="orga407eaa">
+<pre class="example" id="org5fb2a1f">
 11.5 ms = 11,500 µs ÷ 1.8 µs/number ≈ 6,390 numbers
 </pre>
 
@@ -261,9 +261,9 @@ This is a rough first estimate: it treats the whole 11.5 ms as a fixed cost and 
 much data has to come back. The next two sections refine it.
 </p>
 </div>
-<div id="outline-container-orgb59b439" class="outline-3">
-<h3 id="orgb59b439">How big is the chunk actually being sent back?</h3>
-<div class="outline-text-3" id="text-orgb59b439">
+<div id="outline-container-org2003b5b" class="outline-3">
+<h3 id="org2003b5b">How big is the chunk actually being sent back?</h3>
+<div class="outline-text-3" id="text-org2003b5b">
 <p>
 The numbers above cover the <b>request</b> its a tuple of a Pid and three integers,
 effectively free to send.
@@ -346,16 +346,16 @@ dominant cost.
 </p>
 </div>
 </div>
-<div id="outline-container-org4b1c722" class="outline-3">
-<h3 id="org4b1c722">So when is it actually worth it?</h3>
-<div class="outline-text-3" id="text-org4b1c722">
+<div id="outline-container-org970196e" class="outline-3">
+<h3 id="org970196e">So when is it actually worth it?</h3>
+<div class="outline-text-3" id="text-org970196e">
 <p>
 Putting the two costs together into one inequality: the fixed dispatch overhead (<code>T_fixed</code>),
 and the cost of shipping the results home (<code>N × b/BW</code>). Distributing a chunk of N numbers to
 a remote node beats computing it locally when:
 </p>
 
-<pre class="example" id="org5d5f249">
+<pre class="example" id="org2c15d00">
 N * t_c  &gt;  T_fixed + N * (b / BW)
 </pre>
 
@@ -387,7 +387,7 @@ quoted in Mbps (megabits), throughput in MB/s (megabytes): Mbps = MB/s × 8.
 Solving for N gives the breakeven chunk size:
 </p>
 
-<pre class="example" id="org3fe5731">
+<pre class="example" id="org8c46006">
 N  &gt;  T_fixed / (t_c - b/BW)
 </pre>
 
@@ -476,7 +476,7 @@ I did find that <a href="https://github.com/wmealing/distributed_fizzbuzz#distri
 </div>
 <div id="outline-container-ID-69E6BB41-AAD3-4364-AE38-1624A29F6FB4" class="outline-2">
 <h2 id="ID-69E6BB41-AAD3-4364-AE38-1624A29F6FB4">Thats a wrap</h2>
-<div class="outline-text-2" id="text-org3585673">
+<div class="outline-text-2" id="text-org44e347c">
 <p>
 None of this was ever about making FizzBuzz fast, it's a toy exercise for getting a feel for
 Erlang's distribution primitives: how nodes actually find each other, what synchronous vs
@@ -502,7 +502,7 @@ The code lives at <a href="https://github.com/wmealing/distributed_fizzbuzz">dis
 </div>
 <div id="outline-container-ID-056123C6-2DB4-44D3-832E-9B2286DE53B9" class="outline-2">
 <h2 id="ID-056123C6-2DB4-44D3-832E-9B2286DE53B9">Resources:</h2>
-<div class="outline-text-2" id="text-org37c76c2">
+<div class="outline-text-2" id="text-org946e03a">
 <p>
 <a href="https://www.erlang.org/doc/apps/erts/erl_dist_protocol.html">Erlang Distribution Protocol</a>
 </p>

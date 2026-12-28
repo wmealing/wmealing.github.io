@@ -3,7 +3,7 @@
 "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
-<!-- 2026-12-29 Tue 02:57 -->
+<!-- 2026-12-29 Tue 02:58 -->
 <meta http-equiv="Content-Type" content="text/html;charset=utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Abstraction vs Transformation</title>
@@ -58,7 +58,7 @@
 </nav>
 <div id="outline-container-ID-E069C260-0B34-48B9-8874-2BD6207BFF7C" class="outline-2">
 <h2 id="ID-E069C260-0B34-48B9-8874-2BD6207BFF7C">Summary:</h2>
-<div class="outline-text-2" id="text-org2a494bb">
+<div class="outline-text-2" id="text-orgd10bf5b">
 <p>
 Frequently in software development, efficiency and performance concerns weigh heavily on my mind.  As a programmer
 deeply immersed in different languages, I've encountered my fair share of performance challenges when attempting to
@@ -69,7 +69,7 @@ implementation details that massively degrades performance.
 </div>
 <div id="outline-container-ID-F48111D9-C040-46F3-ABC8-1D58CCEA442D" class="outline-2">
 <h2 id="ID-F48111D9-C040-46F3-ABC8-1D58CCEA442D">One more time, with feeling.</h2>
-<div class="outline-text-2" id="text-orgdf4e8d5">
+<div class="outline-text-2" id="text-orgc9a1a1e">
 <p>
 One particularly frustrating experience is fresh in my mind: a seemingly innocuous
 performance issue that eluded resolution for far longer than it should have.
@@ -166,7 +166,7 @@ hardware features, the performant code/features will be abstracted away and the 
 </div>
 <div id="outline-container-ID-B94F47A0-DC48-4094-B536-122F91C6269F" class="outline-2">
 <h2 id="ID-B94F47A0-DC48-4094-B536-122F91C6269F">Conclusion</h2>
-<div class="outline-text-2" id="text-orgefbdf68">
+<div class="outline-text-2" id="text-org37efdab">
 <p>
 Software abstractions are designed to optimize for human cognition, not hardware execution. They allow us to reason about
 complex systems without getting bogged down in register management or memory layouts. However, every layer of indirection,
@@ -178,9 +178,9 @@ Sometimes the abstraction tax is almost unmeasureable; other times, it requires 
 really understand.
 </p>
 </div>
-<div id="outline-container-org06ac8b6" class="outline-3">
-<h3 id="org06ac8b6">Measure Twice, Optimize Once</h3>
-<div class="outline-text-3" id="text-org06ac8b6">
+<div id="outline-container-org1c30116" class="outline-3">
+<h3 id="org1c30116">Measure Twice, Optimize Once</h3>
+<div class="outline-text-3" id="text-org1c30116">
 <p>
 The biggest mistake a developer can make is "premature de-abstraction." Tearing down a helpful interface because you
 assume it’s slow is a recipe for messy, unmaintainable code.
@@ -193,9 +193,9 @@ whether the bottleneck is a fundamental algorithmic flaw or if the abstraction l
 </p>
 </div>
 </div>
-<div id="outline-container-org71587a1" class="outline-3">
-<h3 id="org71587a1">Visualizing the Invisible</h3>
-<div class="outline-text-3" id="text-org71587a1">
+<div id="outline-container-org4a9bf5e" class="outline-3">
+<h3 id="org4a9bf5e">Visualizing the Invisible</h3>
+<div class="outline-text-3" id="text-org4a9bf5e">
 <p>
 Thankfully, we no longer have to guess. Modern profiling tools have turned performance analysis
 from a dark art into a visual science. Tools like <a href="https://www.brendangregg.com/flamegraphs.html">flame graphs</a>, eBPF tracers, and <a href="https://max-au.com/2022/10/04/the-power-of-erlang-tracing/">distributed tracing</a> allow us
@@ -213,9 +213,9 @@ multiple levels of abstraction.
 </p>
 </div>
 </div>
-<div id="outline-container-org34654ca" class="outline-3">
-<h3 id="org34654ca">The Golden Rule of Optimization</h3>
-<div class="outline-text-3" id="text-org34654ca">
+<div id="outline-container-org40c2aa3" class="outline-3">
+<h3 id="org40c2aa3">The Golden Rule of Optimization</h3>
+<div class="outline-text-3" id="text-org40c2aa3">
 <p>
 Before you reach for the delete key, looking up sse2 function calls,  or start rewriting in assembly,
 remember: Identify before you optimize. Effective performance analysis requires isolating the impact of

@@ -3,7 +3,7 @@
 "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
-<!-- 2026-12-29 Tue 02:57 -->
+<!-- 2026-12-29 Tue 02:58 -->
 <meta http-equiv="Content-Type" content="text/html;charset=utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Circuit breakers: when restarting does not help.</title>
@@ -58,7 +58,7 @@
 </nav>
 <div id="outline-container-ID-7E65DBC4-E84C-435C-B83D-B06EE090F223" class="outline-2">
 <h2 id="ID-7E65DBC4-E84C-435C-B83D-B06EE090F223">What if the broken thing isn't yours?</h2>
-<div class="outline-text-2" id="text-orge1959e9">
+<div class="outline-text-2" id="text-org3f265ec">
 <p>
 A shop takes credit card payments, using another company (the 'provider') to complete the transaction.
 One afternoon the provider stops answering.  Nothing in the shop has crashed and there is no bug to fix,
@@ -111,7 +111,7 @@ If you're new to Erlang, part 1 has a short guide to reading the code.
 </div>
 <div id="outline-container-ID-3E9AE696-AAE3-4CF0-A206-D90FAC060789" class="outline-2">
 <h2 id="ID-3E9AE696-AAE3-4CF0-A206-D90FAC060789">A breakable provider</h2>
-<div class="outline-text-2" id="text-org4ca8ea6">
+<div class="outline-text-2" id="text-org9ecaf9c">
 <p>
 We need a payment provider that we can trigger failure on demand.
 This example provider has three moods:
@@ -154,7 +154,7 @@ takes ten seconds, which is longer than anyone will wait.
 </div>
 <div id="outline-container-ID-7283DFBB-F4BB-4ADF-BFC0-24B8F441700D" class="outline-2">
 <h2 id="ID-7283DFBB-F4BB-4ADF-BFC0-24B8F441700D">Watching a supervisor try to help</h2>
-<div class="outline-text-2" id="text-org32229f7">
+<div class="outline-text-2" id="text-orgfadfe38">
 <p>
 Part 1's shop had a <code>gateway</code> process that did nothing.  Now it gets a job: talking to the payment
 provider.  It is a <code>gen_server</code>, OTP's ready-made process for answering requests:
@@ -207,7 +207,7 @@ init([]) -&gt;
 </div>
 <div id="outline-container-ID-EB6EFBD6-5A74-4846-8BAB-D9D741CEB885" class="outline-3">
 <h3 id="ID-EB6EFBD6-5A74-4846-8BAB-D9D741CEB885">When the provider is down</h3>
-<div class="outline-text-3" id="text-org806e481">
+<div class="outline-text-3" id="text-org8e551a5">
 <div class="org-src-container">
 <pre class="src src-erlang"><code>1&gt; {ok, _} = payments_sup:start_link().
 {ok,&lt;0.90.0&gt;}
@@ -250,7 +250,7 @@ turned it into a permanent one.
 </div>
 <div id="outline-container-ID-B21F5ECA-F847-494B-9998-8DCD1FABF352" class="outline-3">
 <h3 id="ID-B21F5ECA-F847-494B-9998-8DCD1FABF352">When the provider is slow</h3>
-<div class="outline-text-3" id="text-org9cac060">
+<div class="outline-text-3" id="text-org049626f">
 <p>
 Start the supervisor again, and this time make the provider slow:
 </p>
@@ -296,7 +296,7 @@ A supervisor fixes broken <i>state</i>, by throwing it away and starting fresh. 
 </div>
 <div id="outline-container-ID-01C0D1FF-9896-430B-A0C6-57D5C0BF2C33" class="outline-3">
 <h3 id="ID-01C0D1FF-9896-430B-A0C6-57D5C0BF2C33">The obvious fixes</h3>
-<div class="outline-text-3" id="text-org9ce044b">
+<div class="outline-text-3" id="text-org68182bb">
 <p>
 There are three things wrong with that gateway, and none of them need a circuit breaker:
 </p>
@@ -327,14 +327,14 @@ struggling to get back on its feet, is still being sent every request.
 </div>
 <div id="outline-container-ID-D5D620A1-44FD-43BC-8C1F-162F7CAF7948" class="outline-2">
 <h2 id="ID-D5D620A1-44FD-43BC-8C1F-162F7CAF7948">The circuit breaker</h2>
-<div class="outline-text-2" id="text-org4e7b936">
+<div class="outline-text-2" id="text-org40e3edb">
 <p>
 The breaker in a fuse box cuts the power when something goes wrong, and it stays off until someone
 resets it.  A software circuit breaker does the same for calls to a dependency, except that it resets
 itself.  It has two states:
 </p>
 
-<pre class="example" id="org871133c">
+<pre class="example" id="org7b6baf6">
            too many failures
 closed ------------------------&gt; open
   ^                               |
@@ -358,7 +358,7 @@ is that a supervisor gives up for good, and a breaker tries again later.
 </div>
 <div id="outline-container-ID-462346C6-162D-4B9B-ADAC-7DDADC6A547A" class="outline-3">
 <h3 id="ID-462346C6-162D-4B9B-ADAC-7DDADC6A547A">Asking for permission</h3>
-<div class="outline-text-3" id="text-org6632d72">
+<div class="outline-text-3" id="text-orgdd576c5">
 <p>
 The breaker is a process that remembers which state it is in.  It never calls the provider itself.  If it
 did, one slow call would hold up everyone else, which was the gateway's mistake.  Instead, each caller:
@@ -422,7 +422,7 @@ failure, and the caller still sees the crash.
 </div>
 <div id="outline-container-ID-F22E5596-4A05-4610-8C97-920E535C32E2" class="outline-3">
 <h3 id="ID-F22E5596-4A05-4610-8C97-920E535C32E2">Closed and open</h3>
-<div class="outline-text-3" id="text-org3a24be0">
+<div class="outline-text-3" id="text-org7a5c23e">
 <p>
 OTP has a behaviour for processes that move between states, called <code>gen_statem</code>.  We write one function
 for each state: <code>closed</code> and <code>open</code>.  Whenever something happens, OTP calls the function for the current
@@ -526,7 +526,7 @@ to finish, so old failures don't count against a freshly closed breaker.
 </div>
 <div id="outline-container-ID-C068D743-6043-461D-9569-45FA9A9A4D5B" class="outline-2">
 <h2 id="ID-C068D743-6043-461D-9569-45FA9A9A4D5B">Running it</h2>
-<div class="outline-text-2" id="text-org1d9719c">
+<div class="outline-text-2" id="text-org85a01b7">
 <p>
 Open after 5 failures in a row, and close again after 2 seconds:
 </p>
@@ -576,7 +576,7 @@ won't let anyone try until the cooldown is over.
 </div>
 <div id="outline-container-ID-65AB3E33-E88F-4150-87B2-0971BDFC01B9" class="outline-2">
 <h2 id="ID-65AB3E33-E88F-4150-87B2-0971BDFC01B9">What did the customers see?</h2>
-<div class="outline-text-2" id="text-orgc73c965">
+<div class="outline-text-2" id="text-org59dda25">
 <p>
 Back to that afternoon.  Fifty customers arrive every second for 25 seconds.  The provider turns slow
 after 5 seconds, and recovers after 15.  I ran it with each customer calling the provider directly, with a
@@ -584,7 +584,7 @@ after 5 seconds, and recovers after 15.  I ran it with each customer calling the
 </p>
 
 
-<div id="org7f8bb09" class="figure">
+<div id="org8de8e91" class="figure">
 <p><img src="./images/circuit-breaker-outage.svg" alt="Scatter chart of how long each customer waited. Without a breaker everyone waits 1000 ms for the whole outage. With a breaker there are four bursts of waiting, each about a second long, with instant answers in between." class="org-svg" />
 </p>
 <p><span class="figure-number">Figure 1: </span>50 customers a second, provider slow from 5 s to 15 s.  Each dot is one customer.</p>
@@ -659,7 +659,7 @@ a refused connection is already a quick "no".  Slow failures are the ones that h
 </div>
 <div id="outline-container-ID-BAE0D06C-43DD-4CA2-A035-C7C8FCCB3B02" class="outline-2">
 <h2 id="ID-BAE0D06C-43DD-4CA2-A035-C7C8FCCB3B02">Choosing the numbers</h2>
-<div class="outline-text-2" id="text-org960bf77">
+<div class="outline-text-2" id="text-org0df91d1">
 <p>
 There are four things to decide:
 </p>
@@ -678,7 +678,7 @@ useful with it: offer another way to pay, take the order and charge the card lat
 </div>
 <div id="outline-container-ID-645A682C-6EB2-4BA0-92FA-A848AB833E51" class="outline-2">
 <h2 id="ID-645A682C-6EB2-4BA0-92FA-A848AB833E51">The half-open state</h2>
-<div class="outline-text-2" id="text-org4644f0a">
+<div class="outline-text-2" id="text-org64e83a7">
 <p>
 Many circuit breakers have a third state, <b>half-open</b>.  When the cooldown ends, they don't let everyone back
 in.  They let one call through, to test whether the provider has recovered.  If it works, the breaker closes.
@@ -694,7 +694,7 @@ one test call, and cope if it never comes back.
 </div>
 <div id="outline-container-ID-8E7622C1-F37B-430E-9267-B4050EB2023E" class="outline-2">
 <h2 id="ID-8E7622C1-F37B-430E-9267-B4050EB2023E">Where does the breaker live?</h2>
-<div class="outline-text-2" id="text-org8a1e6a0">
+<div class="outline-text-2" id="text-orgfcc568e">
 <p>
 A breaker is a process, so it can crash too, and it needs a supervisor.  It takes the gateway's place in
 the tree:
@@ -706,7 +706,7 @@ the tree:
 </div>
 
 
-<div id="org4f56197" class="figure">
+<div id="org810188c" class="figure">
 <p><img src="./images/circuit-breaker-processes.svg" alt="Two diagrams. Before: payments_sup supervises gateway, and customers reach the provider through gateway, one at a time. After: payments_sup supervises payments (the breaker). Customers ask payments for permission, call the provider themselves, and report back." class="org-svg" />
 </p>
 <p><span class="figure-number">Figure 2: </span>The processes before and after adding the breaker.</p>
@@ -731,7 +731,7 @@ taking money.
 </div>
 <div id="outline-container-ID-163F481D-21B7-419F-B764-EFA5EDAA667B" class="outline-2">
 <h2 id="ID-163F481D-21B7-419F-B764-EFA5EDAA667B">Do you need to write your own?</h2>
-<div class="outline-text-2" id="text-orgef61280">
+<div class="outline-text-2" id="text-orgf692fdf">
 <p>
 Probably not.  Building one is a good way to understand it, but there is a library, <a href="https://github.com/jlouis/fuse">fuse</a>, which works in
 much the same way as ours.
@@ -739,7 +739,7 @@ much the same way as ours.
 </div>
 <div id="outline-container-ID-A1BE6189-F825-4231-9C7E-4B81C14C7550" class="outline-3">
 <h3 id="ID-A1BE6189-F825-4231-9C7E-4B81C14C7550">Swapping in fuse</h3>
-<div class="outline-text-3" id="text-org8f44911">
+<div class="outline-text-3" id="text-orgbb2834f">
 <p>
 <code>fuse</code> is by Jesper Louis Andersen.  Its last release, <a href="https://hex.pm/packages/fuse/2.5.0">2.5.0</a>, is from 2021, but it builds on OTP 28 and its
 tests pass.  With rebar3, it's one line in <code>rebar.config</code>:
@@ -810,7 +810,7 @@ half-open state either.
 </div>
 <div id="outline-container-ID-513493B3-156F-40B7-9C84-7D69AD461237" class="outline-3">
 <h3 id="ID-513493B3-156F-40B7-9C84-7D69AD461237">What you get, and what to watch for</h3>
-<div class="outline-text-3" id="text-orge179c6e">
+<div class="outline-text-3" id="text-orge48f795">
 <p>
 <code>fuse</code> also does things ours doesn't:
 </p>
@@ -837,7 +837,7 @@ I'd start with <code>fuse</code>, and only look elsewhere if I needed a half-ope
 </div>
 <div id="outline-container-ID-0C406E69-B6AA-44E6-A1A9-A4F4424AEAA9" class="outline-2">
 <h2 id="ID-0C406E69-B6AA-44E6-A1A9-A4F4424AEAA9">Trade offs</h2>
-<div class="outline-text-2" id="text-org3ba23cd">
+<div class="outline-text-2" id="text-orgd286585">
 <ul class="org-ul">
 <li>An open breaker refuses everyone, including customers whose payment would have worked.</li>
 <li>In a cluster, each node has its own breaker, and has to find out for itself that the provider is down.</li>
@@ -848,7 +848,7 @@ I'd start with <code>fuse</code>, and only look elsewhere if I needed a half-ope
 </div>
 <div id="outline-container-ID-4175F4BB-E43D-4E41-9ED7-FC0503C2109A" class="outline-2">
 <h2 id="ID-4175F4BB-E43D-4E41-9ED7-FC0503C2109A">Conclusion</h2>
-<div class="outline-text-2" id="text-org5a49a14">
+<div class="outline-text-2" id="text-orgfd6cd22">
 <ul class="org-ul">
 <li><b>Supervisors</b> are for broken processes.  <b>Circuit breakers</b> are for broken dependencies.</li>
 <li><b>Timeouts come first.</b>  Without one, the breaker never hears that a call has failed.</li>
@@ -865,7 +865,7 @@ backpressure: what to do when the one who can't keep up is you.
 </div>
 <div id="outline-container-ID-8ADEC513-E317-4BC2-B74E-E475C3A945C8" class="outline-2">
 <h2 id="ID-8ADEC513-E317-4BC2-B74E-E475C3A945C8">Resources:</h2>
-<div class="outline-text-2" id="text-orge5db18a">
+<div class="outline-text-2" id="text-org37d1255">
 <ul class="org-ul">
 <li><a href="erlang-supervisors-failure-domains.html">Supervisors: designing failure domains in Erlang/BEAM</a>, part 1 of this series</li>
 <li><a href="https://www.erlang.org/doc/system/statem.html">OTP Design Principles: gen_statem Behaviour</a></li>
