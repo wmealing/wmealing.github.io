@@ -9,6 +9,18 @@
 
 * Recent Blog Posts
 
+* [[./erlang-backpressure.html][Backpressure: When the One Who Can't Keep Up Is You - Dec 2026]]
+:PROPERTIES:
+:CUSTOM_ID: post-6e1f84c2
+:END:
+
+What if nothing is broken, and you just have too many customers? I ran a pretend sale where orders
+arrived twice as fast as the shop could pack them. You'd expect about half of the 1,000 customers to
+get their parcel. Only 89 did. The packer was busy the whole time, mostly packing orders for people
+who had already given up and left. Then I put someone on the door to turn people away when it was
+full, and the same packer, at the same speed, served 485. I build the door in about 40 lines of
+Erlang, and work out how many people it should let in.
+
 * [[./erlang-circuit-breakers.html][Circuit Breakers: When Restarting Does Not Help - Dec 2026]]
 :PROPERTIES:
 :CUSTOM_ID: post-d3bee130
