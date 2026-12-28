@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="380" viewBox="0 0 720 380" role="img" aria-label="Supervision tree. shop_sup supervises payments_sup and invoice_sup. payments_sup supervises gateway and receipts. invoice_sup supervises invoices 1 to 30. Each lower supervisor and its children form one failure domain.">
+<rect width="720" height="380" fill="#F4F1EB"/>
+<rect x="24" y="112" width="324" height="234" fill="#EAE4DA" stroke="#9A3D1F" stroke-width="1.5" stroke-dasharray="6 4"/>
+<rect x="372" y="112" width="324" height="234" fill="#EAE4DA" stroke="#9A3D1F" stroke-width="1.5" stroke-dasharray="6 4"/>
+<line x1="360" y1="72" x2="186" y2="136" stroke="#2A211C" stroke-width="1.5"/>
+<line x1="360" y1="72" x2="534" y2="136" stroke="#2A211C" stroke-width="1.5"/>
+<rect x="292" y="24" width="136" height="48" fill="#FFFFFF" stroke="#2A211C" stroke-width="1.5"/>
+<text x="360" y="45" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="14" font-weight="700" fill="#2A211C">shop_sup</text>
+<text x="360" y="62" text-anchor="middle" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif" font-size="11" font-weight="400" fill="#6B5B50">supervisor</text>
+<line x1="186" y1="184" x2="110" y2="246" stroke="#2A211C" stroke-width="1.5"/>
+<line x1="186" y1="184" x2="262" y2="246" stroke="#2A211C" stroke-width="1.5"/>
+<line x1="534" y1="184" x2="426" y2="246" stroke="#2A211C" stroke-width="1.5"/>
+<line x1="534" y1="184" x2="498" y2="246" stroke="#2A211C" stroke-width="1.5"/>
+<line x1="534" y1="184" x2="642" y2="246" stroke="#2A211C" stroke-width="1.5"/>
+<rect x="118" y="136" width="136" height="48" fill="#FFFFFF" stroke="#2A211C" stroke-width="1.5"/>
+<text x="186" y="157" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="14" font-weight="700" fill="#2A211C">payments_sup</text>
+<text x="186" y="174" text-anchor="middle" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif" font-size="11" font-weight="400" fill="#6B5B50">supervisor</text>
+<rect x="466" y="136" width="136" height="48" fill="#FFFFFF" stroke="#2A211C" stroke-width="1.5"/>
+<text x="534" y="157" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="14" font-weight="700" fill="#2A211C">invoice_sup</text>
+<text x="534" y="174" text-anchor="middle" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif" font-size="11" font-weight="400" fill="#6B5B50">supervisor</text>
+<rect x="52.0" y="246" width="116" height="42" rx="14" fill="#FFFFFF" stroke="#2A211C" stroke-width="1.2"/>
+<text x="110" y="272" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="13" font-weight="700" fill="#2A211C">gateway</text>
+<rect x="204.0" y="246" width="116" height="42" rx="14" fill="#FFFFFF" stroke="#2A211C" stroke-width="1.2"/>
+<text x="262" y="272" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="13" font-weight="700" fill="#2A211C">receipts</text>
+<rect x="398.0" y="246" width="56" height="42" rx="14" fill="#FFFFFF" stroke="#2A211C" stroke-width="1.2"/>
+<text x="426" y="272" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="13" font-weight="700" fill="#2A211C">#1</text>
+<rect x="470.0" y="246" width="56" height="42" rx="14" fill="#FFFFFF" stroke="#2A211C" stroke-width="1.2"/>
+<text x="498" y="272" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="13" font-weight="700" fill="#2A211C">#2</text>
+<text x="570" y="270" text-anchor="middle" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif" font-size="16" font-weight="700" fill="#2A211C">. . .</text>
+<rect x="614.0" y="246" width="56" height="42" rx="14" fill="#FFFFFF" stroke="#2A211C" stroke-width="1.2"/>
+<text x="642" y="272" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="13" font-weight="700" fill="#2A211C">#30</text>
+<text x="186" y="326" text-anchor="middle" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" font-weight="700" fill="#9A3D1F">fails together</text>
+<text x="534" y="326" text-anchor="middle" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" font-weight="700" fill="#9A3D1F">fails together</text>
+<text x="534" y="306" text-anchor="middle" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif" font-size="11" font-weight="400" fill="#6B5B50">one process for each invoice</text>
+</svg>

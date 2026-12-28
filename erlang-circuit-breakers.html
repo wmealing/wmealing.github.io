@@ -1,0 +1,878 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+"http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
+<head>
+<!-- 2026-12-29 Tue 02:41 -->
+<meta http-equiv="Content-Type" content="text/html;charset=utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Circuit breakers: when restarting does not help.</title>
+<meta name="generator" content="Org Mode" />
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+<meta http-equiv="Content-Security-Policy" content="style-src-elem 'self' https://wmealing.bluegum.systems;">
+<link rel="stylesheet" href="index.css">
+<meta name="author" content="Wade Mealing" />
+<meta name="description" content="Building a circuit breaker in Erlang with gen_statem, and measuring what customers see when a payment provider stops answering." />
+</head>
+<body>
+<div id="content" class="content">
+<h1 class="title">Circuit breakers: when restarting does not help.</h1>
+<nav class="navbar-custom">
+    <div class="navbar-container">
+        <div class="navbar-brand">
+            <a href="index.html">Wade Mealing</a>
+        </div>
+
+        <div class="navbar-grid">
+            <div class="navbar-section">
+                <a href="systems.html"><span class="navbar-heading">Systems</span></a>
+                <div class="navbar-tags">
+                    <a href="systems-erlang.html"><span class="navbar-tag">Erlang/OTP</span></a>
+                    <a href="systems-clojure.html"><span class="navbar-tag">Clojure</span></a>
+                    <a href="systems-lfe.html"><span class="navbar-tag">Lisp Flavored Erlang</span></a>
+                    <a href="systems-cellium.html"><span class="navbar-tag">Cellium (TUI Framework)</span></a>
+                </div>
+            </div>
+
+            <div class="navbar-section">
+                <a href="security.html"><span class="navbar-heading">Security</span></a>
+                <div class="navbar-tags">
+                    <a href="security-kernel.html"><span class="navbar-tag">Linux Kernel Analysis</span></a>
+                    <a href="security-ebpf.html"><span class="navbar-tag">eBPF</span></a>
+                    <a href="security-malware.html"><span class="navbar-tag">Malware Reversing</span></a>
+                    <a href="security-rust.html"><span class="navbar-tag">Rust</span></a>
+                </div>
+            </div>
+
+            <div class="navbar-section">
+                <a href="personal.html"><span class="navbar-heading">Personal</span></a>
+            </div>
+        </div>
+
+        <div class="navbar-utility">
+            <a href="rss.xml" class="rss-link">RSS</a>
+        </div>
+    </div>
+</nav>
+<div id="outline-container-ID-7E65DBC4-E84C-435C-B83D-B06EE090F223" class="outline-2">
+<h2 id="ID-7E65DBC4-E84C-435C-B83D-B06EE090F223">What if the broken thing isn't yours?</h2>
+<div class="outline-text-2" id="text-orgd27cbf5">
+<p>
+A shop takes credit card payments, using another company (the 'provider') to complete the transaction.
+One afternoon the provider stops answering.  Nothing in the shop has crashed and there is no bug to fix,
+but every customer at the checkout waits for the error timeout, and is then told no.
+</p>
+
+<p>
+It sounds like the provider's problem, but it quickly becomes yours:
+</p>
+
+<ul class="org-ul">
+<li><b>The waiting piles up.</b>  With fifty customers a second and a 30 second timeout, 1,500 people are soon
+stuck waiting at once.  Each one ties up something you only have so many of, like memory or a connection.
+Run out, and even the people who are only browsing can't get in.  One broken supplier has closed the
+whole shop.</li>
+<li><b>You make it harder for the provider to recover.</b>  It may be struggling with too much work already, and
+you are still sending it every request.</li>
+<li><b>You waste the chance to do something better.</b>  A customer who is told "no" straight away can be offered
+another way to pay, or have their order taken and the card charged later.  A customer watching a spinner
+just leaves.</li>
+</ul>
+
+<p>
+All three come from asking a question when you already know the answer.  The <b>circuit breaker pattern</b> is a
+way to stop.  It notices that calls keep failing, refuses to make any more for a while, and then tries
+again.
+</p>
+
+<p>
+This page has a demo which simulates that afternoon: fifty customers a second, a 1 second timeout, and a
+ten second outage.  All 500 customers who arrived during it waited the full second.  Then I added about 40
+lines of Erlang and ran it again.  This time 200 of them waited.  The other 300 got an answer in well under
+a millisecond.
+</p>
+
+<p>
+It was still "no".  The payment provider was still broken, and nothing on our side could change that.  But
+most people weren't kept waiting for it, and the provider got some room to recover.
+</p>
+
+<p>
+In <a href="erlang-supervisors-failure-domains.html">part 1</a>, supervisors dealt with broken processes by restarting them.  This post is about what to do
+when a restart can't help, because the broken thing isn't yours.
+</p>
+
+<p>
+If you're new to Erlang, part 1 has a short guide to reading the code.
+</p>
+</div>
+</div>
+<div id="outline-container-ID-3E9AE696-AAE3-4CF0-A206-D90FAC060789" class="outline-2">
+<h2 id="ID-3E9AE696-AAE3-4CF0-A206-D90FAC060789">A breakable provider</h2>
+<div class="outline-text-2" id="text-org8f5a8b3">
+<p>
+We need a payment provider that we can trigger failure on demand.
+This example provider has three moods:
+</p>
+
+<div class="org-src-container">
+<pre class="src src-erlang"><code>-module(provider).
+-export([set/1, charge/2]).
+
+%% Choose how the provider behaves: ok, slow or down.
+set(Mode) -&gt; persistent_term:put(provider_mode, Mode).
+
+%% Charge a card, waiting at most Timeout milliseconds for an answer.
+charge(_Amount, Timeout) -&gt;
+    case persistent_term:get(provider_mode, ok) of
+        ok   -&gt; answer_after(20, Timeout);
+        slow -&gt; answer_after(10000, Timeout);
+        down -&gt; {error, econnrefused}
+    end.
+
+answer_after(Delay, Timeout) when Delay =&lt; Timeout -&gt;
+    timer:sleep(Delay),
+    {ok, paid};
+
+answer_after(_Delay, Timeout) -&gt;
+    timer:sleep(Timeout),
+    {error, timeout}.
+</code></pre>
+</div>
+
+<p>
+When all is well it answers in 20 ms.  When it is <code>down</code> it refuses straight away.  When it is <code>slow</code> it
+takes ten seconds, which is longer than anyone will wait.
+</p>
+
+<p>
+<code>Timeout</code> is the longest the caller will wait.  It can also be <code>infinity</code>, meaning "wait forever".
+</p>
+</div>
+</div>
+<div id="outline-container-ID-7283DFBB-F4BB-4ADF-BFC0-24B8F441700D" class="outline-2">
+<h2 id="ID-7283DFBB-F4BB-4ADF-BFC0-24B8F441700D">Watching a supervisor try to help</h2>
+<div class="outline-text-2" id="text-org408eb15">
+<p>
+Part 1's shop had a <code>gateway</code> process that did nothing.  Now it gets a job: talking to the payment
+provider.  It is a <code>gen_server</code>, OTP's ready-made process for answering requests:
+</p>
+
+<div class="org-src-container">
+<pre class="src src-erlang"><code>-module(gateway).
+-behaviour(gen_server).
+-export([start_link/0, charge/1, init/1, handle_call/3, handle_cast/2]).
+
+start_link() -&gt; gen_server:start_link({local, gateway}, ?MODULE, [], []).
+
+%% Runs in the caller: send a request, and wait up to 5 seconds for a reply.
+charge(Amount) -&gt; gen_server:call(gateway, {charge, Amount}).
+
+init([]) -&gt; {ok, no_state}.
+
+%% Runs in the gateway process, one request at a time.
+handle_call({charge, Amount}, _From, State) -&gt;
+    {ok, Receipt} = provider:charge(Amount, infinity),
+    {reply, {ok, Receipt}, State}.
+
+handle_cast(_Message, State) -&gt; {noreply, State}.
+</code></pre>
+</div>
+
+<p>
+<code>gen_server:call</code> sends the gateway a message and waits for the reply.  If none arrives within 5 seconds,
+the caller crashes.
+</p>
+
+<p>
+The gateway only expects <code>{ok, Receipt}</code>.  Any other answer crashes it, in the "let it crash" style, and
+a supervisor restarts it.  The supervisor allows 1 restart in 5 seconds:
+</p>
+
+<div class="org-src-container">
+<pre class="src src-erlang"><code>-module(payments_sup).
+-behaviour(supervisor).
+-export([start_link/0, init/1]).
+
+start_link() -&gt; supervisor:start_link({local, payments_sup}, ?MODULE, []).
+
+init([]) -&gt;
+    Flags = #{strategy =&gt; one_for_one, intensity =&gt; 1, period =&gt; 5},
+    Children = [#{id =&gt; gateway, start =&gt; {gateway, start_link, []}}],
+    {ok, {Flags, Children}}.
+</code></pre>
+</div>
+</div>
+<div id="outline-container-ID-EB6EFBD6-5A74-4846-8BAB-D9D741CEB885" class="outline-3">
+<h3 id="ID-EB6EFBD6-5A74-4846-8BAB-D9D741CEB885">When the provider is down</h3>
+<div class="outline-text-3" id="text-orgd743be6">
+<div class="org-src-container">
+<pre class="src src-erlang"><code>1&gt; {ok, _} = payments_sup:start_link().
+{ok,&lt;0.90.0&gt;}
+2&gt; gateway:charge(100).
+{ok,paid}
+3&gt; provider:set(down).
+ok
+4&gt; catch gateway:charge(100).
+{'EXIT',{{{badmatch,{error,econnrefused}}, ...
+5&gt; catch gateway:charge(100).
+{'EXIT',{{{badmatch,{error,econnrefused}}, ...
+** exception exit: shutdown
+</code></pre>
+</div>
+
+<p>
+Two customers were enough.  The first crashed the gateway, and the supervisor restarted it.  The new
+gateway was in perfect health, and had exactly the same broken provider.  The second customer crashed
+that one too.  That was one restart too many, so the supervisor gave up.
+</p>
+
+<p>
+Now the provider comes back:
+</p>
+
+<div class="org-src-container">
+<pre class="src src-erlang"><code>6&gt; provider:set(ok).
+ok
+7&gt; catch gateway:charge(100).
+{'EXIT',{noproc,{gen_server,call,[gateway,{charge,100}]}}}
+</code></pre>
+</div>
+
+<p>
+<code>noproc</code> means there is no such process.  The provider is fine again, but we still can't take payments,
+because the gateway is gone and nobody is left to restart it.  The provider had a bad moment, and our shop
+turned it into a permanent one.
+</p>
+</div>
+</div>
+<div id="outline-container-ID-B21F5ECA-F847-494B-9998-8DCD1FABF352" class="outline-3">
+<h3 id="ID-B21F5ECA-F847-494B-9998-8DCD1FABF352">When the provider is slow</h3>
+<div class="outline-text-3" id="text-org4222814">
+<p>
+Start the supervisor again, and this time make the provider slow:
+</p>
+
+<div class="org-src-container">
+<pre class="src src-erlang"><code>8&gt; {ok, _} = payments_sup:start_link(), Gateway = whereis(gateway).
+&lt;0.102.0&gt;
+9&gt; provider:set(slow).
+ok
+10&gt; catch gateway:charge(100).
+{'EXIT',{timeout,{gen_server,call,[gateway,{charge,100}]}}}
+11&gt; whereis(gateway) =:= Gateway.
+true
+</code></pre>
+</div>
+
+<p>
+The customer gave up after 5 seconds, but the gateway never crashed.  It is still waiting for the
+provider.  As far as the supervisor can tell, everything is fine.
+</p>
+
+<p>
+It gets worse.  The gateway handles one request at a time, so nobody else can be served until that first
+request finishes.  Fix the provider, and send in the next customer:
+</p>
+
+<div class="org-src-container">
+<pre class="src src-erlang"><code>12&gt; provider:set(ok), timer:tc(fun() -&gt; catch gateway:charge(100) end, millisecond).
+{4291,{ok,paid}}
+</code></pre>
+</div>
+
+<p>
+A 20 ms job took 4.3 seconds.  Almost all of that was spent queueing behind a customer who had already
+left.
+</p>
+
+<p>
+A supervisor fixes broken <i>state</i>, by throwing it away and starting fresh.  It can't fix a broken
+<i>dependency</i>, and it won't even notice a slow one.
+</p>
+</div>
+</div>
+<div id="outline-container-ID-01C0D1FF-9896-430B-A0C6-57D5C0BF2C33" class="outline-3">
+<h3 id="ID-01C0D1FF-9896-430B-A0C6-57D5C0BF2C33">The obvious fixes</h3>
+<div class="outline-text-3" id="text-org9eb6d82">
+<p>
+There are three things wrong with that gateway, and none of them need a circuit breaker:
+</p>
+
+<ul class="org-ul">
+<li>It crashes on a failure we should <i>expect</i>.  As in part 1, it should return <code>{error, Reason}</code> instead.</li>
+<li>It waits for the provider forever.  Every call that leaves your system needs a timeout.</li>
+<li>It makes everyone queue behind one process.  It has nothing to remember, so it doesn't need to be a
+process at all.  Each customer's own process can call the provider.</li>
+</ul>
+
+<p>
+Fix all three, and the whole gateway shrinks to one call, made by the customer's own process:
+</p>
+
+<div class="org-src-container">
+<pre class="src src-erlang"><code>provider:charge(100, 1000).
+</code></pre>
+</div>
+
+<p>
+Nothing crashes, and nobody waits longer than a second.  But during an outage <i>everybody</i> waits that
+second, to learn what the customer before them already found out.  And the provider, which may be
+struggling to get back on its feet, is still being sent every request.
+</p>
+</div>
+</div>
+</div>
+<div id="outline-container-ID-D5D620A1-44FD-43BC-8C1F-162F7CAF7948" class="outline-2">
+<h2 id="ID-D5D620A1-44FD-43BC-8C1F-162F7CAF7948">The circuit breaker</h2>
+<div class="outline-text-2" id="text-orgcebe636">
+<p>
+The breaker in a fuse box cuts the power when something goes wrong, and it stays off until someone
+resets it.  A software circuit breaker does the same for calls to a dependency, except that it resets
+itself.  It has two states:
+</p>
+
+<pre class="example" id="org0d42b9f">
+           too many failures
+closed ------------------------&gt; open
+  ^                               |
+  |        cooldown is over       |
+  +-------------------------------+
+</pre>
+
+<dl class="org-dl">
+<dt><b>Closed</b></dt><dd>all is well.  Calls go through, and failures are counted.</dd>
+<dt><b>Open</b></dt><dd>calls are refused at once, without contacting the provider.</dd>
+</dl>
+
+<p>
+The names come from electrical circuits, so they can feel backwards: <i>closed</i> is the good one.
+</p>
+
+<p>
+It is a close relative of part 1's restart budget.  Both give up after too many failures.  The difference
+is that a supervisor gives up for good, and a breaker tries again later.
+</p>
+</div>
+<div id="outline-container-ID-462346C6-162D-4B9B-ADAC-7DDADC6A547A" class="outline-3">
+<h3 id="ID-462346C6-162D-4B9B-ADAC-7DDADC6A547A">Asking for permission</h3>
+<div class="outline-text-3" id="text-org6662e8c">
+<p>
+The breaker is a process that remembers which state it is in.  It never calls the provider itself.  If it
+did, one slow call would hold up everyone else, which was the gateway's mistake.  Instead, each caller:
+</p>
+
+<ol class="org-ol">
+<li>asks the breaker for permission,</li>
+<li>calls the provider, if the answer was yes,</li>
+<li>tells the breaker how it went.</li>
+</ol>
+
+<p>
+This is the first half of the module.  The <code>closed</code> and <code>open</code> functions it exports are in the next section:
+</p>
+
+<div class="org-src-container">
+<pre class="src src-erlang"><code>-module(breaker).
+-behaviour(gen_statem).
+-export([start_link/3, call/2, state/1]).
+-export([init/1, callback_mode/0, closed/3, open/3]).
+
+%% Open after MaxFailures failures in a row, and close again after
+%% Cooldown milliseconds.
+start_link(Name, MaxFailures, Cooldown) -&gt;
+    gen_statem:start_link({local, Name}, ?MODULE, {MaxFailures, Cooldown}, []).
+
+%% Run Fun, unless the breaker is open. Fun returns {ok, _} or {error, _}.
+call(Name, Fun) -&gt;
+    case gen_statem:call(Name, ask) of
+        closed -&gt; run(Name, Fun);
+        open -&gt; {error, open}
+    end.
+
+run(Name, Fun) -&gt;
+    try Fun() of
+        {ok, _} = Result -&gt; report(Name, ok), Result;
+        {error, _} = Result -&gt; report(Name, failed), Result
+    catch
+        Class:Reason:Stack -&gt;
+            report(Name, failed),
+            erlang:raise(Class, Reason, Stack)
+    end.
+
+report(Name, Outcome) -&gt; gen_statem:cast(Name, Outcome).
+
+%% The name of the current state, for looking at from the shell.
+state(Name) -&gt; element(1, sys:get_state(Name)).
+</code></pre>
+</div>
+
+<p>
+<code>gen_statem:call</code> waits for an answer.  <code>gen_statem:cast</code> sends a message and carries on, because nobody
+needs a reply to a report.
+</p>
+
+<p>
+The function we pass in has to return <code>{ok, _}</code> or <code>{error, _}</code>.  If it crashes, that is reported as a
+failure, and the caller still sees the crash.
+</p>
+</div>
+</div>
+<div id="outline-container-ID-F22E5596-4A05-4610-8C97-920E535C32E2" class="outline-3">
+<h3 id="ID-F22E5596-4A05-4610-8C97-920E535C32E2">Closed and open</h3>
+<div class="outline-text-3" id="text-org48b6628">
+<p>
+OTP has a behaviour for processes that move between states, called <code>gen_statem</code>.  We write one function
+for each state: <code>closed</code> and <code>open</code>.  Whenever something happens, OTP calls the function for the current
+state with three arguments: what kind of event it was, the event itself, and our data.
+</p>
+
+<p>
+The function's return value says what to do next:
+</p>
+
+<table border="2" cellspacing="0" cellpadding="6" rules="groups" frame="hsides">
+
+
+<colgroup>
+<col  class="org-left" />
+
+<col  class="org-left" />
+</colgroup>
+<thead>
+<tr>
+<th scope="col" class="org-left">Return value</th>
+<th scope="col" class="org-left">Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="org-left"><code>keep_state_and_data</code></td>
+<td class="org-left">Change nothing.</td>
+</tr>
+
+<tr>
+<td class="org-left"><code>{keep_state, Data}</code></td>
+<td class="org-left">Stay in this state, with new data.</td>
+</tr>
+
+<tr>
+<td class="org-left"><code>{next_state, State, Data}</code></td>
+<td class="org-left">Move to another state.</td>
+</tr>
+
+<tr>
+<td class="org-left">any of these, with <code>{reply, From, X}</code> added</td>
+<td class="org-left">The same, and answer the caller with <code>X</code>.</td>
+</tr>
+
+<tr>
+<td class="org-left">or with <code>{state_timeout, Time, X}</code> added</td>
+<td class="org-left">The same, and start a timer.</td>
+</tr>
+</tbody>
+</table>
+
+<p>
+Our data is a map.  <code>:=</code> reads or updates a key that is already in it.
+</p>
+
+<p>
+Here is the second half of the module:
+</p>
+
+<div class="org-src-container">
+<pre class="src src-erlang"><code>callback_mode() -&gt; state_functions.
+
+init({MaxFailures, Cooldown}) -&gt;
+    {ok, closed, #{max =&gt; MaxFailures, cooldown =&gt; Cooldown, failures =&gt; 0}}.
+
+%% Closed: everyone may go, and we count failures in a row.
+closed({call, From}, ask, _Data) -&gt;
+    {keep_state_and_data, {reply, From, closed}};
+closed(cast, ok, Data) -&gt;
+    {keep_state, Data#{failures := 0}};
+closed(cast, failed, #{failures := N, max := Max, cooldown := Cooldown} = Data) -&gt;
+    case N + 1 &gt;= Max of
+        true -&gt; {next_state, open, Data#{failures := 0},
+                 {state_timeout, Cooldown, cooled_down}};
+        false -&gt; {keep_state, Data#{failures := N + 1}}
+    end.
+
+%% Open: nobody may go, until the cooldown ends.
+open({call, From}, ask, _Data) -&gt;
+    {keep_state_and_data, {reply, From, open}};
+open(cast, _Outcome, _Data) -&gt;
+    keep_state_and_data;
+open(state_timeout, cooled_down, Data) -&gt;
+    {next_state, closed, Data}.
+</code></pre>
+</div>
+
+<p>
+A success sets the count back to zero, so it takes <code>MaxFailures</code> in a row to open the breaker.  Opening it
+starts a timer, and when the timer fires, the breaker closes again.
+</p>
+
+<p>
+Some calls will still be on their way when the breaker opens.  Their reports arrive while it is open, and
+are ignored.  That's why the cooldown should be longer than the timeout on the calls: it gives them all time
+to finish, so old failures don't count against a freshly closed breaker.
+</p>
+</div>
+</div>
+</div>
+<div id="outline-container-ID-C068D743-6043-461D-9569-45FA9A9A4D5B" class="outline-2">
+<h2 id="ID-C068D743-6043-461D-9569-45FA9A9A4D5B">Running it</h2>
+<div class="outline-text-2" id="text-orgcd5695c">
+<p>
+Open after 5 failures in a row, and close again after 2 seconds:
+</p>
+
+<div class="org-src-container">
+<pre class="src src-erlang"><code>1&gt; {ok, _} = breaker:start_link(payments, 5, 2000).
+2&gt; Charge = fun(Amount) -&gt;
+       breaker:call(payments, fun() -&gt; provider:charge(Amount, 1000) end)
+   end.
+3&gt; Charge(100).
+{ok,paid}
+4&gt; provider:set(slow).
+ok
+5&gt; timer:tc(fun() -&gt; [Charge(100) || _ &lt;- lists:seq(1, 5)] end, millisecond).
+{5004,[{error,timeout},{error,timeout},{error,timeout},
+       {error,timeout},{error,timeout}]}
+6&gt; breaker:state(payments).
+open
+7&gt; timer:tc(Charge, [100]).
+{17,{error,open}}
+</code></pre>
+</div>
+
+<p>
+Five customers waited a second each.  The sixth got an answer in 17 <b>microseconds</b>.
+</p>
+
+<p>
+Now fix the provider:
+</p>
+
+<div class="org-src-container">
+<pre class="src src-erlang"><code>8&gt; provider:set(ok), Charge(100).
+{error,open}
+9&gt; breaker:state(payments).    % a couple of seconds later
+closed
+10&gt; Charge(100).
+{ok,paid}
+</code></pre>
+</div>
+
+<p>
+The first call after the fix was still refused, because the breaker didn't know about it yet.  It
+won't let anyone try until the cooldown is over.
+</p>
+</div>
+</div>
+<div id="outline-container-ID-65AB3E33-E88F-4150-87B2-0971BDFC01B9" class="outline-2">
+<h2 id="ID-65AB3E33-E88F-4150-87B2-0971BDFC01B9">What did the customers see?</h2>
+<div class="outline-text-2" id="text-org113c6b0">
+<p>
+Back to that afternoon.  Fifty customers arrive every second for 25 seconds.  The provider turns slow
+after 5 seconds, and recovers after 15.  I ran it with each customer calling the provider directly, with a
+1 second timeout, and then again through the breaker, on OTP 28 and an Apple M2:
+</p>
+
+
+<div id="orgbadbdf5" class="figure">
+<p><img src="./images/circuit-breaker-outage.svg" alt="Scatter chart of how long each customer waited. Without a breaker everyone waits 1000 ms for the whole outage. With a breaker there are four bursts of waiting, each about a second long, with instant answers in between." class="org-svg" />
+</p>
+<p><span class="figure-number">Figure 1: </span>50 customers a second, provider slow from 5 s to 15 s.  Each dot is one customer.</p>
+</div>
+
+<table border="2" cellspacing="0" cellpadding="6" rules="groups" frame="hsides">
+
+
+<colgroup>
+<col  class="org-left" />
+
+<col  class="org-right" />
+
+<col  class="org-right" />
+</colgroup>
+<thead>
+<tr>
+<th scope="col" class="org-left">&nbsp;</th>
+<th scope="col" class="org-right">Direct</th>
+<th scope="col" class="org-right">With the breaker</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="org-left">Customers during the outage</td>
+<td class="org-right">500</td>
+<td class="org-right">500</td>
+</tr>
+
+<tr>
+<td class="org-left">Calls that reached the provider</td>
+<td class="org-right">500</td>
+<td class="org-right">200</td>
+</tr>
+
+<tr>
+<td class="org-left">Median wait</td>
+<td class="org-right">1001 ms</td>
+<td class="org-right">0.05 ms</td>
+</tr>
+</tbody>
+</table>
+
+<p>
+Three things stand out.
+</p>
+
+<p>
+<b>The breaker isn't instant.</b>  It opens after five failures, and with a 1 second timeout even the first one
+takes a second to arrive.  By the time it opened, 55 customers had already made their call.  The same thing
+happened each time it closed and tried again, which is why the chart shows bursts.  A shorter timeout means
+a faster breaker, and a longer cooldown means fewer bursts.
+</p>
+
+<p>
+<b>The provider got a rest.</b>  It was sent 200 requests instead of 500.  If it had been slow because it was
+overloaded, that might have been what let it recover.
+</p>
+
+<p>
+<b>The breaker can make an outage longer.</b>  In this run, the provider happened to recover while the breaker
+was closed, so nobody was turned away unnecessarily.  When I ran it again with the provider recovering just
+after the breaker had opened, 92 customers who could have paid were refused before it closed.  That is the
+price of not asking.
+</p>
+
+<p>
+If the provider had been <code>down</code> instead of <code>slow</code>, customers would hardly have noticed the breaker, because
+a refused connection is already a quick "no".  Slow failures are the ones that hurt.
+</p>
+</div>
+</div>
+<div id="outline-container-ID-BAE0D06C-43DD-4CA2-A035-C7C8FCCB3B02" class="outline-2">
+<h2 id="ID-BAE0D06C-43DD-4CA2-A035-C7C8FCCB3B02">Choosing the numbers</h2>
+<div class="outline-text-2" id="text-orgf0c8ff7">
+<p>
+There are four things to decide:
+</p>
+
+<dl class="org-dl">
+<dt><b>What counts as a failure?</b></dt><dd>Timeouts and refused connections.  "Card declined" doesn't count, because
+the provider is working perfectly and the answer is no.  Return it as <code>{ok, declined}</code>, or five
+customers with empty accounts will shut your shop.</dd>
+<dt><b>How many failures?</b></dt><dd>Too few, and a brief blip opens the breaker.  Too many, and more customers wait.</dd>
+<dt><b>How long to stay open?</b></dt><dd>Too short, and you keep poking a provider that is still broken.  Too long, and
+you are slow to notice that it has recovered.  Keep it longer than the timeout on your calls.</dd>
+<dt><b>What do you tell the customer?</b></dt><dd><code>{error, open}</code> arrives quickly, so there is time to do something
+useful with it: offer another way to pay, take the order and charge the card later, or just apologise.</dd>
+</dl>
+</div>
+</div>
+<div id="outline-container-ID-645A682C-6EB2-4BA0-92FA-A848AB833E51" class="outline-2">
+<h2 id="ID-645A682C-6EB2-4BA0-92FA-A848AB833E51">The half-open state</h2>
+<div class="outline-text-2" id="text-org758e15a">
+<p>
+Many circuit breakers have a third state, <b>half-open</b>.  When the cooldown ends, they don't let everyone back
+in.  They let one call through, to test whether the provider has recovered.  If it works, the breaker closes.
+If it fails, the breaker opens again, and only one customer had to wait instead of 55.
+</p>
+
+<p>
+It's worth having if you get a lot of traffic, or your provider struggles to get back up while everyone is
+calling it.  I left it out because it makes the code harder to follow: the breaker has to keep track of that
+one test call, and cope if it never comes back.
+</p>
+</div>
+</div>
+<div id="outline-container-ID-8E7622C1-F37B-430E-9267-B4050EB2023E" class="outline-2">
+<h2 id="ID-8E7622C1-F37B-430E-9267-B4050EB2023E">Where does the breaker live?</h2>
+<div class="outline-text-2" id="text-org67e77ad">
+<p>
+A breaker is a process, so it can crash too, and it needs a supervisor.  It takes the gateway's place in
+the tree:
+</p>
+
+<div class="org-src-container">
+<pre class="src src-erlang"><code>Children = [#{id =&gt; breaker, start =&gt; {breaker, start_link, [payments, 5, 2000]}}],
+</code></pre>
+</div>
+
+
+<div id="org30951d1" class="figure">
+<p><img src="./images/circuit-breaker-processes.svg" alt="Two diagrams. Before: payments_sup supervises gateway, and customers reach the provider through gateway, one at a time. After: payments_sup supervises payments (the breaker). Customers ask payments for permission, call the provider themselves, and report back." class="org-svg" />
+</p>
+<p><span class="figure-number">Figure 2: </span>The processes before and after adding the breaker.</p>
+</div>
+
+<p>
+Some of these processes have a <b>registered name</b>.  A name can be used in place of a pid, and it still works
+after a restart, when the pid has changed.  That's how customers find the breaker: <code>payments</code> is the name
+we gave <code>breaker:start_link</code>.  The customers don't need names, because nobody has to look them up.
+</p>
+
+<p>
+If the breaker is restarted it starts out closed.  That's safe: if the provider is still broken, five more
+failures will open it again.
+</p>
+
+<p>
+Use one breaker for each dependency.  If payments and email share one, a broken mail server stops you
+taking money.
+</p>
+</div>
+</div>
+<div id="outline-container-ID-163F481D-21B7-419F-B764-EFA5EDAA667B" class="outline-2">
+<h2 id="ID-163F481D-21B7-419F-B764-EFA5EDAA667B">Do you need to write your own?</h2>
+<div class="outline-text-2" id="text-org60d11a6">
+<p>
+Probably not.  Building one is a good way to understand it, but there is a library, <a href="https://github.com/jlouis/fuse">fuse</a>, which works in
+much the same way as ours.
+</p>
+</div>
+<div id="outline-container-ID-A1BE6189-F825-4231-9C7E-4B81C14C7550" class="outline-3">
+<h3 id="ID-A1BE6189-F825-4231-9C7E-4B81C14C7550">Swapping in fuse</h3>
+<div class="outline-text-3" id="text-org897ca17">
+<p>
+<code>fuse</code> is by Jesper Louis Andersen.  Its last release, <a href="https://hex.pm/packages/fuse/2.5.0">2.5.0</a>, is from 2021, but it builds on OTP 28 and its
+tests pass.  With rebar3, it's one line in <code>rebar.config</code>:
+</p>
+
+<div class="org-src-container">
+<pre class="src src-erlang"><code>{deps, [{fuse, "2.5.0"}]}.
+</code></pre>
+</div>
+
+<p>
+It borrows its words from a real fuse.  Each failure <i>melts</i> the fuse a little.  When it has melted too
+much it is <i>blown</i>, and calls are refused until it resets.
+</p>
+
+<p>
+This module does the same job as our breaker:
+</p>
+
+<div class="org-src-container">
+<pre class="src src-erlang"><code>-module(shop).
+-export([install/0, charge/1]).
+
+install() -&gt;
+    fuse:install(payments, {{standard, 4, 10000}, {reset, 2000}}).
+
+charge(Amount) -&gt;
+    case fuse:run(payments, fun() -&gt; ask_provider(Amount) end, sync) of
+        {ok, Answer} -&gt; Answer;
+        blown -&gt; {error, open}
+    end.
+
+ask_provider(Amount) -&gt;
+    case provider:charge(Amount, 1000) of
+        {ok, _} = Paid -&gt; {ok, Paid};
+        {error, _} = Failed -&gt; {melt, Failed}
+    end.
+</code></pre>
+</div>
+
+<p>
+The settings allow 4 melts in 10 seconds, so the 5th blows the fuse, and it resets after 2 seconds.
+</p>
+
+<div class="org-src-container">
+<pre class="src src-erlang"><code>1&gt; application:ensure_all_started(fuse).
+{ok,[sasl,fuse]}
+2&gt; shop:install().
+ok
+3&gt; shop:charge(100).
+{ok,paid}
+4&gt; provider:set(slow).
+ok
+5&gt; [shop:charge(100) || _ &lt;- lists:seq(1, 5)].
+[{error,timeout},{error,timeout},{error,timeout},{error,timeout},{error,timeout}]
+6&gt; fuse:ask(payments, sync).
+blown
+7&gt; shop:charge(100).
+{error,open}
+</code></pre>
+</div>
+
+<p>
+I ran the same outage through it.  Like our breaker, it let 200 calls reach the provider.  It has no
+half-open state either.
+</p>
+</div>
+</div>
+<div id="outline-container-ID-513493B3-156F-40B7-9C84-7D69AD461237" class="outline-3">
+<h3 id="ID-513493B3-156F-40B7-9C84-7D69AD461237">What you get, and what to watch for</h3>
+<div class="outline-text-3" id="text-org16e2f2c">
+<p>
+<code>fuse</code> also does things ours doesn't:
+</p>
+
+<dl class="org-dl">
+<dt><b>Counts failures over a period</b></dt><dd>a provider that fails half the time will still blow a fuse.  Our
+breaker needs 5 failures in a row, so it might never open.  The other side of this is that <code>fuse</code> can blow
+just after a provider recovers, because the last few failures still count.</dd>
+<dt><b>Has an off switch</b></dt><dd><code>fuse:circuit_disable/1</code> blows a fuse by hand, until you call
+<code>fuse:circuit_enable/1</code>.  That's handy for planned maintenance.</dd>
+<dt><b>Has monitoring</b></dt><dd>it counts calls and melts, and raises an alarm when a fuse blows.</dd>
+</dl>
+
+<p>
+One thing to watch for: if the function you give <code>fuse:run/3</code> crashes, that isn't counted as a failure.
+Only returning <code>{melt, Result}</code> is.  Our breaker counts both.
+</p>
+
+<p>
+I'd start with <code>fuse</code>, and only look elsewhere if I needed a half-open state.
+</p>
+</div>
+</div>
+</div>
+<div id="outline-container-ID-0C406E69-B6AA-44E6-A1A9-A4F4424AEAA9" class="outline-2">
+<h2 id="ID-0C406E69-B6AA-44E6-A1A9-A4F4424AEAA9">Trade offs</h2>
+<div class="outline-text-2" id="text-org7199030">
+<ul class="org-ul">
+<li>An open breaker refuses everyone, including customers whose payment would have worked.</li>
+<li>In a cluster, each node has its own breaker, and has to find out for itself that the provider is down.</li>
+<li>Every call asks the breaker process first, so with enough traffic the breaker itself can be overloaded.</li>
+<li>The function you pass in must have a timeout.  Without one, a slow call never counts as a failure.</li>
+</ul>
+</div>
+</div>
+<div id="outline-container-ID-4175F4BB-E43D-4E41-9ED7-FC0503C2109A" class="outline-2">
+<h2 id="ID-4175F4BB-E43D-4E41-9ED7-FC0503C2109A">Conclusion</h2>
+<div class="outline-text-2" id="text-orgc632f48">
+<ul class="org-ul">
+<li><b>Supervisors</b> are for broken processes.  <b>Circuit breakers</b> are for broken dependencies.</li>
+<li><b>Timeouts come first.</b>  Without one, the breaker never hears that a call has failed.</li>
+<li><b>Two states are enough to start with.</b>  Add half-open when you have the traffic to need it.</li>
+<li>A breaker doesn't make the answer "yes".  It makes "no" fast and cheap, and gives the other side room to
+recover.</li>
+</ul>
+
+<p>
+A breaker protects you from a dependency that can't keep up.  Next up is the opposite problem,
+backpressure: what to do when the one who can't keep up is you.
+</p>
+</div>
+</div>
+<div id="outline-container-ID-8ADEC513-E317-4BC2-B74E-E475C3A945C8" class="outline-2">
+<h2 id="ID-8ADEC513-E317-4BC2-B74E-E475C3A945C8">Resources:</h2>
+<div class="outline-text-2" id="text-org2047204">
+<ul class="org-ul">
+<li><a href="erlang-supervisors-failure-domains.html">Supervisors: designing failure domains in Erlang/BEAM</a>, part 1 of this series</li>
+<li><a href="https://www.erlang.org/doc/system/statem.html">OTP Design Principles: gen_statem Behaviour</a></li>
+<li><a href="https://martinfowler.com/bliki/CircuitBreaker.html">CircuitBreaker</a> (Martin Fowler)</li>
+<li><a href="https://github.com/jlouis/fuse">fuse</a>, a circuit breaker for Erlang</li>
+</ul>
+</div>
+</div>
+</div>
+</body>
+</html>

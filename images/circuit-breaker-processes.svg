@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="500" viewBox="0 0 720 500" role="img" aria-label="Processes before and after adding the breaker. Before: payments_sup supervises gateway, and customers call the provider through gateway. After: payments_sup supervises the breaker, registered as payments. Customers ask payments for permission, call the provider themselves, and report back.">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#9A3D1F"/></marker></defs>
+<rect width="720" height="500" fill="#F4F1EB"/>
+<text x="22" y="34" text-anchor="start" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif" font-size="15" font-weight="700" fill="#2A211C">Before: calls go through the gateway</text>
+<line x1="90" y1="108" x2="90" y2="170" stroke="#2A211C" stroke-width="1.5"/>
+<rect x="22" y="60" width="136" height="48" fill="#FFFFFF" stroke="#2A211C" stroke-width="1.5"/>
+<text x="90" y="81" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="14" font-weight="700" fill="#2A211C">payments_sup</text>
+<text x="90" y="98" text-anchor="middle" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif" font-size="11" font-weight="400" fill="#6B5B50">supervisor</text>
+<rect x="32" y="340" width="126" height="48" rx="14" fill="#EAE4DA" stroke="#2A211C" stroke-width="1.2"/>
+<rect x="27" y="335" width="126" height="48" rx="14" fill="#EAE4DA" stroke="#2A211C" stroke-width="1.2"/>
+<rect x="22" y="330" width="126" height="48" rx="14" fill="#EAE4DA" stroke="#2A211C" stroke-width="1.2"/>
+<text x="85" y="351" text-anchor="middle" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif" font-size="13" font-weight="700" fill="#2A211C">customers</text>
+<text x="85" y="368" text-anchor="middle" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif" font-size="11" font-weight="400" fill="#6B5B50">one process each</text>
+<rect x="217" y="330" width="120" height="48" fill="none" stroke="#6B5B50" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="277" y="351" text-anchor="middle" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif" font-size="13" font-weight="700" fill="#2A211C">provider</text>
+<text x="277" y="368" text-anchor="middle" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif" font-size="11" font-weight="400" fill="#6B5B50">another company</text>
+<rect x="22" y="170" width="136" height="48" fill="#FFFFFF" stroke="#2A211C" stroke-width="1.5"/>
+<text x="90" y="191" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="14" font-weight="700" fill="#2A211C">gateway</text>
+<text x="90" y="208" text-anchor="middle" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif" font-size="11" font-weight="400" fill="#6B5B50">gen_server</text>
+<line x1="85" y1="328" x2="85" y2="221" stroke="#9A3D1F" stroke-width="2" marker-end="url(#a)"/>
+<text x="94" y="282" text-anchor="start" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" font-weight="700" fill="#9A3D1F">charge</text>
+<line x1="140" y1="220" x2="247" y2="327" stroke="#9A3D1F" stroke-width="2" marker-end="url(#a)"/>
+<text x="227" y="268" text-anchor="start" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" font-weight="700" fill="#9A3D1F">one at a time</text>
+<text x="377" y="34" text-anchor="start" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif" font-size="15" font-weight="700" fill="#2A211C">After: the breaker only gives permission</text>
+<line x1="445" y1="108" x2="445" y2="170" stroke="#2A211C" stroke-width="1.5"/>
+<rect x="377" y="60" width="136" height="48" fill="#FFFFFF" stroke="#2A211C" stroke-width="1.5"/>
+<text x="445" y="81" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="14" font-weight="700" fill="#2A211C">payments_sup</text>
+<text x="445" y="98" text-anchor="middle" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif" font-size="11" font-weight="400" fill="#6B5B50">supervisor</text>
+<rect x="387" y="340" width="126" height="48" rx="14" fill="#EAE4DA" stroke="#2A211C" stroke-width="1.2"/>
+<rect x="382" y="335" width="126" height="48" rx="14" fill="#EAE4DA" stroke="#2A211C" stroke-width="1.2"/>
+<rect x="377" y="330" width="126" height="48" rx="14" fill="#EAE4DA" stroke="#2A211C" stroke-width="1.2"/>
+<text x="440" y="351" text-anchor="middle" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif" font-size="13" font-weight="700" fill="#2A211C">customers</text>
+<text x="440" y="368" text-anchor="middle" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif" font-size="11" font-weight="400" fill="#6B5B50">one process each</text>
+<rect x="572" y="330" width="120" height="48" fill="none" stroke="#6B5B50" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="632" y="351" text-anchor="middle" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif" font-size="13" font-weight="700" fill="#2A211C">provider</text>
+<text x="632" y="368" text-anchor="middle" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif" font-size="11" font-weight="400" fill="#6B5B50">another company</text>
+<rect x="377" y="170" width="136" height="48" fill="#FFFFFF" stroke="#9A3D1F" stroke-width="2.5"/>
+<text x="445" y="191" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="14" font-weight="700" fill="#2A211C">payments</text>
+<text x="445" y="208" text-anchor="middle" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif" font-size="11" font-weight="400" fill="#6B5B50">the breaker (gen_statem)</text>
+<line x1="423" y1="328" x2="423" y2="221" stroke="#9A3D1F" stroke-width="2" marker-end="url(#a)"/>
+<text x="416" y="280" text-anchor="end" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" font-weight="700" fill="#9A3D1F">1. ask</text>
+<line x1="459" y1="328" x2="459" y2="221" stroke="#9A3D1F" stroke-width="2" marker-end="url(#a)"/>
+<text x="467" y="280" text-anchor="start" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" font-weight="700" fill="#9A3D1F">3. report</text>
+<line x1="515" y1="356" x2="570" y2="356" stroke="#9A3D1F" stroke-width="2" marker-end="url(#a)"/>
+<text x="542" y="322" text-anchor="middle" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" font-weight="700" fill="#9A3D1F">2. charge</text>
+<line x1="360" x2="360" y1="20" y2="405" stroke="#D6CCBF"/><line x1="22" x2="698" y1="420" y2="420" stroke="#D6CCBF"/>
+<rect x="22" y="442" width="26" height="16" fill="#FFFFFF" stroke="#2A211C" stroke-width="1.5"/>
+<text x="56" y="455" text-anchor="start" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" font-weight="400" fill="#6B5B50">Process with a registered name</text>
+<rect x="262" y="442" width="26" height="16" rx="6" fill="#EAE4DA" stroke="#2A211C" stroke-width="1.2"/>
+<text x="296" y="455" text-anchor="start" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" font-weight="400" fill="#6B5B50">Process with only a pid</text>
+<rect x="470" y="442" width="26" height="16" fill="none" stroke="#6B5B50" stroke-width="1.5" stroke-dasharray="4 3"/>
+<text x="504" y="455" text-anchor="start" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" font-weight="400" fill="#6B5B50">Not one of our processes</text>
+<line x1="22" y1="480" x2="48" y2="480" stroke="#2A211C" stroke-width="1.5"/>
+<text x="56" y="484" text-anchor="start" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" font-weight="400" fill="#6B5B50">Supervises</text>
+<line x1="262" y1="480" x2="288" y2="480" stroke="#9A3D1F" stroke-width="2" marker-end="url(#a)"/>
+<text x="296" y="484" text-anchor="start" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" font-weight="400" fill="#6B5B50">Calls, or sends a message to</text>
+</svg>

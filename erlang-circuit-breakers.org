@@ -1,0 +1,628 @@
+#+TITLE: Circuit breakers: when restarting does not help.
+
+#+OPTIONS: ^:nil num:nil toc:nil date:nil author:nil html-postamble:nil
+#+SETUPFILE: "./setupfile.org"
+#+FILETAGS: :draft:
+#+INCLUDE: "navbar.html" export html
+#+HTML_HEAD: <meta name="description" content="Building a circuit breaker in Erlang with gen_statem, and measuring what customers see when a payment provider stops answering." />
+
+# Series: Fault-tolerant, highly available systems - part 2.
+# Tested with OTP 28.
+
+* What if the broken thing isn't yours?
+:PROPERTIES:
+:ID:       7E65DBC4-E84C-435C-B83D-B06EE090F223
+:PUBDATE:  2026-12-28 Mon 00:57
+:END:
+
+A shop takes credit card payments, using another company (the 'provider') to complete the transaction.
+One afternoon the provider stops answering.  Nothing in the shop has crashed and there is no bug to fix,
+but every customer at the checkout waits for the error timeout, and is then told no.
+
+It sounds like the provider's problem, but it quickly becomes yours:
+
+- *The waiting piles up.*  With fifty customers a second and a 30 second timeout, 1,500 people are soon
+  stuck waiting at once.  Each one ties up something you only have so many of, like memory or a connection.
+  Run out, and even the people who are only browsing can't get in.  One broken supplier has closed the
+  whole shop.
+- *You make it harder for the provider to recover.*  It may be struggling with too much work already, and
+  you are still sending it every request.
+- *You waste the chance to do something better.*  A customer who is told "no" straight away can be offered
+  another way to pay, or have their order taken and the card charged later.  A customer watching a spinner
+  just leaves.
+
+All three come from asking a question when you already know the answer.  The *circuit breaker pattern* is a
+way to stop.  It notices that calls keep failing, refuses to make any more for a while, and then tries
+again.
+
+This page has a demo which simulates that afternoon: fifty customers a second, a 1 second timeout, and a
+ten second outage.  All 500 customers who arrived during it waited the full second.  Then I added about 40
+lines of Erlang and ran it again.  This time 200 of them waited.  The other 300 got an answer in well under
+a millisecond.
+
+It was still "no".  The payment provider was still broken, and nothing on our side could change that.  But
+most people weren't kept waiting for it, and the provider got some room to recover.
+
+In [[file:erlang-supervisors-failure-domains.html][part 1]], supervisors dealt with broken processes by restarting them.  This post is about what to do
+when a restart can't help, because the broken thing isn't yours.
+
+If you're new to Erlang, part 1 has a short guide to reading the code.
+
+* A breakable provider
+:PROPERTIES:
+:ID:       3E9AE696-AAE3-4CF0-A206-D90FAC060789
+:PUBDATE:  2026-12-28 Mon 00:57
+:END:
+
+We need a payment provider that we can trigger failure on demand.
+This example provider has three moods:
+
+#+BEGIN_SRC erlang
+  -module(provider).
+  -export([set/1, charge/2]).
+
+  %% Choose how the provider behaves: ok, slow or down.
+  set(Mode) -> persistent_term:put(provider_mode, Mode).
+
+  %% Charge a card, waiting at most Timeout milliseconds for an answer.
+  charge(_Amount, Timeout) ->
+      case persistent_term:get(provider_mode, ok) of
+          ok   -> answer_after(20, Timeout);
+          slow -> answer_after(10000, Timeout);
+          down -> {error, econnrefused}
+      end.
+
+  answer_after(Delay, Timeout) when Delay =< Timeout ->
+      timer:sleep(Delay),
+      {ok, paid};
+
+  answer_after(_Delay, Timeout) ->
+      timer:sleep(Timeout),
+      {error, timeout}.
+#+END_SRC
+
+When all is well it answers in 20 ms.  When it is =down= it refuses straight away.  When it is =slow= it
+takes ten seconds, which is longer than anyone will wait.
+
+=Timeout= is the longest the caller will wait.  It can also be =infinity=, meaning "wait forever".
+
+* Watching a supervisor try to help
+:PROPERTIES:
+:ID:       7283DFBB-F4BB-4ADF-BFC0-24B8F441700D
+:PUBDATE:  2026-12-28 Mon 00:57
+:END:
+
+Part 1's shop had a =gateway= process that did nothing.  Now it gets a job: talking to the payment
+provider.  It is a =gen_server=, OTP's ready-made process for answering requests:
+
+#+BEGIN_SRC erlang
+-module(gateway).
+-behaviour(gen_server).
+-export([start_link/0, charge/1, init/1, handle_call/3, handle_cast/2]).
+
+start_link() -> gen_server:start_link({local, gateway}, ?MODULE, [], []).
+
+%% Runs in the caller: send a request, and wait up to 5 seconds for a reply.
+charge(Amount) -> gen_server:call(gateway, {charge, Amount}).
+
+init([]) -> {ok, no_state}.
+
+%% Runs in the gateway process, one request at a time.
+handle_call({charge, Amount}, _From, State) ->
+    {ok, Receipt} = provider:charge(Amount, infinity),
+    {reply, {ok, Receipt}, State}.
+
+handle_cast(_Message, State) -> {noreply, State}.
+#+END_SRC
+
+=gen_server:call= sends the gateway a message and waits for the reply.  If none arrives within 5 seconds,
+the caller crashes.
+
+The gateway only expects ={ok, Receipt}=.  Any other answer crashes it, in the "let it crash" style, and
+a supervisor restarts it.  The supervisor allows 1 restart in 5 seconds:
+
+#+BEGIN_SRC erlang
+-module(payments_sup).
+-behaviour(supervisor).
+-export([start_link/0, init/1]).
+
+start_link() -> supervisor:start_link({local, payments_sup}, ?MODULE, []).
+
+init([]) ->
+    Flags = #{strategy => one_for_one, intensity => 1, period => 5},
+    Children = [#{id => gateway, start => {gateway, start_link, []}}],
+    {ok, {Flags, Children}}.
+#+END_SRC
+
+** When the provider is down
+:PROPERTIES:
+:ID:       EB6EFBD6-5A74-4846-8BAB-D9D741CEB885
+:END:
+
+#+BEGIN_SRC erlang
+1> {ok, _} = payments_sup:start_link().
+{ok,<0.90.0>}
+2> gateway:charge(100).
+{ok,paid}
+3> provider:set(down).
+ok
+4> catch gateway:charge(100).
+{'EXIT',{{{badmatch,{error,econnrefused}}, ...
+5> catch gateway:charge(100).
+{'EXIT',{{{badmatch,{error,econnrefused}}, ...
+,** exception exit: shutdown
+#+END_SRC
+
+Two customers were enough.  The first crashed the gateway, and the supervisor restarted it.  The new
+gateway was in perfect health, and had exactly the same broken provider.  The second customer crashed
+that one too.  That was one restart too many, so the supervisor gave up.
+
+Now the provider comes back:
+
+#+BEGIN_SRC erlang
+6> provider:set(ok).
+ok
+7> catch gateway:charge(100).
+{'EXIT',{noproc,{gen_server,call,[gateway,{charge,100}]}}}
+#+END_SRC
+
+=noproc= means there is no such process.  The provider is fine again, but we still can't take payments,
+because the gateway is gone and nobody is left to restart it.  The provider had a bad moment, and our shop
+turned it into a permanent one.
+
+** When the provider is slow
+:PROPERTIES:
+:ID:       B21F5ECA-F847-494B-9998-8DCD1FABF352
+:END:
+
+Start the supervisor again, and this time make the provider slow:
+
+#+BEGIN_SRC erlang
+8> {ok, _} = payments_sup:start_link(), Gateway = whereis(gateway).
+<0.102.0>
+9> provider:set(slow).
+ok
+10> catch gateway:charge(100).
+{'EXIT',{timeout,{gen_server,call,[gateway,{charge,100}]}}}
+11> whereis(gateway) =:= Gateway.
+true
+#+END_SRC
+
+The customer gave up after 5 seconds, but the gateway never crashed.  It is still waiting for the
+provider.  As far as the supervisor can tell, everything is fine.
+
+It gets worse.  The gateway handles one request at a time, so nobody else can be served until that first
+request finishes.  Fix the provider, and send in the next customer:
+
+#+BEGIN_SRC erlang
+12> provider:set(ok), timer:tc(fun() -> catch gateway:charge(100) end, millisecond).
+{4291,{ok,paid}}
+#+END_SRC
+
+A 20 ms job took 4.3 seconds.  Almost all of that was spent queueing behind a customer who had already
+left.
+
+A supervisor fixes broken /state/, by throwing it away and starting fresh.  It can't fix a broken
+/dependency/, and it won't even notice a slow one.
+
+** The obvious fixes
+:PROPERTIES:
+:ID:       01C0D1FF-9896-430B-A0C6-57D5C0BF2C33
+:END:
+
+There are three things wrong with that gateway, and none of them need a circuit breaker:
+
+- It crashes on a failure we should /expect/.  As in part 1, it should return ={error, Reason}= instead.
+- It waits for the provider forever.  Every call that leaves your system needs a timeout.
+- It makes everyone queue behind one process.  It has nothing to remember, so it doesn't need to be a
+  process at all.  Each customer's own process can call the provider.
+
+Fix all three, and the whole gateway shrinks to one call, made by the customer's own process:
+
+#+BEGIN_SRC erlang
+provider:charge(100, 1000).
+#+END_SRC
+
+Nothing crashes, and nobody waits longer than a second.  But during an outage /everybody/ waits that
+second, to learn what the customer before them already found out.  And the provider, which may be
+struggling to get back on its feet, is still being sent every request.
+
+* The circuit breaker
+:PROPERTIES:
+:ID:       D5D620A1-44FD-43BC-8C1F-162F7CAF7948
+:PUBDATE:  2026-12-28 Mon 00:57
+:END:
+
+The breaker in a fuse box cuts the power when something goes wrong, and it stays off until someone
+resets it.  A software circuit breaker does the same for calls to a dependency, except that it resets
+itself.  It has two states:
+
+#+BEGIN_EXAMPLE
+              too many failures
+   closed ------------------------> open
+     ^                               |
+     |        cooldown is over       |
+     +-------------------------------+
+#+END_EXAMPLE
+
+- *Closed* :: all is well.  Calls go through, and failures are counted.
+- *Open* :: calls are refused at once, without contacting the provider.
+
+The names come from electrical circuits, so they can feel backwards: /closed/ is the good one.
+
+It is a close relative of part 1's restart budget.  Both give up after too many failures.  The difference
+is that a supervisor gives up for good, and a breaker tries again later.
+
+** Asking for permission
+:PROPERTIES:
+:ID:       462346C6-162D-4B9B-ADAC-7DDADC6A547A
+:END:
+
+The breaker is a process that remembers which state it is in.  It never calls the provider itself.  If it
+did, one slow call would hold up everyone else, which was the gateway's mistake.  Instead, each caller:
+
+1. asks the breaker for permission,
+2. calls the provider, if the answer was yes,
+3. tells the breaker how it went.
+
+This is the first half of the module.  The =closed= and =open= functions it exports are in the next section:
+
+#+BEGIN_SRC erlang
+-module(breaker).
+-behaviour(gen_statem).
+-export([start_link/3, call/2, state/1]).
+-export([init/1, callback_mode/0, closed/3, open/3]).
+
+%% Open after MaxFailures failures in a row, and close again after
+%% Cooldown milliseconds.
+start_link(Name, MaxFailures, Cooldown) ->
+    gen_statem:start_link({local, Name}, ?MODULE, {MaxFailures, Cooldown}, []).
+
+%% Run Fun, unless the breaker is open. Fun returns {ok, _} or {error, _}.
+call(Name, Fun) ->
+    case gen_statem:call(Name, ask) of
+        closed -> run(Name, Fun);
+        open -> {error, open}
+    end.
+
+run(Name, Fun) ->
+    try Fun() of
+        {ok, _} = Result -> report(Name, ok), Result;
+        {error, _} = Result -> report(Name, failed), Result
+    catch
+        Class:Reason:Stack ->
+            report(Name, failed),
+            erlang:raise(Class, Reason, Stack)
+    end.
+
+report(Name, Outcome) -> gen_statem:cast(Name, Outcome).
+
+%% The name of the current state, for looking at from the shell.
+state(Name) -> element(1, sys:get_state(Name)).
+#+END_SRC
+
+=gen_statem:call= waits for an answer.  =gen_statem:cast= sends a message and carries on, because nobody
+needs a reply to a report.
+
+The function we pass in has to return ={ok, _}= or ={error, _}=.  If it crashes, that is reported as a
+failure, and the caller still sees the crash.
+
+** Closed and open
+:PROPERTIES:
+:ID:       F22E5596-4A05-4610-8C97-920E535C32E2
+:END:
+
+OTP has a behaviour for processes that move between states, called =gen_statem=.  We write one function
+for each state: =closed= and =open=.  Whenever something happens, OTP calls the function for the current
+state with three arguments: what kind of event it was, the event itself, and our data.
+
+The function's return value says what to do next:
+
+| Return value                                | Meaning                                   |
+|---------------------------------------------+-------------------------------------------|
+| =keep_state_and_data=                       | Change nothing.                           |
+| ={keep_state, Data}=                        | Stay in this state, with new data.        |
+| ={next_state, State, Data}=                 | Move to another state.                    |
+| any of these, with ={reply, From, X}= added | The same, and answer the caller with =X=. |
+| or with ={state_timeout, Time, X}= added    | The same, and start a timer.              |
+
+Our data is a map.  =:== reads or updates a key that is already in it.
+
+Here is the second half of the module:
+
+#+BEGIN_SRC erlang
+callback_mode() -> state_functions.
+
+init({MaxFailures, Cooldown}) ->
+    {ok, closed, #{max => MaxFailures, cooldown => Cooldown, failures => 0}}.
+
+%% Closed: everyone may go, and we count failures in a row.
+closed({call, From}, ask, _Data) ->
+    {keep_state_and_data, {reply, From, closed}};
+closed(cast, ok, Data) ->
+    {keep_state, Data#{failures := 0}};
+closed(cast, failed, #{failures := N, max := Max, cooldown := Cooldown} = Data) ->
+    case N + 1 >= Max of
+        true -> {next_state, open, Data#{failures := 0},
+                 {state_timeout, Cooldown, cooled_down}};
+        false -> {keep_state, Data#{failures := N + 1}}
+    end.
+
+%% Open: nobody may go, until the cooldown ends.
+open({call, From}, ask, _Data) ->
+    {keep_state_and_data, {reply, From, open}};
+open(cast, _Outcome, _Data) ->
+    keep_state_and_data;
+open(state_timeout, cooled_down, Data) ->
+    {next_state, closed, Data}.
+#+END_SRC
+
+A success sets the count back to zero, so it takes =MaxFailures= in a row to open the breaker.  Opening it
+starts a timer, and when the timer fires, the breaker closes again.
+
+Some calls will still be on their way when the breaker opens.  Their reports arrive while it is open, and
+are ignored.  That's why the cooldown should be longer than the timeout on the calls: it gives them all time
+to finish, so old failures don't count against a freshly closed breaker.
+
+* Running it
+:PROPERTIES:
+:ID:       C068D743-6043-461D-9569-45FA9A9A4D5B
+:PUBDATE:  2026-12-28 Mon 00:57
+:END:
+
+Open after 5 failures in a row, and close again after 2 seconds:
+
+#+BEGIN_SRC erlang
+1> {ok, _} = breaker:start_link(payments, 5, 2000).
+2> Charge = fun(Amount) ->
+       breaker:call(payments, fun() -> provider:charge(Amount, 1000) end)
+   end.
+3> Charge(100).
+{ok,paid}
+4> provider:set(slow).
+ok
+5> timer:tc(fun() -> [Charge(100) || _ <- lists:seq(1, 5)] end, millisecond).
+{5004,[{error,timeout},{error,timeout},{error,timeout},
+       {error,timeout},{error,timeout}]}
+6> breaker:state(payments).
+open
+7> timer:tc(Charge, [100]).
+{17,{error,open}}
+#+END_SRC
+
+Five customers waited a second each.  The sixth got an answer in 17 *microseconds*.
+
+Now fix the provider:
+
+#+BEGIN_SRC erlang
+8> provider:set(ok), Charge(100).
+{error,open}
+9> breaker:state(payments).    % a couple of seconds later
+closed
+10> Charge(100).
+{ok,paid}
+#+END_SRC
+
+The first call after the fix was still refused, because the breaker didn't know about it yet.  It
+won't let anyone try until the cooldown is over.
+
+* What did the customers see?
+:PROPERTIES:
+:ID:       65AB3E33-E88F-4150-87B2-0971BDFC01B9
+:PUBDATE:  2026-12-28 Mon 00:57
+:END:
+
+Back to that afternoon.  Fifty customers arrive every second for 25 seconds.  The provider turns slow
+after 5 seconds, and recovers after 15.  I ran it with each customer calling the provider directly, with a
+1 second timeout, and then again through the breaker, on OTP 28 and an Apple M2:
+
+# 3 trials of each.  Calls that reached the provider: always 500 directly, and 199, 200, 200 with the breaker.
+#+CAPTION: 50 customers a second, provider slow from 5 s to 15 s.  Each dot is one customer.
+#+ATTR_HTML: :alt Scatter chart of how long each customer waited. Without a breaker everyone waits 1000 ms for the whole outage. With a breaker there are four bursts of waiting, each about a second long, with instant answers in between.
+[[./images/circuit-breaker-outage.svg]]
+
+|                                         |  Direct | With the breaker |
+|-----------------------------------------+---------+------------------|
+| Customers during the outage             |     500 |              500 |
+| Calls that reached the provider         |     500 |              200 |
+| Median wait                             | 1001 ms |          0.05 ms |
+
+Three things stand out.
+
+*The breaker isn't instant.*  It opens after five failures, and with a 1 second timeout even the first one
+takes a second to arrive.  By the time it opened, 55 customers had already made their call.  The same thing
+happened each time it closed and tried again, which is why the chart shows bursts.  A shorter timeout means
+a faster breaker, and a longer cooldown means fewer bursts.
+
+*The provider got a rest.*  It was sent 200 requests instead of 500.  If it had been slow because it was
+overloaded, that might have been what let it recover.
+
+*The breaker can make an outage longer.*  In this run, the provider happened to recover while the breaker
+was closed, so nobody was turned away unnecessarily.  When I ran it again with the provider recovering just
+after the breaker had opened, 92 customers who could have paid were refused before it closed.  That is the
+price of not asking.
+
+If the provider had been =down= instead of =slow=, customers would hardly have noticed the breaker, because
+a refused connection is already a quick "no".  Slow failures are the ones that hurt.
+
+* Choosing the numbers
+:PROPERTIES:
+:ID:       BAE0D06C-43DD-4CA2-A035-C7C8FCCB3B02
+:PUBDATE:  2026-12-28 Mon 00:57
+:END:
+
+There are four things to decide:
+
+- *What counts as a failure?* :: Timeouts and refused connections.  "Card declined" doesn't count, because
+  the provider is working perfectly and the answer is no.  Return it as ={ok, declined}=, or five
+  customers with empty accounts will shut your shop.
+- *How many failures?* :: Too few, and a brief blip opens the breaker.  Too many, and more customers wait.
+- *How long to stay open?* :: Too short, and you keep poking a provider that is still broken.  Too long, and
+  you are slow to notice that it has recovered.  Keep it longer than the timeout on your calls.
+- *What do you tell the customer?* :: ={error, open}= arrives quickly, so there is time to do something
+  useful with it: offer another way to pay, take the order and charge the card later, or just apologise.
+
+* The half-open state
+:PROPERTIES:
+:ID:       645A682C-6EB2-4BA0-92FA-A848AB833E51
+:PUBDATE:  2026-12-29 Tue 02:35
+:END:
+
+Many circuit breakers have a third state, *half-open*.  When the cooldown ends, they don't let everyone back
+in.  They let one call through, to test whether the provider has recovered.  If it works, the breaker closes.
+If it fails, the breaker opens again, and only one customer had to wait instead of 55.
+
+It's worth having if you get a lot of traffic, or your provider struggles to get back up while everyone is
+calling it.  I left it out because it makes the code harder to follow: the breaker has to keep track of that
+one test call, and cope if it never comes back.
+
+* Where does the breaker live?
+:PROPERTIES:
+:ID:       8E7622C1-F37B-430E-9267-B4050EB2023E
+:PUBDATE:  2026-12-28 Mon 00:57
+:END:
+
+A breaker is a process, so it can crash too, and it needs a supervisor.  It takes the gateway's place in
+the tree:
+
+#+BEGIN_SRC erlang
+Children = [#{id => breaker, start => {breaker, start_link, [payments, 5, 2000]}}],
+#+END_SRC
+
+#+CAPTION: The processes before and after adding the breaker.
+#+ATTR_HTML: :alt Two diagrams. Before: payments_sup supervises gateway, and customers reach the provider through gateway, one at a time. After: payments_sup supervises payments (the breaker). Customers ask payments for permission, call the provider themselves, and report back.
+[[./images/circuit-breaker-processes.svg]]
+
+Some of these processes have a *registered name*.  A name can be used in place of a pid, and it still works
+after a restart, when the pid has changed.  That's how customers find the breaker: =payments= is the name
+we gave =breaker:start_link=.  The customers don't need names, because nobody has to look them up.
+
+If the breaker is restarted it starts out closed.  That's safe: if the provider is still broken, five more
+failures will open it again.
+
+Use one breaker for each dependency.  If payments and email share one, a broken mail server stops you
+taking money.
+
+* Do you need to write your own?
+:PROPERTIES:
+:ID:       163F481D-21B7-419F-B764-EFA5EDAA667B
+:PUBDATE:  2026-12-28 Mon 00:57
+:END:
+
+Probably not.  Building one is a good way to understand it, but there is a library, [[https://github.com/jlouis/fuse][fuse]], which works in
+much the same way as ours.
+
+** Swapping in fuse
+:PROPERTIES:
+:ID:       A1BE6189-F825-4231-9C7E-4B81C14C7550
+:END:
+
+=fuse= is by Jesper Louis Andersen.  Its last release, [[https://hex.pm/packages/fuse/2.5.0][2.5.0]], is from 2021, but it builds on OTP 28 and its
+tests pass.  With rebar3, it's one line in =rebar.config=:
+
+#+BEGIN_SRC erlang
+{deps, [{fuse, "2.5.0"}]}.
+#+END_SRC
+
+It borrows its words from a real fuse.  Each failure /melts/ the fuse a little.  When it has melted too
+much it is /blown/, and calls are refused until it resets.
+
+This module does the same job as our breaker:
+
+#+BEGIN_SRC erlang
+-module(shop).
+-export([install/0, charge/1]).
+
+install() ->
+    fuse:install(payments, {{standard, 4, 10000}, {reset, 2000}}).
+
+charge(Amount) ->
+    case fuse:run(payments, fun() -> ask_provider(Amount) end, sync) of
+        {ok, Answer} -> Answer;
+        blown -> {error, open}
+    end.
+
+ask_provider(Amount) ->
+    case provider:charge(Amount, 1000) of
+        {ok, _} = Paid -> {ok, Paid};
+        {error, _} = Failed -> {melt, Failed}
+    end.
+#+END_SRC
+
+The settings allow 4 melts in 10 seconds, so the 5th blows the fuse, and it resets after 2 seconds.
+
+#+BEGIN_SRC erlang
+1> application:ensure_all_started(fuse).
+{ok,[sasl,fuse]}
+2> shop:install().
+ok
+3> shop:charge(100).
+{ok,paid}
+4> provider:set(slow).
+ok
+5> [shop:charge(100) || _ <- lists:seq(1, 5)].
+[{error,timeout},{error,timeout},{error,timeout},{error,timeout},{error,timeout}]
+6> fuse:ask(payments, sync).
+blown
+7> shop:charge(100).
+{error,open}
+#+END_SRC
+
+I ran the same outage through it.  Like our breaker, it let 200 calls reach the provider.  It has no
+half-open state either.
+
+** What you get, and what to watch for
+:PROPERTIES:
+:ID:       513493B3-156F-40B7-9C84-7D69AD461237
+:END:
+
+=fuse= also does things ours doesn't:
+
+- *Counts failures over a period* :: a provider that fails half the time will still blow a fuse.  Our
+  breaker needs 5 failures in a row, so it might never open.  The other side of this is that =fuse= can blow
+  just after a provider recovers, because the last few failures still count.
+- *Has an off switch* :: =fuse:circuit_disable/1= blows a fuse by hand, until you call
+  =fuse:circuit_enable/1=.  That's handy for planned maintenance.
+- *Has monitoring* :: it counts calls and melts, and raises an alarm when a fuse blows.
+
+One thing to watch for: if the function you give =fuse:run/3= crashes, that isn't counted as a failure.
+Only returning ={melt, Result}= is.  Our breaker counts both.
+
+I'd start with =fuse=, and only look elsewhere if I needed a half-open state.
+
+* Trade offs
+:PROPERTIES:
+:ID:       0C406E69-B6AA-44E6-A1A9-A4F4424AEAA9
+:PUBDATE:  2026-12-28 Mon 00:57
+:END:
+
+- An open breaker refuses everyone, including customers whose payment would have worked.
+- In a cluster, each node has its own breaker, and has to find out for itself that the provider is down.
+- Every call asks the breaker process first, so with enough traffic the breaker itself can be overloaded.
+- The function you pass in must have a timeout.  Without one, a slow call never counts as a failure.
+
+* Conclusion
+:PROPERTIES:
+:ID:       4175F4BB-E43D-4E41-9ED7-FC0503C2109A
+:PUBDATE:  2026-12-28 Mon 00:57
+:END:
+
+- *Supervisors* are for broken processes.  *Circuit breakers* are for broken dependencies.
+- *Timeouts come first.*  Without one, the breaker never hears that a call has failed.
+- *Two states are enough to start with.*  Add half-open when you have the traffic to need it.
+- A breaker doesn't make the answer "yes".  It makes "no" fast and cheap, and gives the other side room to
+  recover.
+
+A breaker protects you from a dependency that can't keep up.  Next up is the opposite problem,
+backpressure: what to do when the one who can't keep up is you.
+
+* Resources:
+:PROPERTIES:
+:ID:       8ADEC513-E317-4BC2-B74E-E475C3A945C8
+:PUBDATE:  2026-12-28 Mon 00:57
+:END:
+
+- [[file:erlang-supervisors-failure-domains.html][Supervisors: designing failure domains in Erlang/BEAM]], part 1 of this series
+- [[https://www.erlang.org/doc/system/statem.html][OTP Design Principles: gen_statem Behaviour]]
+- [[https://martinfowler.com/bliki/CircuitBreaker.html][CircuitBreaker]] (Martin Fowler)
+- [[https://github.com/jlouis/fuse][fuse]], a circuit breaker for Erlang

@@ -4,7 +4,7 @@
 #+SETUPFILE: "./setupfile.org"
 #+FILETAGS: :systems:erlang:
 #+INCLUDE: "navbar.html" export html
-#+HTML_HEAD: <meta name="description" content="Supervising crashing jobs with OTP's supervisor behaviour, and measuring when the restart budget runs out." />
+#+HTML_HEAD: <meta name="description" content="Supervising crashing processes with OTP's supervisor behaviour, and measuring when the restart budget runs out." />
 
 # Series: Fault-tolerant, highly available systems - part 1.
 # Tested with OTP 28.
@@ -18,15 +18,18 @@
 Erlang programmers like to say "let it crash".  Something goes wrong, the process dies, and a
 *supervisor* starts a fresh one in its place.  It sounds like fault tolerance for free.
 
-So I gave a supervisor thirty small jobs, each with a 30% chance of crashing, and allowed it five
-restarts to share between them.  It gave up on the batch 97 times out of 100.
+So picture a small shop at closing time, with thirty invoices to make for the day's orders.  There is a bug
+in the invoice code, and it crashes 30% of the time.  No problem: let it crash, and a supervisor will try
+again.  I allowed it five restarts to share between them.
+
+Out of every 100 nights, 97 ended with customers who didn't get their invoice.
 
 The supervisor wasn't broken.  Those five restarts were my guess at how much failure was normal, and I
 guessed badly.  Once they were gone it did what supervisors are meant to do: it stopped trying, and
 handed the problem to whoever was above it.
 
-So "let it crash" comes with a question attached: how many crashes are too many?  To answer it, we'll
-crash the batch without a supervisor, hand it to one, and then work out what my guess should have been.
+So "let it crash" comes with a question attached: how many crashes are too many?  To answer it, we'll make
+the invoices without a supervisor, then with one, and then work out what my guess should have been.
 
 You don't need to know Erlang to follow along.  If you'd like the backstory, in [[file:robust-recovery.html][Robust Recovery of
 Erlang Crashes]] I did all of this tracking by hand.
@@ -48,40 +51,39 @@ That leaves the syntax:
 
 | Erlang Syntax   | It means                                                                   |
 |-----------------+----------------------------------------------------------------------------|
-| =Item=, =Work=      | Capitalised names are variables.                                           |
+| =Order=, =Tasks=    | Capitalised names are variables.                                           |
 | =ok=, =error=       | Lowercase names are /atoms/: constants that stand for themselves.            |
 | ={ok, Value}=     | A tuple.  Used as a pattern, it matches by shape and fills in =Value=.       |
 | =_=               | Matches anything, and ignores it.                                          |
 | =Pid ! Message=   | Send =Message= to the process =Pid=.                                           |
 | =receive ... end= | Wait for a message matching one of the patterns inside.                    |
-| =fun(N) -> N end= | An anonymous function.  =fun demo:flaky/1= is a named one taking 1 argument. |
+| =fun(N) -> N end= | An anonymous function.  =fun invoice:make/1= is a named one taking 1 argument. |
 | =#{key => value}=  | A map.                                                                     |
 | =?MODULE=         | The name of the current module.                                            |
 
-Two more doesn't fit in a table:
+Two more don't fit in a table:
 
 - =[f(X) || X <- List]= is a list comprehension, giving =f(X)= for every =X= in =List=.
 
-- Multiple functions with the same name and only different arguements, erlang uses pattern matching to choose which function to run.
+- A function can be written as several clauses, with the same name but different arguments.  Erlang uses
+  pattern matching to choose which one to run.
 
-* Scatter and gather - the naive version.
+* Making the invoices - the naive version.
 :PROPERTIES:
 :ID:       99D193C6-F67F-4BD5-99A2-F91138B05B7D
 :PUBDATE:  2026-12-23 Wed 01:10
 :END:
 
-Before we use a supervisor to handle this, let's see how well a plain scatter/gather algorithm works.
-
-The example for this post takes a list of items and a =Work= function, and runs the work on
-every item, each in its own process.  The batch doesn't know or care what the work is, or why it
-might fail.  That stays out of the concurrency code entirely.
+Before we use a supervisor, let's see how far we get without one.  We have a list of orders, and a function
+that makes the invoice for one order.  Each invoice gets a process of its own, so they can all be made at
+the same time.
 
 ** The pattern
 :PROPERTIES:
 :ID:       140B83D8-5278-486E-8D61-4316E58B61D2
 :END:
 
-The most common concurrency pattern on the BEAM is usually called *scatter/gather* (or
+Handing out work to many processes and collecting the results is usually called *scatter/gather* (or
 fan-out/fan-in).  It needs two kinds of identifier:
 
 - *Pid* :: the address of one specific process.  Anyone holding a pid can send it a message; only that
@@ -91,32 +93,30 @@ fan-out/fan-in).  It needs two kinds of identifier:
 
 The steps are:
 
-1. *Scatter*: create one reference for this batch, then start one process per item and hand each
-   process the caller's pid and that reference.
-2. *Work*: each process runs =Work(Item)= and *sends* the result, tagged with the reference, as a
-   message to the caller.
-3. *Gather*: the process that started them all *receives* tagged messages, one per item.
+1. *Scatter*: create one reference for tonight's batch, then start one process for each order.
+2. *Work*: each process makes its invoice, and *sends* the result back as a message, tagged with the
+   reference.
+3. *Gather*: the process that started them all *receives* the tagged messages, one for each order.
 
 #+BEGIN_EXAMPLE
-            spawn                              Parent ! {Ref, Result}
-          +-------> process(item 1): work --------+
-          |                                       |
-  run ----+-------> process(item 2): work --------+----> run's mailbox ----> gather:
- (scatter)|                                       |                         receive N messages
-          +-------> process(item N): work --------+
+            spawn                      Parent ! {Ref, Result}
+          +-------> order 1: make invoice ---+
+          |                                  |
+  run ----+-------> order 2: make invoice ---+---> run's mailbox ---> gather
+ (scatter)|                                  |
+          +-------> order N: make invoice ---+
 #+END_EXAMPLE
 
-Gather waits for exactly as many replies as there are items.  Results arrive in the order the work
-*finished*, not the order of the items.
+Gather waits for exactly as many replies as there are orders.  Results arrive in the order the invoices
+were *finished*, not the order they were started.
 
 ** The naive code
 :PROPERTIES:
 :ID:       4F58BDCE-3573-402B-866F-8F444390A981
 :END:
 
-Here the =Work= function returns a tagged tuple: ={ok, Value}= when it succeeds and ={error, Reason}=
-when it fails.  The batch retries an item while its work returns ={error, _}=, up to a fixed number
-of times.
+To begin with, the function that makes an invoice returns ={ok, Order}= when it succeeds and
+={error, Order}= when it fails.  An invoice that fails is tried again, up to a fixed number of times.
 
 That's the usual Erlang way to handle a failure you *expect*.  "Let it crash" is for the failures you
 didn't expect and can't handle.
@@ -125,27 +125,29 @@ Each process is started with =spawn_link=, which also creates a *link*: a two-wa
 process dies abnormally, the other dies too.  That will matter shortly.
 
 #+BEGIN_SRC erlang
--module(result_batch).
+-module(invoice_batch).
 -export([run/3]).
 
-run(Items, Work, Retries) ->
+run(Orders, MakeInvoice, Retries) ->
     Parent = self(),
     Ref = make_ref(),
 
-    %% Scatter: one process per item.
-    lists:foreach(fun(Item) ->
-                      spawn_link(fun() -> Parent ! {Ref, attempt(Item, Work, Retries)} end)
-                  end, Items),
+    %% Scatter: one process per order.
+    lists:foreach(fun(Order) ->
+                      spawn_link(fun() ->
+                          Parent ! {Ref, attempt(Order, MakeInvoice, Retries)}
+                      end)
+                  end, Orders),
 
-    %% Gather: one reply per item.
-    [receive {Ref, Result} -> Result after 5000 -> exit(timeout) end || _ <- Items].
+    %% Gather: one reply per order.
+    [receive {Ref, Result} -> Result after 5000 -> exit(timeout) end || _ <- Orders].
 
-%% Retry Work on one item while it returns {error, _}.
-attempt(Item, Work, Retries) ->
-    case {Work(Item), Retries} of
+%% Try again while MakeInvoice returns {error, _}.
+attempt(Order, MakeInvoice, Retries) ->
+    case {MakeInvoice(Order), Retries} of
         {{ok, Value}, _} -> {ok, Value};
         {{error, Error}, 0} -> {error, Error};
-        {{error, _}, _} -> attempt(Item, Work, Retries - 1)
+        {{error, _}, _} -> attempt(Order, MakeInvoice, Retries - 1)
     end.
 #+END_SRC
 
@@ -154,42 +156,41 @@ attempt(Item, Work, Retries) ->
 :ID:       F35E50EA-962E-454E-A587-3B099BEDC235
 :END:
 
-In this post the items are the numbers 1 to 30, and the work fails 30% of the time.  =flaky_result=
-fails politely, by returning ={error, N}=.  =flaky= crashes instead, as a stand-in for a bug you didn't
-anticipate:
+Tonight's orders are numbered 1 to 30, and making an invoice fails 30% of the time.  There are two versions.
+=try_make= fails politely, by returning ={error, Order}=.  =make= has the bug, and crashes:
 
 #+BEGIN_SRC erlang
--module(demo).
--export([jobs/0, flaky_result/1, flaky/1]).
+-module(invoice).
+-export([orders/0, try_make/1, make/1]).
 
-jobs() -> lists:seq(1, 30).
+orders() -> lists:seq(1, 30).
 
-%% Work that fails 30% of the time, as a value.
-flaky_result(N) ->
+%% Fails 30% of the time, and says so.
+try_make(Order) ->
     case rand:uniform() < 0.3 of
-        true -> {error, N};
-        false -> {ok, N}
+        true -> {error, Order};
+        false -> {ok, Order}
     end.
 
-%% Work that crashes 30% of the time.
-flaky(N) ->
+%% Crashes 30% of the time.
+make(_Order) ->
     case rand:uniform() < 0.3 of
-        true -> error(job_failed);
-        false -> N
+        true -> error(invoice_bug);
+        false -> made
     end.
 #+END_SRC
 
-Start with the polite version.  With 2 retries, =lists:partition= splits the outcome into the items
-that finished and the items that gave up:
+Start with the polite version.  With 2 retries each, =lists:partition= splits the results into the invoices
+that were made and the ones that weren't:
 
 #+BEGIN_SRC erlang
-1> Results = result_batch:run(demo:jobs(), fun demo:flaky_result/1, 2).
+1> Results = invoice_batch:run(invoice:orders(), fun invoice:try_make/1, 2).
 2> lists:partition(fun({ok, _}) -> true; (_) -> false end, Results).
-{[{ok,1},{ok,2},{ok,3}, ...],   % 29 items in total
+{[{ok,1},{ok,2},{ok,3}, ...],   % 29 invoices in total
  [{error,27}]}
 #+END_SRC
 
-The failed job comes back as ={error, 27}=, ready to retry or report.
+Order 27 comes back as ={error, 27}=, so we know which customer to apologise to.
 
 (If you're following along, OTP also logs a report for each crash.  I've left those out of the output
 in this post.)
@@ -199,24 +200,24 @@ in this post.)
 :ID:       6A346272-0706-4111-8ACA-2F05A34AF9C8
 :END:
 
-That only handles failures you predicted.  Now give it work that crashes:
+That only handles failures you predicted.  Now use the version with the bug:
 
 #+BEGIN_SRC erlang
 1> self().
 <0.88.0>
-2> result_batch:run(demo:jobs(), fun(N) -> {ok, demo:flaky(N)} end, 2).
-,** exception exit: job_failed
-     in function  demo:flaky/1 (demo.erl:16)
+2> invoice_batch:run(invoice:orders(), fun(N) -> {ok, invoice:make(N)} end, 2).
+,** exception exit: invoice_bug
+     in function  invoice:make/1 (invoice.erl:16)
      ...
 3> self().
 <0.121.0>
 #+END_SRC
 
-One bad job took down everything.  There was no ={error, _}= to retry, so the job's process died, and
-its link took the caller down with it.  The caller here is the shell itself, which is why its pid
-changed: the old shell died and a new one was started.  Every other job's result is gone too.
+One bad invoice took down everything.  There was no ={error, _}= to retry, so its process died, and the
+link took the caller down with it.  The caller here is the shell itself, which is why its pid changed: the
+old shell died and a new one was started.  All the invoices that had worked are lost too.
 
-Running the jobs with plain =spawn=, which doesn't link, isn't much better.  The caller survives, but
+Starting the processes with plain =spawn=, which doesn't link, isn't much better.  The caller survives, but
 gather waits for a reply that never arrives, until the =after 5000= gives up and exits anyway.
 
 Handling the failures you /didn't/ predict is the job supervisors excel at.
@@ -235,12 +236,14 @@ and restart them when they die.
 :ID:       FD18A5D8-D009-48D1-A8E3-5CF0E2D858CD
 :END:
 
-This one looks after a single child, a process that sleeps forever:
+Leave the invoices for a moment, and look at another part of the shop: the =gateway=, which will talk to the
+company that handles card payments.  For now it does nothing, forever, which is enough to show a supervisor
+at work:
 
 #+BEGIN_SRC erlang
--module(tiny_sup).
+-module(payments_sup).
 -behaviour(supervisor).
--export([start_link/0, init/1, start_sleeper/0]).
+-export([start_link/0, init/1, start_gateway/0]).
 
 start_link() ->
     supervisor:start_link(?MODULE, []).
@@ -248,28 +251,28 @@ start_link() ->
 %% Called by the supervisor as it starts: how to behave, and what to run.
 init([]) ->
     Flags = #{strategy => one_for_one, intensity => 1, period => 5},
-    Children = [#{id => sleeper, start => {?MODULE, start_sleeper, []}}],
+    Children = [#{id => gateway, start => {?MODULE, start_gateway, []}}],
     {ok, {Flags, Children}}.
 
 %% The child: a process that does nothing, forever.
-start_sleeper() ->
+start_gateway() ->
     {ok, spawn_link(fun() -> timer:sleep(infinity) end)}.
 #+END_SRC
 
 Start it, then kill the child:
 
 #+BEGIN_SRC erlang
-1> {ok, Sup} = tiny_sup:start_link().
+1> {ok, Sup} = payments_sup:start_link().
 {ok,<0.90.0>}
 2> supervisor:which_children(Sup).
-[{sleeper,<0.91.0>,worker,[tiny_sup]}]
+[{gateway,<0.91.0>,worker,[payments_sup]}]
 3> [{_, Pid, _, _}] = supervisor:which_children(Sup), exit(Pid, kill).
 true
 4> supervisor:which_children(Sup).
-[{sleeper,<0.94.0>,worker,[tiny_sup]}]
+[{gateway,<0.94.0>,worker,[payments_sup]}]
 #+END_SRC
 
-The sleeper is back, with a new pid, and we wrote no recovery code.  Now kill the new one, within 5
+The gateway is back, with a new pid, and we wrote no recovery code.  Now kill the new one, within 5
 seconds of the first:
 
 #+BEGIN_SRC erlang
@@ -309,7 +312,8 @@ Each child also has a *restart type*, which says when it should be restarted at 
 - =transient= :: only if it exits abnormally, so a child that finishes its work is left alone.
 - =temporary= :: never.
 
-The sleeper didn't set one, so it was =permanent=.
+The gateway didn't set one, so it was =permanent=.  Invoices will be =transient=: once one is made, we
+don't want to make it again.
 
 ** Failure domains
 :PROPERTIES:
@@ -319,76 +323,77 @@ The sleeper didn't set one, so it was =permanent=.
 The strategy and the restart budget together define a *failure domain*: the set of processes that go
 down together, and how many failures are tolerated before the problem is handed upward.
 
-"Upward" means another supervisor, because a supervisor can be a child too.  Take a small shop:
+"Upward" means another supervisor, because a supervisor can be a child too.  Here is the whole shop, including
+the =invoice_sup= we'll build in the next section:
 
-#+BEGIN_EXAMPLE
-                    shop_sup
-                   /        \
-        payments_sup        search_sup
-         /        \              |
-     gateway    ledger         index
-#+END_EXAMPLE
+#+CAPTION: The shop's supervision tree.  Each dashed box is a failure domain.
+#+ATTR_HTML: :alt Supervision tree. shop_sup supervises payments_sup and invoice_sup. payments_sup supervises gateway and receipts. invoice_sup supervises invoices 1 to 30, one process each. Each lower supervisor and its children form one failure domain.
+[[./images/shop-supervision-tree.svg]]
 
-Say every supervisor here is =one_for_one=, every child is =permanent=, and =gateway=
-starts crashing:
+When a supervisor runs out of restarts, everything in its box goes down together.  Say every supervisor here
+is =one_for_one=, and =gateway= starts crashing:
 
-1. =payments_sup= restarts =gateway=.  =ledger= doesn't notice.
-2. =gateway= keeps crashing until =payments_sup= has used up its budget.  It stops =ledger= and exits.
+1. =payments_sup= restarts =gateway=.  =receipts= doesn't notice.
+2. =gateway= keeps crashing until =payments_sup= has used up its budget.  It stops =receipts= and exits.
 3. =shop_sup= sees one dead child, and restarts =payments_sup=.  That starts a new =gateway= and a new
-   =ledger=, with a fresh budget.  =search_sup= and =index= never stopped running.
+   =receipts=, with a fresh budget.  =invoice_sup= and the invoices never stopped running.
 4. If that keeps happening, =shop_sup= uses up its own budget, and everything goes down.
 
 Each step up the tree tries a bigger reset, and takes more processes down with it.  Which processes
-share a supervisor is how you choose where those boundaries are.
+share a supervisor is how you choose where those boundaries are.  Here, trouble with payments doesn't stop
+the invoices, unless it goes on long enough to bring down the whole shop.
 
-* Batch jobs, supervised
+* Making the invoices, supervised
 :PROPERTIES:
 :ID:       9F2BED29-21B8-4329-9206-EB3AF10B170D
 :PUBDATE:  2026-12-23 Wed 01:10
 :END:
 
-This is the same scatter/gather batch, but now every item is a child of a =one_for_one= supervisor,
-so a crashed item is restarted on its own.
+Back to the invoices.  This is the same scatter/gather, but now every invoice is a child of a =one_for_one=
+supervisor, so one that crashes is restarted on its own.
 
 ** The supervisor
 :PROPERTIES:
 :ID:       30ADC8F1-567E-4355-AE55-A9E3D58197E6
 :END:
 
-This is all the supervision there is.  It has the same shape as =tiny_sup=, with one child per job:
+This is all the supervision there is.  It has the same shape as =payments_sup=, with one child per
+invoice:
 
 #+BEGIN_SRC erlang
--module(batch_sup).
+-module(invoice_sup).
 -behaviour(supervisor).
--export([run/4, init/1, start_job/1]).
+-export([run/4, init/1, start_invoice/1]).
 
-init({Jobs, Intensity}) ->
+init({Tasks, Intensity}) ->
     Flags = #{strategy => one_for_one, intensity => Intensity, period => 10},
     Children = [#{id => Id,
-                  start => {?MODULE, start_job, [Job]},
+                  start => {?MODULE, start_invoice, [Task]},
                   restart => transient}
-                || {Id, Job} <- lists:enumerate(Jobs)],
+                || {Id, Task} <- lists:enumerate(Tasks)],
     {ok, {Flags, Children}}.
 
-%% A restart calls start_job/1 again, retrying the same item.
-start_job(Job) ->
-    {ok, proc_lib:spawn_link(Job)}.
+%% A restart calls start_invoice/1 again, retrying the same order.
+start_invoice(Task) ->
+    {ok, proc_lib:spawn_link(Task)}.
 #+END_SRC
 
-Each job is a function, and each gets a unique =id=.  A child's start function only has to return
-={ok, Pid}= for a process linked to the supervisor that called it.  (=proc_lib:spawn_link= is
-=spawn_link= with proper crash reports.)  The jobs are =transient=, so a crashed job is retried and a
-finished one is left alone.
+Each task is a function that makes one invoice, and each gets a unique =id=.  A child's start function only
+has to return ={ok, Pid}= for a process linked to the supervisor that called it.  (=proc_lib:spawn_link= is
+=spawn_link= with proper crash reports.)
+
+In the full shop, =shop_sup= would start this.  To keep the example small, we'll start it ourselves, once
+for each night's batch.
 
 The rest of the module is about getting the results back out safely.
 
-** Scatter: declare every job up front
+** Scatter: declare every invoice up front
 :PROPERTIES:
 :ID:       D35D4139-CFAE-4F75-AD8A-49329F6C9E03
 :END:
 
 #+BEGIN_SRC erlang
-batch(Items, Work, Intensity, Timeout) ->
+batch(Orders, MakeInvoice, Intensity, Timeout) ->
     %% A supervisor that gives up exits with `shutdown`, which would take us
     %% with it. Trapping exits turns that into a message gather can wait for.
     process_flag(trap_exit, true),
@@ -396,19 +401,20 @@ batch(Items, Work, Intensity, Timeout) ->
     Ref = make_ref(),
     Timer = erlang:start_timer(Timeout, self(), batch),
 
-    %% Scatter: one supervised child per item, all returned from init/1, so
-    %% the supervisor can't give up while we're still adding jobs.
-    Jobs = [fun() -> Parent ! {Ref, {Item, Work(Item)}} end || Item <- Items],
-    {ok, Sup} = supervisor:start_link(?MODULE, {Jobs, Intensity}),
+    %% Scatter: one supervised child per order, all returned from init/1,
+    %% so the supervisor can't give up while we're still adding them.
+    Tasks = [fun() -> Parent ! {Ref, {Order, MakeInvoice(Order)}} end
+             || Order <- Orders],
+    {ok, Sup} = supervisor:start_link(?MODULE, {Tasks, Intensity}),
 
-    %% Gather: one reply per item, unless the supervisor gives up or the
+    %% Gather: one reply per order, unless the supervisor gives up or the
     %% time runs out first.
-    Outcome = gather(Ref, Sup, Timer, length(Items), []),
+    Outcome = gather(Ref, Sup, Timer, length(Orders), []),
     stop(Sup, Outcome),
     Outcome.
 #+END_SRC
 
-Each reply now carries its item along with the result, so we can tell afterwards which items finished.
+Each reply now carries its order number, so we can tell afterwards which invoices were made.
 
 There is also a timer.  A supervisor notices children that /die/, not children that /hang/, so the
 whole batch gets a deadline.
@@ -429,9 +435,9 @@ gather(Ref, Sup, Timer, Remaining, Results) ->
     end.
 #+END_SRC
 
-Gather counts down from the number of items to zero, waiting for three kinds of message at once:
+Gather counts down from the number of orders to zero, waiting for three kinds of message at once:
 
-- ={Ref, Result}= :: a job finished.  =Result= is the ={Item, Value}= pair.
+- ={Ref, Result}= :: an invoice was made.  =Result= is an ={Order, made}= pair.
 - ={'EXIT', Sup, Reason}= :: the supervisor died.  This is how the supervisor giving up shows up.
 - ={timeout, Timer, batch}= :: the batch ran out of time.
 
@@ -444,7 +450,7 @@ the results gathered so far.
 :ID:       3D0D4629-4D23-48F9-A126-2D5942697470
 :END:
 
-If every job finished, or time ran out, the supervisor is still running when gather returns, so the
+If every invoice was made, or time ran out, the supervisor is still running when gather returns, so the
 batch has to stop it:
 
 #+BEGIN_SRC erlang
@@ -456,7 +462,7 @@ stop(Sup, _Outcome) ->
 #+END_SRC
 
 A supervisor shuts its children down before it exits, and the =receive= waits for that.  So by the time
-the batch returns, no job from this batch is still running, even one that hung.
+the batch returns, no invoice process is still running, even one that hung.
 
 ** Keeping the caller out of it
 :PROPERTIES:
@@ -467,15 +473,15 @@ The last piece is =run=, the function everyone else calls.  It runs the batch in
 so the supervisor is never linked to the caller:
 
 #+BEGIN_SRC erlang
-%% Run Work on every item, each in its own supervised process. An item
-%% whose work crashes is retried, until more than Intensity restarts
-%% happen within 10 seconds and the supervisor gives up. The whole batch
-%% has Timeout milliseconds to finish.
-run(Items, Work, Intensity, Timeout) ->
+%% Make an invoice for every order, each in its own supervised process.
+%% One that crashes is retried, until more than Intensity restarts happen
+%% within 10 seconds and the supervisor gives up. The whole batch has
+%% Timeout milliseconds to finish.
+run(Orders, MakeInvoice, Intensity, Timeout) ->
     %% The batch hands back the outcome as its exit reason.
     {Pid, Monitor} = spawn_monitor(fun() ->
-                         exit({outcome, batch(Items, Work, Intensity, Timeout)})
-                     end),
+        exit({outcome, batch(Orders, MakeInvoice, Intensity, Timeout)})
+    end),
     receive
         {'DOWN', Monitor, process, Pid, {outcome, Outcome}} -> Outcome;
         {'DOWN', Monitor, process, Pid, Reason} -> exit(Reason)
@@ -494,23 +500,23 @@ the batch carries on until it finishes, gives up, or reaches its deadline.
 :ID:       894ADF2C-7E1E-4ADA-A3D7-A354E6FB70A9
 :END:
 
-Here is the work that crashed the naive version, with 5 restarts allowed and a one minute deadline:
+Here is the invoice code that crashed the naive version, with 5 restarts allowed and a one minute deadline:
 
 #+BEGIN_SRC erlang
-1> {gave_up, Finished} = batch_sup:run(demo:jobs(), fun demo:flaky/1, 5, 60000).
-{gave_up,[{8,8},{23,23},{18,18},{17,17},{16,16}, ...]}
-2> demo:jobs() -- [Item || {Item, _} <- Finished].
-[1,9,10,11,15,26,27]
+1> {gave_up, Made} = invoice_sup:run(invoice:orders(), fun invoice:make/1, 5, 60000).
+{gave_up,[{21,made},{6,made},{5,made},{30,made},{29,made}, ...]}
+2> invoice:orders() -- [Order || {Order, _} <- Made].
+[4,13,15,19,27]
 #+END_SRC
 
-The caller survived, and kept the 23 results that arrived before the supervisor gave up.  Subtracting
-those from the full list leaves the 7 items still to do.
+The caller survived, and kept the 25 invoices that were made before the supervisor gave up.  Subtracting
+those from the full list leaves the 5 customers still waiting for theirs.
 
-With 50 restarts allowed, everything finishes:
+With 50 restarts allowed, every invoice gets made:
 
 #+BEGIN_SRC erlang
-3> batch_sup:run(demo:jobs(), fun demo:flaky/1, 50, 60000).
-{all_done,[{28,28},{16,16},{30,30},{19,19},{17,17}, ...]}
+3> invoice_sup:run(invoice:orders(), fun invoice:make/1, 50, 60000).
+{all_done,[{13,made},{4,made},{28,made},{12,made},{29,made}, ...]}
 #+END_SRC
 
 So 5 was too few, and 50 was enough.  What's the right number?
@@ -521,40 +527,39 @@ So 5 was too few, and 50 was enough.  What's the right number?
 :PUBDATE:  2026-12-23 Wed 01:10
 :END:
 
-The naive version gave each job its own =Retries=.  A supervisor's budget is shared, so one bad job can
-use up everyone else's.
+The naive version gave each invoice its own =Retries=.  A supervisor's budget is shared, so one bad invoice
+can use up everyone else's.
 
 It's also a /rate/, not a total, and that matters in both directions:
 
 - *Fast crashes* burn through it.  A supervisor restarts a crashed child immediately, with no delay
-  between attempts.  If the jobs depend on something that is down for even a second, the whole budget
+  between attempts.  If the invoices need something that is down for even a second, the whole budget
   can be gone in milliseconds.
-- *Slow crashes* never reach it.  A job that takes 300 ms to crash restarts about 33 times in 10
+- *Slow crashes* never reach it.  An invoice that takes 300 ms to crash restarts about 33 times in 10
   seconds, so with an intensity of 50 it loops until the batch deadline stops it.
 
-The batch here finishes in well under a second, so every restart lands inside one 10 second period, and
-the intensity is simply the number of retries the whole batch gets.  I ran it 1,000 times at each
-intensity:
+Our batch finishes in well under a second, so every restart lands inside one 10 second period, and the
+intensity is simply the number of retries the whole batch gets.  I ran it 10,000 times at each intensity:
 
-# Chart data: 1,000 runs at each intensity from 0 to 30, OTP 28.  The outcome shouldn't depend on
-# hardware, since every run fits well inside one period.
-#+CAPTION: 30 jobs, 30% crash chance per attempt, 1,000 runs per intensity
-#+ATTR_HTML: :alt Line chart of how often the supervisor gave up against intensity. 97% at 5, 68% at 10, 43% at 13, 25% at 15, 5% at 20 and 0.1% at 30.
+# 10,000 runs at each intensity from 0 to 30, OTP 28.  Every point is within 1 percentage point of the
+# exact answer (negative binomial).  Hardware doesn't matter: every run fits well inside one period.
+#+CAPTION: 30 invoices, 30% crash chance per attempt, 10,000 runs per intensity
+#+ATTR_HTML: :alt Line chart of how often the supervisor gave up against intensity. 97% at 5, 70% at 10, 40% at 13, 26% at 15, 5% at 20 and 0.02% at 30.
 [[./images/supervisor-restart-budget.svg]]
 
-An intensity of 5 fails 97% of the time.  By 20 that is down to 5%, and by 30 it is 0.1%.
+An intensity of 5 fails 97% of the time.  By 20 that is down to 5%, and at 30 it was 2 runs in 10,000.
 
-You can estimate the budget you need.  If each attempt crashes with probability =p=, a job crashes
-=p / (1 - p)= times on average before it succeeds.  For a batch:
+You can estimate the budget you need.  If each attempt crashes with probability =p=, an invoice crashes
+=p / (1 - p)= times on average before it is made.  For the whole batch:
 
 #+BEGIN_EXAMPLE
-expected restarts  =  Jobs × p / (1 - p)
+expected restarts  =  Invoices × p / (1 - p)
                    =  30 × 0.3 / 0.7
                    ≈  12.9
 #+END_EXAMPLE
 
 An intensity near the expected number of restarts fails about half the time, which roughly matches the
-43% at intensity 13.  You need a margin above that: about 1.5× (20) to survive 95% of the time, and
+40% at intensity 13.  You need a margin above that: about 1.5× (20) to survive 95% of the time, and
 more than 2× (30) to make failures rare.
 
 The default of 1 restart in 5 seconds is reasonable for long-lived services that shouldn't crash at
@@ -562,10 +567,10 @@ all, but this batch would blow it almost every time.  Whatever budget you pick i
 often you expect the system to fail.  If the claim is wrong, the failure goes up to the next level
 whether you planned for it or not.
 
-A huge intensity doesn't make a system more robust, it just hides a crash loop.  If a job crashes every
-time because of bad input, more restarts only burn CPU for longer before anyone notices.
+A huge intensity doesn't make a system more robust, it just hides a crash loop.  If an invoice crashes
+every time because of a bad order, more restarts only burn CPU for longer before anyone notices.
 
-In real code, combine the two approaches: workers return ={error, _}= for the failures you expect,
+In real code, combine the two approaches: processes return ={error, _}= for the failures you expect,
 under a supervisor that restarts them when something unexpected happens.  Then the restart budget only
 has to cover the bugs, and it can stay small.
 
@@ -579,7 +584,7 @@ has to cover the bugs, and it can stay small.
 - *Strategy* decides which processes fail together.  Group the ones that depend on
   each other.
 - *Restart budget* is a claim about how often you expect failure.  Work it out from the failure rate
-  (=Jobs × p / (1 - p)= for retrying jobs), leave a margin, and don't use it to hide crash loops.
+  (=Invoices × p / (1 - p)= in our case), leave a margin, and don't use it to hide crash loops.
 
 Next up I plan to talk about circuit-breakers and backpressure, which handle different
 kinds of fault tolerance.
