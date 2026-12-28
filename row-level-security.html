@@ -3,7 +3,6 @@
 "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
-<!-- 2026-12-29 Tue 03:00 -->
 <meta http-equiv="Content-Type" content="text/html;charset=utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Securing headless IoT clients with Postgres row-level security</title>
@@ -78,7 +77,7 @@ of excellent open-source projects.
 </p>
 <div id="outline-container-ID-72EE38AE-AD36-4DAA-A7F0-22A728AC141C" class="outline-2">
 <h2 id="ID-72EE38AE-AD36-4DAA-A7F0-22A728AC141C">The moving parts</h2>
-<div class="outline-text-2" id="text-orgfa9003f">
+<div class="outline-text-2" id="text-orgede00de">
 <p>
 It's a bit tricky, but we can get away with not having to build a lot of the code and infrastructure required
 to do this by using Postgres Row Level Security (RLS), PostgREST and some table configuration.
@@ -90,9 +89,9 @@ runs it for you behind the scenes, so any HTTP request to your Supabase project 
 before it ever touches the database.
 </p>
 </div>
-<div id="outline-container-org114f598" class="outline-3">
-<h3 id="org114f598">The Moving parts: Row Level Security ?</h3>
-<div class="outline-text-3" id="text-org114f598">
+<div id="outline-container-orge6815d7" class="outline-3">
+<h3 id="orge6815d7">The Moving parts: Row Level Security ?</h3>
+<div class="outline-text-3" id="text-orge6815d7">
 <p>
 Postgres has always let you control who can access a table. You can allow or deny a specific database
 role access to an entire table. That's coarse-grained security.
@@ -121,9 +120,9 @@ You can write policies for any of these operations:
 </ul>
 </div>
 </div>
-<div id="outline-container-org69e2259" class="outline-3">
-<h3 id="org69e2259">The Moving Parts: The Schema</h3>
-<div class="outline-text-3" id="text-org69e2259">
+<div id="outline-container-org1ccdeae" class="outline-3">
+<h3 id="org1ccdeae">The Moving Parts: The Schema</h3>
+<div class="outline-text-3" id="text-org1ccdeae">
 <p>
 This demo has two tables: one stores metadata concerning the device itself, and the second stores the telemetry readings taken by those devices.
 </p>
@@ -185,13 +184,13 @@ Unsurprisingly, you must enable "ROW LEVEL SECURITY" on a table; it's not automa
 </div>
 </div>
 </div>
-<div id="outline-container-org02c5bff" class="outline-3">
-<h3 id="org02c5bff">Enforcing the Security Logic</h3>
-<div class="outline-text-3" id="text-org02c5bff">
+<div id="outline-container-org076c1a2" class="outline-3">
+<h3 id="org076c1a2">Enforcing the Security Logic</h3>
+<div class="outline-text-3" id="text-org076c1a2">
 </div>
-<div id="outline-container-orgd0eec6e" class="outline-4">
-<h4 id="orgd0eec6e">Restricted Read Access (<code>SELECT</code>)</h4>
-<div class="outline-text-4" id="text-orgd0eec6e">
+<div id="outline-container-org7aecf16" class="outline-4">
+<h4 id="org7aecf16">Restricted Read Access (<code>SELECT</code>)</h4>
+<div class="outline-text-4" id="text-org7aecf16">
 <p>
 When an application user reads from device_readings, they should only see data from devices they actually own.
 Since device_readings doesn't have a user_id column directly, we look up ownership by joining through the devices
@@ -222,9 +221,9 @@ The ownership chain looks like this:
 </div>
 </div>
 </div>
-<div id="outline-container-org3988a58" class="outline-4">
-<h4 id="org3988a58">Unauthenticated Write Access (<code>INSERT</code>)</h4>
-<div class="outline-text-4" id="text-org3988a58">
+<div id="outline-container-orgd943631" class="outline-4">
+<h4 id="orgd943631">Unauthenticated Write Access (<code>INSERT</code>)</h4>
+<div class="outline-text-4" id="text-orgd943631">
 <p>
 When a device posts a new reading it uses a HTTP POST. PostgREST translates that into a native SQL
 <code>INSERT</code> on <code>device_readings</code>. Before the row is written, the RLS policy calls
@@ -290,8 +289,8 @@ Without this, the RLS policy will fail with a permission error even if the secre
 </p>
 </div>
 <ul class="org-ul">
-<li><a id="org5fa439f"></a>A note on the RPC exposure tradeoff<br />
-<div class="outline-text-5" id="text-org5fa439f">
+<li><a id="org9e32d5c"></a>A note on the RPC exposure tradeoff<br />
+<div class="outline-text-5" id="text-org9e32d5c">
 <p>
 Granting <code>EXECUTE</code> to <code>anon</code> is necessary for the RLS policy to work, but it has a
 side effect: PostgREST automatically exposes every function that <code>anon</code> can execute
@@ -362,9 +361,9 @@ Note: INSERT policies use WITH CHECK instead of USING. USING filters rows on rea
 </li>
 </ul>
 </div>
-<div id="outline-container-org59a0975" class="outline-4">
-<h4 id="org59a0975">The Client Payload (curl Example)</h4>
-<div class="outline-text-4" id="text-org59a0975">
+<div id="outline-container-orge76c4b4" class="outline-4">
+<h4 id="orge76c4b4">The Client Payload (curl Example)</h4>
+<div class="outline-text-4" id="text-orge76c4b4">
 <p>
 This is the 'curl' equivalent of the code that my IOT device would use.  I'm using <a href="https://atomvm.org/">atomvm</a>
 on my client side, but this effectively reproduces the same thing.
@@ -401,9 +400,9 @@ burned into its firmware at manufacture or setup time.
 </p>
 </div>
 </div>
-<div id="outline-container-org2d36645" class="outline-4">
-<h4 id="org2d36645">Making Data Immutable (UPDATE &amp; DELETE)</h4>
-<div class="outline-text-4" id="text-org2d36645">
+<div id="outline-container-orgfcc2d1a" class="outline-4">
+<h4 id="orgfcc2d1a">Making Data Immutable (UPDATE &amp; DELETE)</h4>
+<div class="outline-text-4" id="text-orgfcc2d1a">
 <p>
 Devices should only ever record history, never rewrite it. The cleanest way to enforce data immutability
 in Postgres RLS is elegantly simple: don't write a policy for it.
@@ -414,8 +413,8 @@ in Postgres RLS is elegantly simple: don't write a policy for it.
 </div>
 <div id="outline-container-ID-C41184E3-F26D-4AB6-A293-42D7D60C8FB1" class="outline-2">
 <h2 id="ID-C41184E3-F26D-4AB6-A293-42D7D60C8FB1">Architectural Flow</h2>
-<div class="outline-text-2" id="text-org58fb8db">
-<pre class="example" id="orge336203">
+<div class="outline-text-2" id="text-orgf7d195a">
+<pre class="example" id="orgd3fde73">
 [Device Client] ──(POST /rest/v1/device_readings)──&gt; [PostgREST]
                                                           │
                                             (Sets session headers &amp; passes INSERT)
@@ -439,7 +438,7 @@ and you don’t have an authentication server application to patch, scale, or ma
 </div>
 <div id="outline-container-ID-B86A8861-08A2-47E1-B618-21C58491DA1E" class="outline-2">
 <h2 id="ID-B86A8861-08A2-47E1-B618-21C58491DA1E">Conclusion</h2>
-<div class="outline-text-2" id="text-orgffc42fe">
+<div class="outline-text-2" id="text-org2934f63">
 <p>
 Pairing Postgres Row Level Security with PostgREST gives you a lightweight and easy
 way to decouple web services and completely get out of the way when edge clients need
@@ -454,7 +453,7 @@ redirect my DNS to an edge proxy layer where I can perform custom rate-limiting,
 </div>
 <div id="outline-container-ID-FB26D3AC-3E67-4DDF-B647-0BBABCBF87A1" class="outline-2">
 <h2 id="ID-FB26D3AC-3E67-4DDF-B647-0BBABCBF87A1">Resources:</h2>
-<div class="outline-text-2" id="text-org2bccbc2">
+<div class="outline-text-2" id="text-org921b000">
 <p>
 <a href="https://www.postgresql.org/docs/current/ddl-rowsecurity.html">PostgreSQL Row Level Security Documentation</a>
 </p>
