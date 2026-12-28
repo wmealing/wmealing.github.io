@@ -9,6 +9,18 @@
 
 * Recent Blog Posts
 
+* [[./erlang-circuit-breakers.html][Circuit Breakers: When Restarting Does Not Help - Dec 2026]]
+:PROPERTIES:
+:CUSTOM_ID: post-d3bee130
+:END:
+
+A supervisor can restart your code, but it can't restart somebody else's. When a shop's payment
+provider stops answering, every customer gets to wait for a timeout before being told no, and
+restarting things on your side only makes it worse. I broke a pretend payment provider for ten
+seconds and sent 500 customers at it: all 500 were left waiting. About 40 lines of Erlang later,
+300 of them got an answer straight away. It was still "no", but it was a fast no. I build the
+breaker, measure what it costs you, and compare it with the fuse library.
+
 * [[./erlang-supervisors-failure-domains.html][Supervisors: Designing Failure Domains in Erlang - Dec 2026]]
 :PROPERTIES:
 :CUSTOM_ID: post-d5a07d49
